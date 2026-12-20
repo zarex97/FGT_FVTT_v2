@@ -19,6 +19,7 @@ import { tallyHandler } from "./modes.mjs";
 import { parseTick, resolveTicks } from "../domain/tick.mjs";
 import { TURN_RECORD, ROUND_RECORD } from "../domain/stamped-record.mjs";
 import { remainingMovement } from "./movement.mjs";
+import { chebyshevBetween, occupiedPanels } from "../domain/geometry.mjs";
 import { Rank } from "../domain/rank.mjs";
 import { lookup as tableLookup } from "../domain/tables.mjs";
 import { maxHealthFor } from "../domain/health.mjs";
@@ -1116,6 +1117,7 @@ export function snapshotBoard({ scene, actors, settings = {} }) {
   // the same reason terrain and auras do: a unit projected alone cannot know
   // which Round it is or whose ground it is standing on.
   annotateEnvironment(units, board);
+  annotateBesideServant(units);
   // The war's Region grants every Servant from it "+ to all Parameters"
   // (Ch. 29). Applied here rather than at setup so that changing the region
   // mid-configuration does not need every sheet rewritten.
@@ -1479,6 +1481,30 @@ function annotateMasterRank(units) {
     // only while the Master lived, so no Free clock ever saw it. It is added at
     // the Master's death, to the clock that death starts (#241 reading 4,
     // `relationships.mjs#onMasterDefeated`).
+  }
+}
+
+/**
+ * "When a Master is standing directly next to its Servant, the Master's MOV is
+ * increased by 1" (Normal Great Holy Grail War, Rules -- Relationships; #423).
+ * Ruled 2026-12-20: in force, in an Advanced War as in a Normal one.
+ *
+ * Whoever holds the Contract is its Master (#193): Medea beside the Servant her
+ * Rule Breaker took has it too.
+ *
+ * Read where the two stand now, footprint to footprint, and once however many
+ * of its Servants are beside it. A board fact, so a Unit projected alone has
+ * its sheet's MOV and the sheet asks the board.
+ *
+ * @param {object[]} units
+ * @returns {void}
+ */
+function annotateBesideServant(units) {
+  for (const master of units) {
+    if (master.defeated || !master.panel || typeof master.mov !== "number") continue;
+    const beside = units.some((s) => s.kind === "servant" && s.masterId === master.id && !s.defeated && s.panel
+      && chebyshevBetween(occupiedPanels(master), occupiedPanels(s)) <= 1);
+    if (beside) master.mov += 1;
   }
 }
 
