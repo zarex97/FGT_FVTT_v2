@@ -593,6 +593,13 @@ describe("stage 12 consumes the defender's rolled DamageNegation", () => {
     expect(r.total).toBe(165);
   });
 
+  // A breakdown row keeps four decimals, and a half on a negative row goes up, toward zero, as `Math.round` does. The
+  // Godot port replays this call: a port that rounds halves away from zero says -35.1235 (its Clause S04.NM.1).
+  it("rounds a negative row's half as Math.round does", () => {
+    const r = computeDamage({ ...ctx, rolls: { attackMinus: 0, negation: [{ source: "Battle Continuation", value: 35.12345 }] } });
+    expect(r.breakdown.find((s) => s.index === 12).contributors.map((c) => c.value)).toEqual([-35.1234]);
+  });
+
   it("subtracts every entry, so two skills both count", () => {
     const r = computeDamage({
       ...ctx,

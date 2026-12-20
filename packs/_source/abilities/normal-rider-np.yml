@@ -23,7 +23,7 @@ description: |
   for 5x damage; if diagonal, 1x5 or 5x1 panel area. Can only be used once.
 targeting:
   anchor: { kind: selfEdgeAdjacent }
-  shape: { kind: line, length: 6, diagonalLength: 5, bidirectional: true }
+  shape: { kind: line, length: 6, diagonalLength: 5, bidirectional: true, directions: all }
   selection: { relations: [enemy, ally, neutral], chooser: all, includeSelf: false }
   limits: { requiresZon: true }
   isDamagingAoE: true

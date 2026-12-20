@@ -4,7 +4,8 @@
 # > be used once."
 #
 # `diagonalLength` is a field `shapes.mjs` already reads, so the shortened
-# diagonal needs no new machinery.
+# diagonal needs no new machinery. `directions: all` is what offers the four
+# diagonals to the aim at all.
 schema: 1
 id: normal-lancer-np-a
 # *"When a Free Servant uses its Noble Phantasm, it immediately disappears after
@@ -20,7 +21,7 @@ description: |
   if diagonal, 1x3 or 3x1 panel area. Can only be used once.
 targeting:
   anchor: { kind: selfEdgeAdjacent }
-  shape: { kind: line, length: 4, diagonalLength: 3 }
+  shape: { kind: line, length: 4, diagonalLength: 3, directions: all }
   selection: { relations: [enemy, ally, neutral], chooser: all, includeSelf: false }
   limits: { requiresZon: true }
   isDamagingAoE: true

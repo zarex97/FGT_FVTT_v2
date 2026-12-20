@@ -5,7 +5,7 @@
 
 import { describe, it, expect } from "vitest";
 import {
-  phase, darkModifiers, homeBaseModifiers, endOfRoundHomeBase, grailState, registerDefeat, grailContest, grailDestructionChance, ownBaseOf, grailPanelCandidates,
+  phase, darkModifiers, homeBaseModifiers, endOfRoundHomeBase, grailState, registerDefeat, grailContest, checkVictory, grailDestructionChance, ownBaseOf, grailPanelCandidates,
   homeBaseResidencyUpdates,
 } from "../../module/rules/environment.mjs";
 
@@ -237,12 +237,25 @@ describe("Grail acquisition", () => {
   const state = { ...grailState({ threshold: 1 }), materialized: true, position: at(6, 6), contest: {} };
   const adjacent = { id: "u", faction: "a", panel: at(6, 7) };
 
-  it("credits a Round to a unit standing next to the Grail", () => {
-    expect(grailContest(state, [adjacent]).contest.u).toMatchObject({ roundsHeld: 1 });
+  it("starts the count of a unit first seen next to the Grail, and awards it nothing yet", () => {
+    const first = grailContest(state, [adjacent]);
+    expect(first.contest.u).toMatchObject({ roundsHeld: 0 });
+    expect(first.claimedBy).toBeNull();
+    expect(checkVictory({ grail: { ...state, contest: first.contest }, units: [] })).toBeNull();
   });
 
-  it("awards the Grail after one full Round", () => {
-    expect(grailContest(state, [adjacent]).claimedBy).toBe("u");
+  it("awards the Grail after one full Round, from one Round's end to the next", () => {
+    const first = grailContest(state, [adjacent]);
+    const second = grailContest({ ...state, contest: first.contest }, [adjacent]);
+    expect(second.contest.u).toMatchObject({ roundsHeld: 1 });
+    expect(second.claimedBy).toBe("u");
+    expect(checkVictory({ grail: { ...state, contest: second.contest }, units: [] })?.outcome).toBe("grailObtained");
+  });
+
+  it("starts again for a unit an enemy interrupted", () => {
+    const first = grailContest(state, [adjacent]);
+    const blocked = grailContest({ ...state, contest: first.contest }, [adjacent, { id: "e", faction: "b", panel: at(6, 8) }]);
+    expect(grailContest({ ...state, contest: blocked.contest }, [adjacent]).claimedBy).toBeNull();
   });
 
   it("credits nothing to a unit two panels away", () => {
