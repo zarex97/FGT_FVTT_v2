@@ -64,7 +64,7 @@ Five effects depend on Home Base membership:
 
 ### The Holy Grail
 
-The Grail starts unmaterialized with a `threshold` (default 9) and a `defeatedCount`. When a Servant is defeated or disappears, the count advances; Erase does not count (`module/rules/environment.mjs:298-304`). Once `defeatedCount >= threshold`, the Grail materializes. On the next round, a random panel is chosen from all non-Home-Base panels (`module/rules/environment.mjs:325-340`). A unit standing Chebyshev 1 away claims it after one full round held unopposed (`module/rules/environment.mjs:358-381`). An enemy anywhere in Chebyshev 2 (the Grail Area) resets every contender — turning a footrace into a standoff when two factions are present.
+The Grail starts unmaterialized with a `threshold` (default 9) and a `defeatedCount`. When a Servant is defeated or disappears, the count advances; Erase does not count (`module/rules/environment.mjs:298-304`). Once `defeatedCount >= threshold`, the Grail materializes. On the next round, a random panel is chosen from all non-Home-Base panels (`module/rules/environment.mjs:325-340`). A unit standing Chebyshev 1 away claims it after one full round held unopposed, from one Round's end to the next: the end it is first seen there starts its count at 0 (ruled 2026-12-20; until then it won at that first end, the one the Grail appeared at included) (`module/rules/environment.mjs:358-381`). An enemy anywhere in Chebyshev 2 (the Grail Area) resets every contender — turning a footrace into a standoff when two factions are present.
 
 The Grail's destruction is probabilistic: *"The chance is X%, where X = the amount of damage dealt by the NP divided by 20."* A 2,000-damage NP is a guaranteed loss for everyone (`module/rules/environment.mjs:394-396`).
 

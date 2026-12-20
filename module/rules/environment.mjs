@@ -463,7 +463,12 @@ export function grailContest(state, units) {
     const contested = inArea.some((other) => other.faction !== u.faction);
     if (contested) continue;
 
-    const held = (state.contest?.[u.id]?.roundsHeld ?? 0) + 1;
+    // "must remain on a panel next to the Grail for 1 FULL Round": from one
+    // Round's end to the next. The end it is first seen beside the Grail starts
+    // its count at 0; it won there, even on the Round's end the Grail appeared
+    // (ruled 2026-12-20).
+    const before = state.contest?.[u.id];
+    const held = before ? (before.roundsHeld ?? 0) + 1 : 0;
     contest[u.id] = { unitId: u.id, roundsHeld: held };
     if (held >= 1) claimedBy = u.id;
   }
