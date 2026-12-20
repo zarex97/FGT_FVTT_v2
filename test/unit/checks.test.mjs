@@ -47,6 +47,9 @@ describe("tableFor", () => {
 describe("success is rolling at or under the target", () => {
   it("treats an exact match as a success", () => {
     expect(resolveCheck({ roll: 14, target: 14, table: "favourable" }).success).toBe(true);
+    // A halved odd roll: 5 × -0.5 is -2.5, which `Math.round` takes to -2.
+    expect(resolveCheck({ roll: 5, target: 14, table: "favourable", modifiers: [{ source: "half", value: 0, rollFactor: 0.5 }] }).total)
+      .toBe(resolveCheck({ roll: 5, target: 14, table: "favourable" }).total - 2);
     expect(resolveCheck({ roll: 15, target: 14, table: "favourable" }).success).toBe(false);
   });
 
