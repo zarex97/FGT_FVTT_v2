@@ -94,7 +94,7 @@ import {
 } from "../rules/windows.mjs";
 import {
   reactionAbilities, allyReactions, abilityFromOption, abilitiesAtWindow, windowSubject } from "../rules/reactions.mjs";
-import { mayAttackCivilian, civilianKill, inOwnHomeBase, grailStrike } from "../rules/environment.mjs";
+import { mayAttackCivilian, civilianKill, inOwnHomeBase, grailStrike, atHomeAgainst } from "../rules/environment.mjs";
 import { overpowerCheck, resolveOverpower, resolveUnderpower } from "../rules/relationships.mjs";
 import {
   reactionsRefused, reactionRefusedByAgility, aoeOutcome, isConcealed, concealmentProfile, veiledFromAttacks, CONCEALMENT_EFFECTS,
@@ -6475,8 +6475,8 @@ async function applyDamage(state, message) {
   const board = boardSnapshot();
   // Stage 9 subtracts 5d10 when the attacker is outside its Master's ZON, which
   // only the board can answer.
-  const attacker = windowAugmented(unitFrom(board, attackerDoc), attackerDoc, state);
   const defender = unitFrom(board, defenderDoc);
+  const attacker = atHomeAgainst(windowAugmented(unitFrom(board, attackerDoc), attackerDoc, state), defender, board);
   const ability = declaredAbility(state, attackerDoc);
 
   // Once, and shared: the option set the predicates read and the context the
@@ -8966,7 +8966,7 @@ export function processDamagePreview(state, board) {
 }
 
 export function previewContext({ caster: given, defender, ability, board, isNP, targets = null }) {
-  const caster = (board?.units ?? []).find((u) => u.id === given?.id) ?? given;
+  const caster = atHomeAgainst((board?.units ?? []).find((u) => u.id === given?.id) ?? given, defender, board);
   // The preview declares the attack the way a press does (`buildAttackSpec`)
   // and describes it through the Attack Description the resolution reads
   // (`describeAttack`). It used to assemble both itself: no Rank (#124), no
@@ -10594,7 +10594,7 @@ function counterfactualDescription({ attackerDoc, ability, attacker, defender, b
  * @returns {number}
  */
 function counterfactualDamage({ attackerDoc, ability, board, options, defenderUnit }) {
-  const attackerUnit = unitOf(attackerDoc, board);
+  const attackerUnit = atHomeAgainst(unitOf(attackerDoc, board), defenderUnit, board);
   const description = counterfactualDescription({
     attackerDoc, ability, attacker: attackerUnit, defender: defenderUnit, board, options,
   });

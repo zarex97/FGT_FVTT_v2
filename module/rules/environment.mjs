@@ -265,6 +265,24 @@ export function homeBaseModifiers(unit, board, ctx = {}) {
 }
 
 /**
+ * The attacker with E4 on it, when both it and this defender stand in its own
+ * Home Base: the half of {@link homeBaseModifiers} only a Combat Process can
+ * ask for, since the board's pass over every Unit knows no opponent. Nothing
+ * passed one, so the 20% was never given (live 2026-12-20). Every damage reader
+ * asks here: the Damage Step, the preview and the counterfactual.
+ *
+ * @param {object} attacker a Unit view
+ * @param {object|null} defender
+ * @param {object} board
+ * @returns {object} the same view, or a copy with the modifier added
+ */
+export function atHomeAgainst(attacker, defender, board) {
+  if (!attacker || !defender) return attacker;
+  const dealt = homeBaseModifiers(attacker, board, { opponent: defender }).filter((m) => m.direction === "dealt");
+  return dealt.length === 0 ? attacker : { ...attacker, modifiers: [...(attacker.modifiers ?? []), ...dealt] };
+}
+
+/**
  * E1 and E2 — what the Home Base gives back at the end of a Round.
  *
  * E1's exclusion is narrower than it first reads: a unit is excluded only if

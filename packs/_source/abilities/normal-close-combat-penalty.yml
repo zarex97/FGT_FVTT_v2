@@ -18,6 +18,7 @@ passiveRules:
   - key: DamageModifier
     modifierKey: atkDwn
     direction: dealt
-    value: -50
-    npValue: -50
+    # The size of the cut: `atkDwn` carries its own sign (-50 raised the damage by half, seen live 2026-12-20).
+    value: 50
+    npValue: 50
     predicate: ["attack:range:1"]

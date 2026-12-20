@@ -1512,6 +1512,10 @@ function annotateEnvironment(units, board) {
     // Recorded on the unit as well as folded into modifiers: Medea's Territory
     // Creation predicates on it, and a predicate cannot read a modifier list.
     u.inHomeBase = inOwnHomeBase(u, board);
+    // The zone by name, for a requirement that names one: Escape's "pair not
+    // already in the Home Base" read a list nothing wrote, and was offered to a
+    // pair at home (2026-12-20).
+    if (u.inHomeBase) u.zones = [...(u.zones ?? []), "homeBase"];
     // `phaseAt(u.panel)`, not `board.phase`: a Dark unit standing inside
     // Quetzalcoatl's `Sol` is in daylight while the rest of the board is at
     // Night (Ch. 26). Reading it at this unit's OWN panel satisfies decision Q43

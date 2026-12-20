@@ -7,12 +7,9 @@
 # > roll is performed twice. Archer can only be contracted if both rolls are
 # > successful."
 #
-# Contract Denial is implemented by NOT overriding it: `rules/contract.mjs`'s
-# `rollsRequired` already returns 2 for a Servant with no Independent Action
-# rank, and `contractPlan` already requires ALL rolls to succeed. Advanced's
-# ranks raise that to 3, 4 or Infinity; Normal's flat "twice" is the default the
-# function already has. Stated in the description so a player reading the sheet
-# sees the rule, and implemented by leaving it alone.
+# Contract Denial: `rules/contract.mjs#rollsRequired` asks 2 rolls of a Servant
+# that holds this Skill with no Rank, and `contractPlan` requires ALL of them to
+# succeed. Advanced's Ranks ask 2, 3, 4 or forbid it.
 schema: 1
 id: normal-independent-action
 name: "Independent Action"

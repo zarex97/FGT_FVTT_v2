@@ -131,8 +131,10 @@ export function rollsRequired(servant, byEnemy) {
   );
   if (!skill) return 1;
 
+  // The Normal Archer's has no Rank and says the roll "is performed twice". It
+  // asked one, so an enemy contracted him as any other Servant (live 2026-12-20).
   const rank = Rank.parseOrNull(skill.rank);
-  if (!rank) return 1;
+  if (!rank) return 2;
 
   // EX and A+ are a prohibition rather than a difficulty. A number here would
   // be a rule that enough attempts can beat, and the text says otherwise.
