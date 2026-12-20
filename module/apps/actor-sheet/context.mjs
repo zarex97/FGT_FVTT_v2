@@ -443,6 +443,9 @@ function titleCase(text) {
  */
 function overviewContext(actor, snapshot) {
   const system = actor.system;
+  // The board's MOV: a Master beside its Servant has one more (#423).
+  const boardNow = currentBoard();
+  const mov = unitFrom(boardNow, actor)?.mov ?? snapshot.mov;
 
   return {
     combat: {
@@ -456,7 +459,7 @@ function overviewContext(actor, snapshot) {
       // range-banded one, and this line went on printing "fixed · STR" while
       // the attack she was actually making was STR plus 30% of MAG.
       normalAttack: normalAttackLine(snapshot?.normalAttack ?? system.normalAttack),
-      mov: snapshot.mov,
+      mov,
       rangePanels: snapshot.range,
       maxTargets: snapshot.maxTargets,
       // Ch. 05 `snapshot.detect` is the AUTHORED override and is `null`
@@ -465,7 +468,7 @@ function overviewContext(actor, snapshot) {
       // printed an empty Detect on every sheet that had not overridden it,
       // which is every sheet but the Golden Hind's.
       detect: {
-        value: detectRangeOf(snapshot, currentBoard()),
+        value: detectRangeOf(snapshot, boardNow),
         derived: system.detect === null,
       },
       // The authored expression AND what is left of it. Every consumer used to
@@ -535,7 +538,7 @@ function overviewContext(actor, snapshot) {
       }),
     })),
 
-    budget: budgetRow(snapshot),
+    budget: budgetRow(snapshot, mov),
 
     // Ch. 06's per-unit pools -- PRS Tokens, Fragarach Tokens, Construction --
     // which gate abilities and appeared nowhere on the old sheet.
@@ -614,7 +617,7 @@ function normalAttackLine(normalAttack) {
  * @param {object} snapshot
  * @returns {object}
  */
-function budgetRow(snapshot) {
+function budgetRow(snapshot, mov = snapshot.mov) {
   const turn = snapshot.turnState ?? {};
   return {
     acted: Boolean(turn.acted),
@@ -622,7 +625,7 @@ function budgetRow(snapshot) {
     attacked: Boolean(turn.attacked),
     usedActiveSkill: Boolean(turn.usedActiveSkill),
     movedPanels: turn.movedPanels ?? 0,
-    mov: snapshot.mov ?? 0,
+    mov: mov ?? 0,
     moveSegments: turn.moveSegments ?? 0,
     itemTransfers: turn.itemTransfers ?? 0,
   };
