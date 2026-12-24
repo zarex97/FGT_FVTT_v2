@@ -78,6 +78,12 @@ describe("buildFromDraft", () => {
     expect(commit).not.toHaveBeenCalled();
   }));
 
+  it("refuses a draw that runs out: one of each Servant cannot fill two sides", () => inWorld(async ({ build, commit }) => {
+    const answer = await build({ factions, picks, rules: { drawPolicy: "unique" } });
+    expect(answer).toEqual({ ok: false, stage: "validate", message: "FGT.Setup.Refusal.noneLeft" });
+    expect(commit).not.toHaveBeenCalled();
+  }));
+
   it("says that a War may stand in part when the write failed", () => inWorld(async ({ build, commit }) => {
     commit.mockRejectedValueOnce(new Error("the disk is full"));
     expect(await build({ factions, picks })).toEqual({ ok: false, stage: "write", message: "the disk is full" });

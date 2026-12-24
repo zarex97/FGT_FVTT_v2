@@ -256,6 +256,10 @@ export function validateRoster(containers, factions, catalogue, { policy = "dupl
     if (c.fill === "fixed" && !c.contentId) say(c.id, "noFixedChoice");
     if (c.fill !== "fixed" && candidatesFor(c, catalogue, { policy, grandOrder }).length === 0) {
       say(c.id, "noCandidates");
+    } else if (c.fill !== "fixed" && !c.contentId) {
+      // A `unique` draw can run out: the Class exists, and other slots hold all of it.
+      const taken = rows.filter((o) => o.id !== c.id).map((o) => o.contentId).filter(Boolean);
+      if (candidatesFor(c, catalogue, { policy, taken, grandOrder }).length === 0) say(c.id, "noneLeft");
     }
     // A Beast picked by hand for a Grand Order War (#328 ruling 1).
     if (grandOrder && c.fill === "fixed" && c.contentId

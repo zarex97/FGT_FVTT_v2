@@ -99,7 +99,8 @@ Foundry's pause is lifted, because a paused player's token does not move. It ans
 | `{ok: false, stage: "write", message}` | it failed part-way, and a Scene, a Combat and some Actors may stand |
 
 The wizard and this function share the opening draft (`openingDraft`), the draw (`drawContainer`) and the refusals with
-their text (`draftRefusals`).
+their text (`draftRefusals`). Under "each Servant once per war" a draw can run out: a slot left empty because other
+slots hold every Servant of its Class is refused as `noneLeft`, before anything is written.
 
 **`lobby-manifest.json`** is what a page with no `game` reads to offer those choices: every War Rule with its label,
 options, range, default and lock, and both rosters with their Classes and Noble Phantasm choices. `npm run build` writes it
