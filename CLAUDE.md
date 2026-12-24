@@ -25,7 +25,7 @@ discards it and nothing fails. When a change adds or moves an Authored Key, a fi
 1. Declare it on the DataModel. `npm run validate:content` runs the model check and names what else is missing.
 2. Give it a route in `tools/lib/survival-routes.mjs` (the test `test/unit/survival.test.mjs` holds the corpus to it): projected, or read from the document by a named file.
 3. Build test subjects with `test/helpers/subject.mjs` — authored input through the real projection. Data that is not authored follows the same rule: see *Assumed shape* under Lessons.
-4. Run tests against real Foundry: `FOUNDRY_PATH`, default `../foundryVTT_copy`. A missing copy fails.
+4. Run tests against real Foundry: `FOUNDRY_PATH`, default `../grail-tactics/upstream`, then `../foundryVTT_copy`. A missing copy fails.
 5. Prove "unread" or "never written" with grep; `test/unit/field-ledger.test.mjs` does it for every field.
 
 The map of Hops is in `docs/07-schemas.md`, the guards in `docs/44-testing.md`, the reason in ADR-0006.

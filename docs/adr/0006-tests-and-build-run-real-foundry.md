@@ -11,8 +11,8 @@ object, and treated Items, Effects, Tokens and Combats as having no schema at al
 So the unit tests and `build:packs` import Foundry's **real** `foundry.data.fields` and `DataModel`
 classes, and every write is checked out loud: a key Foundry pruned, clamped, reset or voided is an
 error, not a quiet difference. Foundry is proprietary and this repository is public, so the source
-comes from the private `zarex97/foundryVTT_copy` — read from `FOUNDRY_PATH` (default
-`../foundryVTT_copy`) on a workstation, and checked out with a secret token in CI. If neither is
+comes from a private copy — `zarex97/grail-tactics` (its `upstream/`) or `zarex97/foundryVTT_copy` —
+read from `FOUNDRY_PATH` (by default whichever sits beside this repository, in that order) on a workstation, and checked out with a secret token in CI. If neither is
 present the run **fails**, naming what is missing; it does not skip, because a skipped guard is a
 Silent Drop of its own.
 

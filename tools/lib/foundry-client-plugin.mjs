@@ -24,7 +24,7 @@ import { locateFoundry } from "./foundry.mjs";
 export function foundryClientPlugin() {
   let app = null;
   try {
-    app = join(locateFoundry().path, "app");
+    app = locateFoundry().app;
   } catch {
     app = null;
   }

@@ -41,7 +41,7 @@ enclosed **bounded fields** into the board, with their own membership and escape
 |---|---|
 | System id / title | `fgt` — "Fate/Grail Tactics" (`system.json:2-3`) |
 | Version | `0.3.5` (`system.json:5`) |
-| Foundry compatibility | minimum **14**, verified **14.364** (`system.json:6-9`) |
+| Foundry compatibility | minimum **14**, verified **14.371** (`system.json:6-9`) |
 | Source files under `module/` | 219 `.mjs` |
 | Build and check tooling under `tools/` | 14 `.mjs` |
 | Test files under `test/` | 213 |

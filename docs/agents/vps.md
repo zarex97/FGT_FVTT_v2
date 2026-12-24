@@ -8,9 +8,9 @@ A Claude Code cloud session is a third place, with no world of its own: see `doc
 | | PC (Windows) | VPS (Ubuntu 24.04, `ssh foundry-dev`) |
 |---|---|---|
 | Repo | `~/OneDrive/Documentos/GitHub/FGT_FVTT_v2`, junctioned as `Data/systems/fgt` | a real clone **at** `~/foundrydata/Data/systems/fgt` |
-| Foundry | desktop app, 14.364 | Node build 14.364 in `~/foundry`, systemd unit `foundry`, behind Caddy on HTTPS |
+| Foundry | desktop app, 14.364; the system is verified on 14.371, so update it before working here (`grail-tactics` D28) | Node build 14.364 in `~/foundry`, systemd unit `foundry`, behind Caddy on HTTPS |
 | Data | `%LOCALAPPDATA%/FoundryVTT/Data` | `~/foundrydata/Data` |
-| Foundry source for tests | `../foundryVTT_copy` (the default) | `~/foundryVTT_copy`, sparse like CI (`app/common`, `app/client/canvas/perception`); `FOUNDRY_PATH` is exported in `~/.profile` and `~/.bashrc` |
+| Foundry source for tests | `../grail-tactics/upstream` (the default), 14.371 | `~/foundryVTT_copy`, 14.364, so a branch verified on 14.371 fails its loader here; sparse like CI (`app/common`, `app/client/canvas/perception`); `FOUNDRY_PATH` is exported in `~/.profile` and `~/.bashrc` |
 | Debug Chrome | windowed, `chrome.exe` | headless, `/usr/bin/google-chrome`, WebGL in SwiftShader |
 
 `tools/fgt-world.mjs` picks the right column by `process.platform`. On Linux, `app:start` / `app:stop`

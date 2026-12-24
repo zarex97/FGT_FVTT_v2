@@ -159,7 +159,7 @@ used to be a second, disagreeing answer for Pollux, Drake and Pale Rider and has
    value, and source (ability name or "Max Health cap"). The sheet reads this to display *"MOV: 6
    (base 4 + Mad Enhancement +2)"* (`module/documents/index.mjs:99`).
 
-8. **Three writes Foundry's client loses without a word**, all measured against build 14.364. Paths are
+8. **Three writes Foundry's client loses without a word**, all measured against build 14.364, and not measured again on 14.371. Paths are
    relative to `foundryVTT_copy/app/`.
    - **`update()` after `updateSource()` sends nothing.** The client diffs a change against its local
      `_source` (`common/abstract/backend.mjs:148`, `diff: true` by default), and an empty diff is never

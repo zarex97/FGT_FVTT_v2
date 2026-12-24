@@ -34,6 +34,16 @@ coincide by accident; the headings say which is which.
 
 ## [Unreleased]
 
+### Foundry 14.371 (2026-12-24)
+
+#### Changed
+
+- **The system is verified on Foundry 14.371.** The whole suite runs against that build, and one War set up by
+  the wizard was played on it from two browsers: Move, Attack, Block, Counter, End Turn and the Round boundary.
+  `tools/lib/foundry.mjs` takes a copy with `common/` at its root (Foundry's Node release) as well as under
+  `app/`, looks first in `../grail-tactics/upstream`, and reads the build from `release` in its `package.json`.
+  Ch. 44.
+
 ### Round boundaries (2026-10-01)
 
 #### Fixed

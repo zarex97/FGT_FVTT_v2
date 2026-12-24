@@ -9,7 +9,7 @@ survives the session.
 | Repo | `/home/user/FGT_FVTT_v2`, symlinked as `/opt/fvtt/data/Data/systems/fgt` |
 | Foundry | the Node build in `/home/user/foundryVTT_copy/app`, 14.364, on Node 24 (`/opt/node24`), port 30000, no Docker |
 | Data | `/opt/fvtt/data`, log in `/opt/fvtt/foundry.log` |
-| Foundry source for tests | `../foundryVTT_copy` (the default) |
+| Foundry source for tests | `../foundryVTT_copy`, 14.364, so a branch verified on 14.371 fails its loader here |
 | Browser | Playwright's headless Chromium, WebGL2 in SwiftShader |
 
 ## Setting it up

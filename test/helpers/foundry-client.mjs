@@ -23,7 +23,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { locateFoundry } from "../../tools/lib/foundry.mjs";
 
-const clientFile = (...parts) => pathToFileURL(join(locateFoundry().path, "app", "client", ...parts)).href;
+const clientFile = (...parts) => pathToFileURL(join(locateFoundry().app, "client", ...parts)).href;
 
 /** @type {Promise<object>|null} */
 let dice = null;

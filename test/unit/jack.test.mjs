@@ -289,8 +289,8 @@ describe("concealing starts a visibility pass Foundry accepts (#185)", () => {
     const used = [...src.matchAll(/perception\?\.update\(\{([^}]*)\}\)/g)]
       .flatMap((m) => [...m[1].matchAll(/(\w+):/g)].map((x) => x[1]));
     expect(used).toContain("refreshVision");
-    const root = process.env.FOUNDRY_PATH ?? "../foundryVTT_copy";
-    const pm = `${root}/app/client/canvas/perception/perception-manager.mjs`;
+    const { locateFoundry } = await import("../../tools/lib/foundry.mjs");
+    const pm = `${locateFoundry().app}/client/canvas/perception/perception-manager.mjs`;
     expect(existsSync(pm)).toBe(true);
     const defined = readFileSync(pm, "utf8");
     for (const flag of used) expect(defined).toContain(`    ${flag}: {`);

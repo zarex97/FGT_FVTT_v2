@@ -10,10 +10,12 @@
  */
 
 import { describe, it, expect, beforeAll } from "vitest";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { locateFoundry, loadFoundry, installSystem } from "../../tools/lib/foundry.mjs";
+
+const { verified } = JSON.parse(readFileSync("system.json", "utf8")).compatibility;
 
 describe("locating the Foundry copy", () => {
   it("fails, naming FOUNDRY_PATH, when the copy is missing", () => {
@@ -25,8 +27,18 @@ describe("locating the Foundry copy", () => {
   it("fails when the copy is a different build from system.json's verified one", () => {
     const copy = mkdtempSync(join(tmpdir(), "fgt-foundry-"));
     mkdirSync(join(copy, "app", "common"), { recursive: true });
-    writeFileSync(join(copy, "app", "package.json"), JSON.stringify({ version: "14.360.0", release: { build: 360 } }));
-    expect(() => locateFoundry({ path: copy })).toThrow(/14\.360.*14\.364|14\.364.*14\.360/);
+    writeFileSync(join(copy, "app", "package.json"), JSON.stringify({ release: { generation: 14, build: 360 } }));
+    expect(() => locateFoundry({ path: copy })).toThrow(`is build 14.360, but system.json is verified on ${verified}.`);
+  });
+
+  it("finds common/ at the copy's own root, as in Foundry's Node release, and under app/", () => {
+    const release = JSON.stringify({ release: { generation: 14, build: Number(verified.split(".")[1]) } });
+    for (const app of [".", "app"]) {
+      const copy = mkdtempSync(join(tmpdir(), "fgt-foundry-"));
+      mkdirSync(join(copy, app, "common"), { recursive: true });
+      writeFileSync(join(copy, app, "package.json"), release);
+      expect(locateFoundry({ path: copy })).toEqual({ app: join(copy, app), version: verified });
+    }
   });
 });
 
