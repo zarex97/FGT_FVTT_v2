@@ -288,6 +288,28 @@ export function coerceWarRule(key, value) {
 }
 
 /**
+ * What is wrong with a value somebody outside the setup window chose for a rule:
+ * a key that is no War Rule, a value outside its choices or its range. A closed
+ * word nobody checked would be coerced to a string and read by its executor's
+ * default branch.
+ *
+ * @param {string} key
+ * @param {unknown} value
+ * @returns {"unknown"|"value"|null}
+ */
+export function warRuleProblem(key, value) {
+  const spec = warRuleSpec(key);
+  if (!spec || spec.type === "roster") return "unknown";
+  if (value === null || value === "") return spec.nullable ? null : "value";
+  if (spec.type === "boolean") return typeof value === "boolean" ? null : "value";
+  if (spec.choices) return Object.hasOwn(spec.choices, String(value)) ? null : "value";
+  if (spec.type === "string") return typeof value === "string" ? null : "value";
+  if (!Number.isInteger(value)) return "value";
+  const { min = -Infinity, max = Infinity } = spec.range ?? {};
+  return value >= min && value <= max ? null : "value";
+}
+
+/**
  * The rules a War's source does not hold yet, filled from `defaults`.
  *
  * "Does not hold" is the KEY being absent: a War that holds `region: null` was

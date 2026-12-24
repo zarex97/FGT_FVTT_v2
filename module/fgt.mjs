@@ -45,6 +45,7 @@ import { LogViewer } from "./apps/log-viewer.mjs";
 import { AbilityEditor } from "./apps/ability-editor/index.mjs";
 import { ContractDialog } from "./apps/contract-dialog.mjs";
 import { SetupWizard } from "./apps/setup-wizard.mjs";
+import { buildFromDraft } from "./engine/war-draft.mjs";
 import { TokenRotation } from "./engine/token-rotation.mjs";
 import { LevelExit } from "./engine/level-exit.mjs";
 import { backfillVision } from "./engine/token-vision.mjs";
@@ -408,6 +409,8 @@ function buildPublicAPI() {
     // Exposed because both are GM workflows a macro drives -- a summon dialog
     // is content, not engine.
     summon, items, copy,
+    // A War built from what a table chose elsewhere, with no window (Ch. 31).
+    warSetup: { buildFromDraft },
     gameLog, control, cardVisibility, contract, sceneLevels, legality,
     // `boardPlatform` had a complete engine and no way to reach it -- no
     // action-registry entry, no action-bar button, no console handle -- so a

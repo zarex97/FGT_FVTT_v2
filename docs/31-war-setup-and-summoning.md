@@ -79,6 +79,32 @@ For each container, `createMasterFor` rolls the Master's setup lines (Health, Ag
 
 Tokens are deployed into home bases, Servant then Master, picked from the base's free panels (`module/engine/war-setup.mjs:393-454`). A Servant's partners are placed before its Master, each on the free panel nearest it, so the Dioscuri start directly next to each other (the joint Noble Phantasm's condition) and well inside the leash of 2 (`deployTokens`). Then every opening choice falls due (`engine/opening-choice.mjs#markOpeningChoicesDue`), and a summon marks its own: Karna's Uncrowned Arms Mastership is set before play, on its owner's screen, free (Ch. 17, #206 reading 3).
 
+**The new board is on screen before anything is built.** Activating a scene answers when the write is done; the canvas is
+drawn after, and `currentWar()` and `currentBoard()` read the scene on the canvas. `commitWar` waits for it
+(`engine/war-setup.mjs#boardDrawn`, 60 s, then it says so), so a slow client neither summons under no War's rules nor
+looks for first sightings on the scene before.
+
+### Building a War with no wizard
+
+`fgt.api.warSetup.buildFromDraft({rules, factions, picks})` (`module/engine/war-draft.mjs`) is for a caller that chose a
+War somewhere else, on the GM's client. It opens on the world's defaults, refuses a rule or value the War Rules table does
+not hold (`warRuleProblem`), makes the seven default slots per Faction, draws every one, and applies `picks`, by Faction id
+and then by Servant content id, to the Servants who offer two Noble Phantasms. Then `commitWar`, `startCombat`, and
+Foundry's pause is lifted, because a paused player's token does not move. It answers and never throws:
+
+| Answer | Meaning |
+|---|---|
+| `{ok: true, combatId}` | the War has begun |
+| `{ok: false, stage: "validate", message}` | refused, nothing was written |
+| `{ok: false, stage: "write", message}` | it failed part-way, and a Scene, a Combat and some Actors may stand |
+
+The wizard and this function share the opening draft (`openingDraft`), the draw (`drawContainer`) and the refusals with
+their text (`draftRefusals`).
+
+**`lobby-manifest.json`** is what a page with no `game` reads to offer those choices: every War Rule with its label,
+options, range, default and lock, and both rosters with their Classes and Noble Phantasm choices. `npm run build` writes it
+at the root (`tools/build-lobby-manifest.mjs`); git does not hold it.
+
 ### Summon variants
 
 A summon-time coin flip may change a Servant's shape. `resolveSummonVariant` takes the `system.summonVariant` spec and the `1d2` result (1 = heads = `heads` branch, 2 = tails = `tails` branch) and returns the branch id and its `overrides`—a system-shaped patch applied at commit (`module/rules/summon-variant.mjs:42-47`). Semiramis's Range, normal-attack component and Sustainability depend on which branch she rolled (`module/rules/summon-variant.mjs:8-14`). The branch does not attach or detach Items; conditions on Items are gated by `self:variant:<id>` instead (`module/rules/summon-variant.mjs:31-36`).

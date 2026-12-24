@@ -277,6 +277,8 @@
   "FGT.Setup.Refusal.duplicateDraw": "This Servant is already in another container, and the draw policy is one per war.",
   "FGT.Setup.Refusal.noNPChoice": "This Servant offers two Noble Phantasms and neither has been chosen.",
   "FGT.Setup.Refusal.emptyFaction": "A faction has no containers at all.",
+  "FGT.Setup.Refusal.badRule": "{rule} cannot be \"{value}\".",
+  "FGT.Setup.BoardNotDrawn": "The new War's board did not open on the GM's screen.",
   "FGT.WarType.Great": "Great Holy Grail War",
   "FGT.WarType.Regular": "Holy Grail War",
   "FGT.WarType.Custom": "Custom",

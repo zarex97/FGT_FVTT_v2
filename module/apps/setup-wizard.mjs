@@ -20,49 +20,21 @@
  * shown, not the answer**.
  */
 
-import {
-  defaultContainers, candidatesFor, validateRoster, CORE_CLASSES, EXTRA,
-} from "../rules/war-setup.mjs";
+import { defaultContainers, candidatesFor, CORE_CLASSES, EXTRA } from "../rules/war-setup.mjs";
+import { openingDraft, drawContainer, draftRefusals, grantsOf, TURNS_BY_WAR } from "../engine/war-draft.mjs";
 import { plannedBases, gridMismatches, commitWar } from "../engine/war-setup.mjs";
 import {
-  servantCatalogue, prepareSummon, rerollSummonLine, adjustSummonLine, setupAdjustment, reviseSummon,
+  servantCatalogue, rerollSummonLine, adjustSummonLine, setupAdjustment, reviseSummon,
 } from "../engine/summon.mjs";
-import { essenceCatalogue, essenceDraftOptions, draftsEssences } from "../engine/master-essence.mjs";
+import { essenceCatalogue, draftsEssences } from "../engine/master-essence.mjs";
 import { grantsParameter, ESSENCE_LIMITS, ESSENCE_RANKS } from "../rules/master-essence.mjs";
 import { describe, filterCatalogue } from "./summon-present.mjs";
 import { createFaction, normalizeFactions } from "../rules/factions.mjs";
 import { WAR_RULE_KEYS, coerceWarRule } from "../domain/war-rules.mjs";
-import { worldDefaults as worldWarDefaults, allWars, sceneIdOfWar } from "../engine/war.mjs";
+import { allWars, sceneIdOfWar } from "../engine/war.mjs";
 import { warRuleRows } from "./war-rules.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
-
-/** A war nobody has configured yet. */
-const BLANK_DRAFT = Object.freeze({
-  warType: "greatHolyGrailWar",
-  ruleset: "advanced",
-  boardSize: 13,
-  homeBaseDepth: 3,
-  turnsPerRound: 3,
-  difficulty: "intermediate",
-  region: "",
-  grailThreshold: 9,
-  drawPolicy: "duplicates",
-  sceneId: "",
-  sceneName: "",
-  // The new War's own roster (a War Rule). Seeded from the world's default
-  // roster and written onto the War at commit, never onto the War the GM is
-  // looking at while building this one.
-  factions: [],
-  containers: [],
-  prepared: {},
-  // A custom war's own Essence limits (#241 reading 1). The published ones
-  // otherwise.
-  essenceLimits: { ...ESSENCE_LIMITS },
-});
-
-/** Turns per round, defaulted from the war type (Ch. 04). */
-const TURNS_BY_WAR = Object.freeze({ greatHolyGrailWar: 3, holyGrailWar: 8, custom: 3 });
 
 /**
  * The rules the wizard puts on the War tab by hand, in its grid. Every other
@@ -70,27 +42,6 @@ const TURNS_BY_WAR = Object.freeze({ greatHolyGrailWar: 3, holyGrailWar: 8, cust
  */
 const GRID_RULES = Object.freeze(["warType", "ruleset", "boardSize", "turnsPerRound", "difficulty",
   "region", "grailThreshold", "drawPolicy"]);
-
-/**
- * The world's defaults for a new War, as the draft's opening values: every
- * War Rule and the roster (`engine/war.mjs#worldDefaults`).
- *
- * The world settings ARE only that -- the defaults a new War starts from --
- * and the War built here keeps its own copy (`commitWar`). Without this the
- * wizard opened on Advanced in a world whose default said Normal.
- *
- * @returns {object}
- */
-function worldDefaults() {
-  const d = worldWarDefaults();
-  const warType = d.warType ?? BLANK_DRAFT.warType;
-  return {
-    ...d,
-    region: d.region ?? "",
-    turnsPerRound: Number(d.turnsPerRound ?? TURNS_BY_WAR[warType] ?? 3),
-    factions: normalizeFactions(d.factions ?? []),
-  };
-}
 
 /**
  * The War already bound to a scene, if one is. Strict: a War from before the
@@ -102,17 +53,6 @@ function worldDefaults() {
 function warOnScene(sceneId) {
   if (!sceneId) return null;
   return allWars().find((w) => sceneIdOfWar(w) === sceneId) ?? null;
-}
-
-/**
- * The Parameter steps a container's Master grants its Servant: the High Rank
- * Master's one `+` (#241 reading 17), or none.
- *
- * @param {object} container
- * @returns {Record<string, number>}
- */
-function grantsOf(container) {
-  return container?.paramPlus ? { [container.paramPlus]: 1 } : {};
 }
 
 export class SetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -162,7 +102,7 @@ export class SetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   };
 
   /** @type {object} */
-  draft = foundry.utils.deepClone(BLANK_DRAFT);
+  draft = openingDraft();
 
   /** @type {Array<object>} */
   #catalogue = [];
@@ -190,7 +130,7 @@ export class SetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     // never to close it. `prepared` is dropped: a summon plan holds live
     // document references that do not survive a round trip through a setting.
     const saved = game.settings.get("fgt", "setupDraft") ?? {};
-    app.draft = { ...foundry.utils.deepClone(BLANK_DRAFT), ...worldDefaults(), ...saved, prepared: {} };
+    app.draft = { ...openingDraft(), ...saved, prepared: {} };
     app.render(true);
     return app;
   }
@@ -279,15 +219,7 @@ export class SetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
         ? gridMismatches(game.scenes.get(this.draft.sceneId) ?? {})
         : [],
 
-      refusals: validateRoster(this.draft.containers, roster, this.#catalogue,
-        {
-          policy: this.draft.drawPolicy, essences: essenceDraftOptions(this.draft, this.#essences),
-          grandOrder: Boolean(this.draft.grandOrder),
-        })
-        .map((r) => ({
-          ...r,
-          text: game.i18n.format(r.message, { class: this.#classLabel(r.containerId), ...(r.detail ?? {}) }),
-        })),
+      refusals: draftRefusals(this.draft, this.#catalogue, this.#essences),
     };
   }
 
@@ -301,12 +233,6 @@ export class SetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   /* ---------------------------------------------------------------------- */
   /*  Context helpers                                                       */
   /* ---------------------------------------------------------------------- */
-
-  /** The localized class of a container, for a refusal's message. */
-  #classLabel(containerId) {
-    const c = this.draft.containers.find((x) => x.id === containerId);
-    return c ? game.i18n.localize(`FGT.Class.${c.classContainer}`) : "";
-  }
 
   /**
    * The container rows to render, seeding the draft the first time.
@@ -672,38 +598,7 @@ export class SetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
    * @returns {Promise<void>}
    */
   async #drawInto(container, { force = false } = {}) {
-    let contentId = container.contentId;
-
-    if (container.fill !== "fixed" && (force || !contentId)) {
-      const taken = this.draft.drawPolicy === "unique"
-        ? this.draft.containers.filter((c) => c.id !== container.id)
-          .map((c) => c.contentId).filter(Boolean)
-        : [];
-      const candidates = candidatesFor(container, this.#catalogue,
-        { policy: this.draft.drawPolicy, taken, grandOrder: Boolean(this.draft.grandOrder) });
-      // Skipped silently would be indistinguishable from filled. The row
-      // already carries its reason, from the Containers tab.
-      if (candidates.length === 0) return;
-      const roll = await new Roll(`1d${candidates.length}`).evaluate();
-      contentId = candidates[roll.total - 1];
-      container.contentId = contentId;
-    }
-
-    if (!contentId) return;
-    // No `masterId` here: the Master does not exist until commit, and its rank
-    // grant applies AFTER the rolls, so nothing about it can change a die
-    // already thrown. That is the summon dialog's rule, for its reason.
-    const prepared = await prepareSummon({
-      contentId, region: this.draft.region || null, masterGrants: grantsOf(container),
-    });
-    if (!prepared) return;
-    this.draft.prepared[container.id] = prepared;
-
-    // Recorded on the CONTAINER so `validateRoster` -- which is pure and takes
-    // no documents -- can refuse a war whose choice was never made.
-    const offered = [...(prepared.sheet?.npChoice ?? [])];
-    container.npOptions = offered;
-    if (!offered.includes(container.npChoice)) container.npChoice = null;
+    await drawContainer(this.draft, container, this.#catalogue, { force });
   }
 
   /**
@@ -713,10 +608,7 @@ export class SetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.#refuseWhenLocked()) return;
 
     const roster = normalizeFactions(this.draft.factions ?? []);
-    const refusals = validateRoster(this.draft.containers, roster, this.#catalogue, {
-      policy: this.draft.drawPolicy, essences: essenceDraftOptions(this.draft, this.#essences),
-      grandOrder: Boolean(this.draft.grandOrder),
-    });
+    const refusals = draftRefusals(this.draft, this.#catalogue, this.#essences);
     if (refusals.length > 0) {
       ui.notifications.warn(game.i18n.format("FGT.Setup.CannotCommit", { n: refusals.length }));
       return;

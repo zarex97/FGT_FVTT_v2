@@ -109,6 +109,28 @@ export async function ensureScene({ size, name, sceneId = null, activate = true 
 }
 
 /**
+ * Wait until this client's canvas shows the scene.
+ *
+ * Activating a scene answers when the write is done, and the canvas is drawn
+ * after. Everything below reads the War off the scene on screen
+ * (`engine/war.mjs#currentWar`, `board.mjs#currentBoard`), so a War built on a
+ * slow client summoned under no War's rules and looked for first sightings on
+ * the scene before.
+ *
+ * @param {object} scene
+ * @param {{seconds?: number}} [options]
+ * @returns {Promise<void>}
+ */
+export async function boardDrawn(scene, { seconds = 60 } = {}) {
+  if (game.settings.get("core", "noCanvas")) return;
+  const until = Date.now() + seconds * 1000;
+  while (!(canvas?.ready && canvas.scene?.id === scene.id)) {
+    if (Date.now() > until) throw new Error(game.i18n.localize("FGT.Setup.BoardNotDrawn"));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+}
+
+/**
  * Draw one Region per faction and tag it as that faction's Home Base.
  *
  * **The behaviour is created separately**, and that is not a style choice:
@@ -324,6 +346,7 @@ export async function commitWar(draft) {
     sceneId: draft.sceneId || null,
     activate: !othersInPlay,
   });
+  await boardDrawn(scene);
 
   // Bound to its board scene. A world holds several Wars at once, each on its
   // own scene (2026-10-18), and `engine/war.mjs#currentWar` finds a client's
