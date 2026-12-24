@@ -296,3 +296,14 @@ export function validateRoster(containers, factions, catalogue, { policy = "dupl
 
   return out;
 }
+
+/**
+ * The Parameter steps a container's Master grants its Servant: the High Rank
+ * Master's one `+` (#241 reading 17), or none.
+ *
+ * @param {object} container
+ * @returns {Record<string, number>}
+ */
+export function grantsOf(container) {
+  return container?.paramPlus ? { [container.paramPlus]: 1 } : {};
+}

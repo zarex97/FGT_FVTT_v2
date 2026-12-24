@@ -104,7 +104,7 @@ slots hold every Servant of its Class is refused as `noneLeft`, before anything 
 
 **`lobby-manifest.json`** is what a page with no `game` reads to offer those choices: every War Rule with its label,
 options, range, default and lock, and both rosters with their Classes and Noble Phantasm choices. `npm run build` writes it
-at the root (`tools/build-lobby-manifest.mjs`); git does not hold it.
+at the root (`tools/build-lobby-manifest.mjs`); git does not hold it, and the release workflow builds and ships it.
 
 ### Summon variants
 

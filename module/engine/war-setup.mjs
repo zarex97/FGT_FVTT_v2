@@ -12,7 +12,7 @@
 
 import { homeBaseRects } from "../rules/home-base.mjs";
 import { gridShape } from "../domain/geometry.mjs";
-import { validateRoster, seatedContainer } from "../rules/war-setup.mjs";
+import { validateRoster, seatedContainer, grantsOf } from "../rules/war-setup.mjs";
 import { plansFor, resolveSetupPlan } from "../rules/setup-rolls.mjs";
 import {
   prepareSummon, commitSummon, servantCatalogue, rollSetupPlan,
@@ -81,8 +81,10 @@ export async function ensureScene({ size, name, sceneId = null, activate = true 
     if (wrong.length > 0) {
       await existing.update(Object.fromEntries(wrong.map(({ key, want }) => [key, want])));
     }
+    // Viewed also when it is active already: a GM who looks at another scene draws
+    // no board of this one, and everything after reads the board on screen.
     if (activate && !existing.active) await existing.activate();
-    else if (!activate) await existing.view?.();
+    else await existing.view?.();
     return existing;
   }
 
@@ -408,7 +410,7 @@ export async function commitWar(draft) {
       ?? await prepareSummon({
         contentId: container.contentId, region: draft.region || null,
         // The High Rank Master's `+` (#241 reading 17).
-        masterGrants: container.paramPlus ? { [container.paramPlus]: 1 } : {},
+        masterGrants: grantsOf(container),
       });
     if (!prepared) throw new Error(`Cannot summon "${container.contentId}".`);
 

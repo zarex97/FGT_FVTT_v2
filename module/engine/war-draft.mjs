@@ -7,7 +7,7 @@
  * it for ready and fails half-way, at the summon. Both callers draw, open and refuse through here.
  */
 
-import { candidatesFor, defaultContainers, validateRoster } from "../rules/war-setup.mjs";
+import { candidatesFor, defaultContainers, grantsOf, validateRoster } from "../rules/war-setup.mjs";
 import { normalizeFactions } from "../rules/factions.mjs";
 import { ESSENCE_LIMITS } from "../rules/master-essence.mjs";
 import { WAR_RULE_KEYS, coerceWarRule, warRuleProblem, warRuleSpec } from "../domain/war-rules.mjs";
@@ -48,17 +48,6 @@ export function openingDraft() {
     // otherwise.
     essenceLimits: { ...ESSENCE_LIMITS },
   };
-}
-
-/**
- * The Parameter steps a container's Master grants its Servant: the High Rank
- * Master's one `+` (#241 reading 17), or none.
- *
- * @param {object} container
- * @returns {Record<string, number>}
- */
-export function grantsOf(container) {
-  return container?.paramPlus ? { [container.paramPlus]: 1 } : {};
 }
 
 /**

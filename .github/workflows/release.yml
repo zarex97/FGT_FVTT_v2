@@ -63,10 +63,11 @@ jobs:
           npm run check:templates
           npm test
 
-      - name: Build packs and styles
+      - name: Build packs, styles and the lobby manifest
         run: |
           npm run build:packs
           npm run build:styles
+          npm run build:lobby
 
       - name: Stamp the version and release URLs into system.json
         run: node tools/release.mjs "${{ steps.version.outputs.version }}" "${{ github.repository }}"
@@ -84,7 +85,7 @@ jobs:
       - name: Assemble the package
         run: |
           mkdir -p dist/fgt
-          cp -r system.json module packs templates styles fonts lang assets LICENSE README.md CHANGELOG.md dist/fgt/
+          cp -r system.json lobby-manifest.json module packs templates styles fonts lang assets LICENSE README.md CHANGELOG.md dist/fgt/
           rm -rf dist/fgt/packs/_source dist/fgt/styles/src
           cd dist/fgt && zip -r ../fgt.zip . -x '*.DS_Store'
 

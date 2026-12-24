@@ -20,8 +20,8 @@
  * shown, not the answer**.
  */
 
-import { defaultContainers, candidatesFor, CORE_CLASSES, EXTRA } from "../rules/war-setup.mjs";
-import { openingDraft, drawContainer, draftRefusals, grantsOf, TURNS_BY_WAR } from "../engine/war-draft.mjs";
+import { defaultContainers, candidatesFor, grantsOf, CORE_CLASSES, EXTRA } from "../rules/war-setup.mjs";
+import { openingDraft, drawContainer, draftRefusals, TURNS_BY_WAR } from "../engine/war-draft.mjs";
 import { plannedBases, gridMismatches, commitWar } from "../engine/war-setup.mjs";
 import {
   servantCatalogue, rerollSummonLine, adjustSummonLine, setupAdjustment, reviseSummon,
