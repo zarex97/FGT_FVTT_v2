@@ -51,3 +51,9 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 ## Written out twice
 
 - `NP_TAG_SCALE` stands in `module/domain/enums.mjs` and in `module/rules/np-scale.mjs`. A File Clause now holds them equal.
+
+## Rules that are not checked, or not whole
+
+- `module/rules/authoring/predicates.mjs` : `chanceWhen` is in both lists, and `NOT_PREDICATES` wins. A `UseFailure`
+  (Merlin) puts real predicates there, so a wrong option in one passes the content check unseen.
+- `module/rules/copy.mjs` : `COPY_REFUSALS` says it holds every reason, and lacks `spell`.
