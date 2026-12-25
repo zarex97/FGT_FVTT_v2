@@ -276,6 +276,7 @@
   "FGT.Class.extra": "Extra",
   "FGT.Setup.Refusal.barredInGrandOrder": "A Beast cannot be summoned in a Grand Order War. Choose another Servant for this slot.",
   "FGT.Setup.Refusal.noCandidates": "No {class} exists in this ruleset's compendium. Choose a Servant for this slot, change its class, or remove it.",
+  "FGT.Setup.Refusal.wrongSlot": "That Servant does not fit this {class} slot. Choose another one.",
   "FGT.Setup.Refusal.noneLeft": "No {class} is left to draw: each Servant once per war.",
   "FGT.Setup.Refusal.unknownFaction": "This container belongs to a faction that no longer exists.",
   "FGT.Setup.Refusal.noFixedChoice": "This container is set to Chosen and no Servant has been picked.",

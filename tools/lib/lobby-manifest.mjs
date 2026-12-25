@@ -7,8 +7,9 @@
  */
 
 import { REGION_ADJACENCY } from "../../module/rules/environment.mjs";
+import { ESSENCE_LIMITS, ESSENCE_RANKS, grantsParameter } from "../../module/rules/master-essence.mjs";
 import { WAR_RULES } from "../../module/domain/war-rules.mjs";
-import { CORE_CLASSES, catalogueEntryOf } from "../../module/rules/war-setup.mjs";
+import { CORE_CLASSES, EXTRA, barredInGrandOrder, candidatesFor, catalogueEntryOf } from "../../module/rules/war-setup.mjs";
 
 /** The War Rules a War's setup outside Foundry has no say in: the roster is made from the people, and a list of factions exists only once they are. */
 const LEFT_OUT = new Set(["factions", "chaldeaFaction"]);
@@ -49,7 +50,7 @@ export function lobbyManifest(compiled, lang) {
     locked: Boolean(r.locked),
   }));
   const rosters = Object.fromEntries(Object.entries(ROSTERS).map(([ruleset, pack]) => [ruleset,
-    compiled.filter((c) => c.pack === pack && c.doc.type === "servant").map(({ doc }) => {
+    compiled.filter((c) => c.pack === pack && c.doc.type === "servant" && !catalogueEntryOf(c.doc).test).map(({ doc }) => {
       const row = catalogueEntryOf(doc);
       const offer = (id) => {
         const item = doc.items.find((i) => i.system?.contentId === id);
@@ -58,8 +59,20 @@ export function lobbyManifest(compiled, lang) {
       };
       return {
         id: row.contentId, name: row.name, classes: row.servantClasses, companion: row.companion,
+        // Which slots take this Servant, by the rule the draw and the wizard ask.
+        slots: [...CORE_CLASSES, EXTRA].filter((classContainer) => candidatesFor({ classContainer }, [row]).length > 0),
+        barredInGrandOrder: barredInGrandOrder(row),
         npChoice: [...(doc.system.npChoice ?? [])].map(offer),
       };
     }).sort((a, b) => a.id.localeCompare(b.id))]));
-  return { classes: CORE_CLASSES.map((id) => ({ id, label: say(`FGT.Class.${id}`) })), rules, rosters };
+  const essences = {
+    // Highest first: a lower Rank may stand in a higher one's place.
+    ranks: ESSENCE_RANKS.map((id) => ({ id, limit: ESSENCE_LIMITS[id], plus: grantsParameter(id) })),
+    list: compiled.filter((c) => c.pack === "master-essences").map(({ doc }) => ({
+      id: doc.system.contentId, name: doc.name, rank: doc.system.rank, text: plain(doc.system.description),
+    })).sort((a, b) => (a.rank + a.name).localeCompare(b.rank + b.name)),
+  };
+  const label = (id) => ({ id, label: say(`FGT.Class.${id}`) });
+  const parameters = ["str", "end", "agi", "mag", "luc"].map((id) => ({ id, label: say(`FGT.Param.${id}`) }));
+  return { classes: CORE_CLASSES.map(label), extra: label(EXTRA), rules, rosters, essences, parameters };
 }

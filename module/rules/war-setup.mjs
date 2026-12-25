@@ -59,6 +59,7 @@ export const EXTRA = "extra";
  * @property {string|null} [classContainer] the slot the sheet sits in
  * @property {boolean} [summonTogether] summoned in one commit with its partners
  * @property {boolean} [companion] seated in a partner's slot rather than its own: never drawn alone
+ * @property {boolean} [test] content made for our own presses: no slot of a War takes it
  * @property {string} [packId]
  */
 
@@ -83,8 +84,12 @@ export function catalogueEntryOf(entry) {
   const servantClasses = [...(entry.system?.servantClasses ?? [])];
   const classContainer = entry.system?.classContainer || null;
   const summonTogether = Boolean(entry.system?.linkedGroup?.summonTogether);
+  const contentId = entry.system?.contentId ?? entry._id;
   return {
-    contentId: entry.system?.contentId ?? entry._id,
+    contentId,
+    // Ruled 2026-12-25: neither a draw nor a War's own list offers a test Servant.
+    // The summon dialog does, which is where they are pressed.
+    test: contentId.startsWith("test-"),
     name: entry.name,
     servantClasses,
     classContainer,
@@ -101,7 +106,7 @@ export function catalogueEntryOf(entry) {
  * @param {number} index
  * @returns {Container}
  */
-function blank(factionId, classContainer, index) {
+export function blank(factionId, classContainer, index) {
   return {
     id: `${factionId}-${classContainer}-${index}`,
     factionId,
@@ -179,7 +184,8 @@ export function seatedContainer(slot, own) {
  * an `EXTRA` candidate, which is the right reading of a sheet that states none.
  *
  * A **companion** is a candidate for nothing (`catalogueEntryOf`): the Servant
- * he is summoned with fills the slot, and he arrives with it.
+ * he is summoned with fills the slot, and he arrives with it. So is a **test**
+ * Servant.
  *
  * @param {Container} container
  * @param {CatalogueEntry[]} catalogue
@@ -193,7 +199,7 @@ export function candidatesFor(container, catalogue, { policy = "duplicates", tak
   return (catalogue ?? [])
     .filter((entry) => {
       if (excluded.has(entry.contentId)) return false;
-      if (entry.companion) return false;
+      if (entry.companion || entry.test) return false;
       const classes = entry.servantClasses ?? [];
       // *"The Servants in this folder cannot be summoned in the Grand Order
       // Full Campaign"* (the Beast folder, #328 ruling 1).
@@ -265,6 +271,11 @@ export function validateRoster(containers, factions, catalogue, { policy = "dupl
     if (grandOrder && c.fill === "fixed" && c.contentId
       && barredInGrandOrder((catalogue ?? []).find((e) => e.contentId === c.contentId))) {
       say(c.id, "barredInGrandOrder");
+    } else if (c.fill === "fixed" && c.contentId
+      && !candidatesFor(c, catalogue, { grandOrder }).includes(c.contentId)) {
+      // A pick by hand meets the slot's own rule: a caller with no picker could
+      // seat a Caster in a Saber slot.
+      say(c.id, "wrongSlot");
     }
     // "The unselected Noble Phantasm is unusable" only means something once one
     // IS selected (Ch. 17). A Servant offering the choice and given none would
