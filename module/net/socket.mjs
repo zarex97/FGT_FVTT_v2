@@ -33,7 +33,7 @@ export class FGTError extends Error {
 export class FGTSocket {
   static NS = "system.fgt";
 
-  /** @type {Map<string, {resolve: Function, reject: Function, timer: number}>} */
+  /** @type {Map<string, {resolve: Function, reject: Function, timer: number|null, present?: string}>} */
   static #pending = new Map();
 
   /**
@@ -72,11 +72,44 @@ export class FGTSocket {
     const windows = ["reactionTimeout", "interruptTimeout", "commandSpellTimeout"]
       .map((key) => Number(this.#router.ruleFor(key, war)))
       .filter((s) => Number.isFinite(s) && s > 0);
-    return 60_000 + 4 * Math.max(0, ...windows) * 1000;
+    // A question on the way may wait for an absent player besides.
+    const away = game.settings.get("fgt", "gmAnswerPolicy") === "clock" ? Number(this.#router.ruleFor("offlinePauseCap", war)) || 0 : 0;
+    return 60_000 + (4 * Math.max(0, ...windows) + away) * 1000;
   }
 
   static initialize() {
     game.socket.on(this.NS, this.#onReceive.bind(this));
+    Hooks.on("userConnected", (user, active) => {
+      if (!active) this.#left(user);
+    });
+    // Whoever asked has stopped waiting for this client, and asks again when it
+    // is back. A page that outlives a short break would show both windows.
+    game.socket.on("disconnect", async () => {
+      const { withdrawAll } = await import("../apps/prompt.mjs");
+      await withdrawAll();
+    });
+  }
+
+  /**
+   * End every question that waited only while this user was there.
+   * @param {object} user
+   */
+  static #left(user) {
+    for (const [id, p] of this.#pending) {
+      if (p.present !== user.id) continue;
+      clearTimeout(p.timer);
+      this.#pending.delete(id);
+      p.reject(new FGTError("USER_LEFT", `${user.name} disconnected with a question open.`));
+    }
+  }
+
+  /**
+   * Close the window of a question asked of this client's own user.
+   * @param {string} askId as given to `ask`
+   */
+  static async withdrawOwn(askId) {
+    const { withdrawPrompt } = await import("../apps/prompt.mjs");
+    await withdrawPrompt(askId);
   }
 
   /**
@@ -176,10 +209,13 @@ export class FGTSocket {
    *
    * @param {string} userId
    * @param {object} spec what to ask; the receiving client renders it
-   * @param {{timeout?: number}} [options]
+   * @param {object} [options]
+   * @param {number|null} [options.timeout] `null` waits for as long as it takes
+   * @param {boolean} [options.whilePresent] end with `USER_LEFT` when the user disconnects
+   * @param {string|null} [options.askId] the id a question to this client's own user is withdrawn by
    * @returns {Promise<unknown>} the answer, or null if the user declined
    */
-  static async ask(userId, spec, { timeout = 120_000 } = {}) {
+  static async ask(userId, spec, { timeout = 120_000, whilePresent = false, askId = null } = {}) {
     const user = game.users.get(userId);
     if (!user?.active) {
       throw new FGTError("USER_OFFLINE", `${user?.name ?? userId} is not connected.`);
@@ -187,18 +223,18 @@ export class FGTSocket {
 
     // Asking ourselves goes straight to the dialog: a client never receives its
     // own broadcast, so a round trip here would hang forever.
-    if (user.isSelf) return this.#answer(spec);
+    if (user.isSelf) return this.#answer(spec, askId);
 
     const id = foundry.utils.randomID();
     const promise = new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
+      const timer = timeout === null ? null : setTimeout(() => {
         this.#pending.delete(id);
         // The question is withdrawn, so its window does not stay on their
         // screen after the engine moved on without them (#345, live).
         game.socket.emit(this.NS, { kind: "withdraw", id, targetUserId: userId, userId: game.user.id });
         reject(new FGTError("TIMEOUT", `${user.name} did not answer within ${timeout}ms.`));
       }, timeout);
-      this.#pending.set(id, { resolve, reject, timer });
+      this.#pending.set(id, { resolve, reject, timer, ...(whilePresent ? { present: userId } : {}) });
     });
 
     game.socket.emit(this.NS, { kind: "ask", id, targetUserId: userId, spec, userId: game.user.id });
@@ -280,6 +316,7 @@ export class FGTSocket {
     const auth = operation.authorize(payload, userId);
     if (!auth.allowed) throw new FGTError("FORBIDDEN", auth.reason ?? "Not permitted.");
 
+    Hooks.callAll("fgtOperation", payload, userId);
     return operation.execute(payload, userId);
   }
 

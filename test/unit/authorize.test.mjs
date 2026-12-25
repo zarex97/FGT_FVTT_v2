@@ -132,6 +132,8 @@ describe("declareCounter authorization", () => {
     const previous = globalThis.game;
     globalThis.game = {
       ...w,
+      // A GM is at the table, so an absent player's question is the GM's.
+      settings: { get: (_scope, key) => ({ gmAnswerPolicy: "ask" })[key] },
       messages: {
         get: (id) => (id === "missing" ? null : {
           getFlag: () => JSON.stringify({ state: id === "onCounterRung" ? "counter" : "damage" }),

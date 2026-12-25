@@ -13,7 +13,8 @@
  * has no window at all, rather than an empty panel taking up canvas.
  */
 
-import { pendingRowsFor } from "./pending-present.mjs";
+import { pendingRowsFor, noteRowsFor, soonestFirst } from "./pending-present.mjs";
+import { absencesWaited, gmQuestions } from "../../engine/player-wait.mjs";
 import { pendingPrompt, deserialize, windowFor } from "../../engine/combat-process.mjs";
 import { countdownFor } from "../../engine/await-timeout.mjs";
 import { publicIdentityOf } from "../../engine/public-identity.mjs";
@@ -59,6 +60,8 @@ export class PendingPanel extends HandlebarsApplicationMixin(ApplicationV2) {
     Hooks.on("createChatMessage", refresh);
     Hooks.on("updateChatMessage", refresh);
     Hooks.on("deleteChatMessage", refresh);
+    Hooks.on("fgtWaitsChanged", refresh);
+    Hooks.on("fgtGMQuestion", refresh);
 
     refresh();
     console.log("FGT | Pending decisions attached");
@@ -121,10 +124,17 @@ export class PendingPanel extends HandlebarsApplicationMixin(ApplicationV2) {
         kind: prompt.kind,
         owned: actor.isOwner,
         countdown: this.#countdown(message),
+        offline: countdownFor(message)?.offline ?? null,
         commandSpells: windowFor(state) ? this.#spendableSpells() : 0,
       });
     }
-    return pendingRowsFor(entries, viewer);
+    const notes = noteRowsFor({
+      questions: gmQuestions(),
+      waits: absencesWaited().map((w) => ({
+        text: game.i18n.format("FGT.Await.Offline", { name: game.users.get(w.userId)?.name ?? "" }), until: w.until,
+      })),
+    }, Date.now());
+    return soonestFirst([...pendingRowsFor(entries, viewer), ...notes]);
   }
 
   /**
@@ -192,7 +202,7 @@ export class PendingPanel extends HandlebarsApplicationMixin(ApplicationV2) {
     const rows = this.rows();
     const shown = rows.slice(0, PendingPanel.MAX_ROWS);
     return {
-      rows: shown.map((r) => ({ ...r, labelText: game.i18n.localize(r.label) })),
+      rows: shown.map((r) => ({ ...r, labelText: r.text ?? r.offline ?? game.i18n.localize(r.label) })),
       count: rows.length,
       hidden: rows.length - shown.length,
     };

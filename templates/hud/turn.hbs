@@ -68,6 +68,10 @@
     </section>
   {{/if}}
 
+  {{#if endTurnWaits}}
+    <p class="fgt-hud__waits" role="status">{{endTurnWaits}}</p>
+  {{/if}}
+
   {{#if isMyTurn}}
     {{#if delayChoices.length}}
       <section class="fgt-hud__delay">

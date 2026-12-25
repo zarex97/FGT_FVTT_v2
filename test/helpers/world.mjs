@@ -700,7 +700,7 @@ class FakeCombat {
     }
     // One combatant per faction, as `rules/turn-order` keys them: a Turn is a
     // faction's, and `factionOfCombatant` reads `system.factionId`.
-    this.combatants = new DocumentCollection((data.factions ?? []).map((f) => [`c-${f}`, { id: `c-${f}`, system: { factionId: f } }]));
+    this.combatants = new DocumentCollection((data.factions ?? []).map((f) => [`c-${f}`, { id: `c-${f}`, system: f === "gm" ? { factionId: null, isGM: true } : { factionId: f } }]));
     this.currentCombatantId = data.actingFactionId ? `c-${data.actingFactionId}` : null;
     // Who read the Round while a boundary was running, for a test that asks
     // whether the end of a Round read the Round that ended.
@@ -734,7 +734,25 @@ class FakeCombat {
    * @param {{to: string, newRound?: boolean}} next the faction whose Turn begins
    * @returns {Promise<void>} once the boundary has run and the world is quiet
    */
-  async passTurn({ to, newRound = false }) {
+  async passTurn(next) {
+    await this.#pass(next);
+    await this.world.settle();
+  }
+
+  /**
+   * Foundry's own call: the next combatant in order, or the next Round's first.
+   * It returns once written, as Foundry's does: a hook that ends a Turn from
+   * inside a boundary would wait for itself.
+   */
+  async nextTurn() {
+    const order = [...this.combatants.keys()];
+    const at = order.indexOf(this.currentCombatantId) + 1;
+    this.turnsEnded = (this.turnsEnded ?? 0) + 1;
+    await this.#pass({ to: order[at % order.length].slice(2), newRound: at >= order.length });
+    return this;
+  }
+
+  async #pass({ to, newRound = false }) {
     const prior = { round: this.round, turn: 0, combatantId: this.currentCombatantId, tokenId: null };
     if (newRound) {
       const round = this.doc.round + 1;
@@ -744,10 +762,10 @@ class FakeCombat {
       await this.update({ turn: (this.doc.turn ?? 0) + 1 }, { direction: 1 });
     }
     this.currentCombatantId = `c-${to}`;
-    this.actingFactionId = to;
+    // The GM's slot is nobody's Turn, as `actingFactionId` says of it live.
+    this.actingFactionId = to === "gm" ? null : to;
     const current = { round: this.doc.round, turn: this.doc.turn, combatantId: this.currentCombatantId, tokenId: null };
     globalThis.Hooks.callAll("combatTurnChange", this, prior, current);
-    await this.world.settle();
   }
 
   getFlag(scope, key) { return this.doc.flags?.[scope]?.[key]; }
@@ -991,7 +1009,9 @@ function questions(world) {
 
   return {
     socket: {
-      on: (_ns, fn) => { listeners.push(fn); },
+      // The system's channel. `connect` and `disconnect` are the wire's own events,
+      // and this wire never drops.
+      on: (ns, fn) => { if (ns === "system.fgt") listeners.push(fn); },
       off: () => {},
       emit: (_ns, msg) => {
         if (msg?.kind === "ask") {

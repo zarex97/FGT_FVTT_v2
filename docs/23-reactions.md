@@ -68,6 +68,33 @@ The timer runs on the GM client only; every client rendering a card would otherw
 
 When the deadline passes, `applyExpiry` takes the default choice on behalf of the absent player, logged as a timeout rather than as a decision (`module/engine/await-timeout.mjs:125-145`). The GM can override this by clicking a "Decide for them" button, which is shown from the start rather than after the timeout—a GM who can see the table knows before the clock does that somebody has left (`module/engine/await-timeout.mjs:70-75`).
 
+### When the player is away: `fgt.gmAnswerPolicy`
+
+A world setting, because it says how a table is run, not how one War is fought (`engine/player-wait.mjs`).
+
+- **`ask`**, the default: another connected owner is asked, else the GM, who answers by hand with no clock. A card's
+  clock runs on. This is a table with a GM at the screen, and one GM staging a board alone.
+- **`clock`**: the question belongs to **one** player, there or not. That is whoever last acted with the Unit (the
+  War's `hands` flag, written by the War's GM), else its first owner in the user list: a Faction's members own all its
+  Units, so ownership alone names no one. While they are away the clock stands and another runs, the War Rule
+  `offlinePauseCap` (300 s, for one question in all). At the cap the answer that spends nothing is taken and a card
+  says why: *"Cú Chulainn takes the hit: its player was offline for 5 minutes."* When they return the clock runs on, or
+  the window is asked again. Every screen reads *"Waiting for Ana (offline)"*. No teammate answers for them, by a
+  press either (`operations.mjs#refusedForAway`); the GM still may.
+
+Under `clock` a Unit no player owns, or one the GM drives, is asked of the GM for 120 s and then declined on a card
+(#357). A question with no "declined" (an opening choice, a copy's picks: `AskOptions.owed`) has no clock, is asked
+again when closed, and falls to the GM when its player stays away to the cap.
+
+`promptClock` on the card stores `{key, at, awayMs, awayAt}`. When the GM's own client was the one away, no answer
+could reach it, so neither clock ran meanwhile and a prompt whose player is there has its whole time again.
+
+The Command Spell interrupt and the declaration windows are **open offers**, not questions: nothing waits on one
+player, so they keep their own clocks and no absence stops them.
+
+A question on the GM's own screen raises the hook `fgtGMQuestion(question, open)` with its `kind`, its clock, whether
+only a person can answer it, and a `publicTitle` that names no Unit and no ability. It has a row on the pending panel.
+
 ### Cover
 
 When a Master caught in an AoE Noble Phantasm fails to Evade, its Servants get an Agility Check. If they succeed, they shove the Master out of the area. If they fail, the Master receives no damage or effects, and each Servant takes the blast at ×2 multiplier (or ×1.5 with two Servants, ×1.33 with three, so the **increase** is divided, not the damage) (`module/rules/cover.mjs:1-29`). The covering Servants must be the Master's own guards (`guardsOf`, so Pale Rider's Kagome Spirits stand in for him), within 2 panels, able to act, inside the area, and not defeated (`module/rules/cover.mjs:58-68`). A Servant covering its Master cannot Evade the same Noble Phantasm (`module/rules/cover.mjs:155-157`).

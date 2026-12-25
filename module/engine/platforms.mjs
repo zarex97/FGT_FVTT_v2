@@ -22,6 +22,7 @@ import * as I from "./intents.mjs";
 import { applyWorldIntents } from "./applier.mjs";
 import { createLevel, moveToLevel, teardown, dropToGround } from "./scene-levels.mjs";
 import { parseTick, resolveTicks } from "../domain/tick.mjs";
+import { chooseFor } from "./ask.mjs";
 import { shownName } from "./public-identity.mjs";
 import { warRule, currentWar } from "./war.mjs";
 
@@ -981,10 +982,7 @@ async function offerLifespanExtension(platform, owner) {
   // *"cannot be used if Karl's Health is less than 200"*: at 200 he may (reading 20).
   if (health < amount) return false;
   const doc = unitActor(owner.id);
-  const user = game.users.find((u) => u.active && !u.isGM && doc?.testUserPermission(u, "OWNER")) ?? game.user;
-  const { FGTSocket } = await import("../net/socket.mjs");
-  const picked = await FGTSocket.ask(user.id, {
-    kind: "choose",
+  const picked = await chooseFor(doc, {
     // The platform by name: "Extend the field?" named nothing (#351, live).
     title: game.i18n.format("FGT.Platform.ExtendTitle", { platform: platform.name ?? "" }),
     hint: game.i18n.format("FGT.Platform.ExtendHint", {
@@ -994,7 +992,7 @@ async function offerLifespanExtension(platform, owner) {
     min: 0,
     count: 1,
     options: [{ id: "extend", name: game.i18n.localize("FGT.Field.Extend") }],
-  }).catch(() => null);
+  });
   if (!(picked ?? []).includes("extend")) return false;
   const turnsPerRound = warRule("turnsPerRound");
   const ticks = resolveTicks(parseTick(String(spec.grants)), { turnsPerRound });

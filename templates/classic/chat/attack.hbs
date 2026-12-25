@@ -173,6 +173,8 @@
     <div class="fgt-card__waiting {{#if countdown.expired}}fgt-card__waiting--expired{{/if}}">
       {{#if countdown.expired}}
         {{localize "FGT.Await.TimedOut"}}
+      {{else if countdown.offline}}
+        {{countdown.offline}}
       {{else}}
         {{localize "FGT.Await.Waiting" name=prompt.label time=countdown.label}}
       {{/if}}

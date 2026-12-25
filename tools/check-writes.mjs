@@ -130,6 +130,9 @@ const ALLOWED = [
   { file: "apps/canvas/targeting-hud.mjs", category: "ui-edit", why: "the targeting preview's own Region" },
   { file: "apps/canvas/targeting-layer.mjs", category: "ui-edit", why: "the targeting preview's own Region" },
   { file: "documents/combat.mjs", category: "combat-document", why: "the Combat document managing its own combatants and turn order" },
+  { file: "engine/end-turn.mjs", category: "combat-document", why: "who has said the Turn may end, kept on the War by its GM" },
+  { file: "engine/gm-slot.mjs", category: "combat-document", why: "when the GM's slot began to be played, so a reload goes on with it" },
+  { file: "engine/player-wait.mjs", category: "combat-document", why: "who last acted with each Unit, whose questions are then theirs" },
   { file: "migration/runner.mjs", category: "migration", why: "rewriting stored documents wholesale is what a migration IS" },
   { file: "net/operations.mjs", category: "socket", why: "the GM's side of a player's request; the applyIntents op still goes through io" },
 ];

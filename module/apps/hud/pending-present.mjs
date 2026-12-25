@@ -13,6 +13,8 @@
  * waiting for me to do?"
  */
 
+import { formatCountdown } from "../../rules/await-policy.mjs";
+
 /**
  * Prompt kinds mapped to the localisation keys **the cards already use**.
  *
@@ -56,6 +58,9 @@ export function pendingRowsFor(entries, viewer) {
       unitImg: e.unitImg,
       kind,
       label: LABELS[kind] ?? "FGT.Prompt.reaction",
+      // "Waiting for Ana (offline)" says more than the kind of a question nobody
+      // can answer now.
+      offline: e.offline ?? null,
       countdown: e.countdown ?? null,
       expired: (e.countdown?.ms ?? null) === 0,
       isCounter: kind === "counter",
@@ -63,6 +68,32 @@ export function pendingRowsFor(entries, viewer) {
     });
   }
 
+  return soonestFirst(rows);
+}
+
+/**
+ * The rows of questions that are on no card: what the GM is asked on their own
+ * screen, for the GM, and whose return a question waits for, for everybody.
+ *
+ * @param {object} seen
+ * @param {Array<{title: string, until: number|null}>} seen.questions
+ * @param {Array<{text: string, until: number}>} seen.waits
+ * @param {number} now
+ * @returns {object[]}
+ */
+export function noteRowsFor({ questions, waits }, now) {
+  const row = (text, until) => {
+    const ms = until === null ? null : Math.max(0, until - now);
+    return { text, countdown: ms === null ? null : { ms, label: formatCountdown(ms) }, expired: ms === 0 };
+  };
+  return [...questions.map((q) => row(q.title, q.until)), ...waits.map((w) => row(w.text, w.until))];
+}
+
+/**
+ * @param {object[]} rows
+ * @returns {object[]}
+ */
+export function soonestFirst(rows) {
   // Soonest clock first; anything without one goes last. A player with three
   // prompts and four seconds left on one of them should not have to find it.
   return rows.sort((a, b) => (a.countdown?.ms ?? Infinity) - (b.countdown?.ms ?? Infinity));

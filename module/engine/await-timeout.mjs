@@ -21,9 +21,22 @@
 import { policyFor, expiryOutcome, formatCountdown, remainingMs } from "../rules/await-policy.mjs";
 import { pendingPrompt, deserialize, rungOptions } from "./combat-process.mjs";
 import { warRule } from "./war.mjs";
+import { unitActor } from "./board.mjs";
+import { answersByClock, awayCapMs, awayPlayerOf, playerOf, sayTakenFor } from "./player-wait.mjs";
 
 /** messageId → timer handle. */
 const timers = new Map();
+
+/** The prompts this client has seen the clock of, by their key. */
+const seen = new Set();
+
+/**
+ * @typedef {object} PromptClock what `flags.fgt.promptClock` stores
+ * @property {string} key the prompt it is for ({@link promptKey})
+ * @property {number} at when the prompt was reached
+ * @property {number} [awayMs] how long its player has been away since, not counting now
+ * @property {number|null} [awayAt] when its player went away, while they are
+ */
 
 /**
  * The policy for a Process's current prompt, with its deadline resolved.
@@ -59,7 +72,40 @@ export function policyForMessage(message) {
   const started = clock?.key === key;
   const startedAt = started ? clock.at : now();
 
-  return { ...policy, deadline: startedAt + policy.timeoutMs, prompt, key, started };
+  // While its player is away the clock stands, and another runs: how long the
+  // question may wait for them in all (`engine/player-wait.mjs`).
+  const unit = unitActor(prompt.unitId);
+  const awayMs = started ? clock.awayMs ?? 0 : 0;
+  const awayAt = started ? clock.awayAt ?? null : null;
+  const away = awayPlayerOf(unit) ?? (awayAt === null ? null : playerOf(unit));
+  const deadline = away
+    ? (awayAt ?? now()) + Math.max(0, awayCapMs() - awayMs)
+    : startedAt + awayMs + policy.timeoutMs;
+
+  return { ...policy, deadline, prompt, key, started, away, clock: { key, at: startedAt, awayMs, awayAt } };
+}
+
+/**
+ * The clock as it should now stand, or `null` when the stored one is right.
+ *
+ * Written when the prompt is reached, when its player goes away, and when they
+ * are back. And when the GM's client comes back under the `clock` policy: no
+ * answer could reach it while it was gone, so neither clock ran meanwhile, and a
+ * player who is there has the whole time again.
+ *
+ * @param {object} policy from {@link policyForMessage}
+ * @returns {PromptClock|null}
+ */
+function clockDue(policy) {
+  const { clock, started, away, key } = policy;
+  const isNew = !seen.has(key);
+  seen.add(key);
+  const here = !away || away.active;
+  if (!started) return { ...clock, awayAt: here ? null : now() };
+  if (isNew && answersByClock()) return here ? { ...clock, at: now() - clock.awayMs, awayAt: null } : { ...clock, awayAt: now() };
+  if (here && clock.awayAt !== null) return { ...clock, awayMs: clock.awayMs + (now() - clock.awayAt), awayAt: null };
+  if (!here && clock.awayAt === null) return { ...clock, awayAt: now() };
+  return null;
 }
 
 /**
@@ -84,7 +130,7 @@ function now() {
  *
  * @param {object} message
  * @param {number} [now]
- * @returns {{label: string, expired: boolean, canDecideForThem: boolean}|null}
+ * @returns {{label: string, expired: boolean, offline: string|null, canDecideForThem: boolean}|null}
  */
 export function countdownFor(message, now = Date.now()) {
   const policy = policyForMessage(message);
@@ -94,6 +140,8 @@ export function countdownFor(message, now = Date.now()) {
   return {
     label: formatCountdown(left),
     expired: left === 0,
+    // Who is waited for, on every screen, while they are offline.
+    offline: policy.away ? game.i18n.format("FGT.Await.Offline", { name: policy.away.name }) : null,
     // Ch. 23's "decide for them" button. GM-only, and shown from the start
     // rather than after the timeout: a GM who can see the table knows before
     // the clock does that somebody has left.
@@ -120,13 +168,12 @@ export function armTimeout(message) {
 
   // Stamped once per prompt, on the first render that saw it, so re-rendering
   // the card does not restart the clock and the next prompt starts its own.
-  if (!policy.started) {
-    message.setFlag("fgt", "promptClock", { key: policy.key, at: policy.deadline - policy.timeoutMs });
-  }
+  const due = clockDue(policy);
+  if (due) message.setFlag("fgt", "promptClock", due);
 
   const handle = setTimeout(() => {
     timers.delete(message.id);
-    void applyExpiry(message);
+    void applyExpiry(message, { away: Boolean(policy.away) });
   }, Math.max(0, remainingMs(policy, Date.now())));
 
   timers.set(message.id, handle);
@@ -147,8 +194,9 @@ export function disarmTimeout(messageId) {
  * show a player declining something they never saw.
  *
  * @param {object} message
+ * @param {{away?: boolean}} [options] `away`: because its player stayed away
  */
-export async function applyExpiry(message) {
+export async function applyExpiry(message, { away = false } = {}) {
   const policy = policyForMessage(message);
   if (!policy) return;
 
@@ -168,6 +216,9 @@ export async function applyExpiry(message) {
     ? timeoutReaction(state, outcome.choice)
     : outcome.choice;
 
+  if (away) {
+    await sayTakenFor(unitActor(policy.prompt.unitId), policy.prompt.kind === "reaction" && choice === "nothing" ? "hit" : "declined");
+  }
   const { advanceAttack } = await import("./attack.mjs");
   await advanceAttack({
     messageId: message.id,
@@ -216,6 +267,16 @@ export function attachAwaitTimeouts() {
   });
 
   Hooks.on("deleteChatMessage", (message) => disarmTimeout(message.id));
+
+  // A player went away or came back: every clock that is theirs stops or runs on.
+  Hooks.on("userConnected", () => {
+    if (!answersByClock()) return;
+    for (const id of [...timers.keys()]) {
+      const message = game.messages.get(id);
+      disarmTimeout(id);
+      if (message) armTimeout(message);
+    }
+  });
 }
 
 /**

@@ -14,6 +14,10 @@
 import { canCopy, copyCandidates, copyAbility } from "../rules/copy.mjs";
 import { currentBoard, unitFrom, unitActor } from "./board.mjs";
 import { currentWar, isWarGM } from "./war.mjs";
+import { chooseFor } from "./ask.mjs";
+import { answersByClock } from "./player-wait.mjs";
+import { publicRow } from "./public-ability.mjs";
+import { shownName } from "./public-identity.mjs";
 
 /**
  * A copy grant's terms, read off the grant: how many it copies, and the Rank,
@@ -118,11 +122,103 @@ export async function markCopyPicksDue({ actorIds = null, open = true } = {}) {
     await actor.update({ "system.copyPick": { due: true, poolIds } });
     due.push({ copierId: actor.id, grantedBy: grantName(grant) });
   }
-  if (open && due.length > 0) {
-    const { CopyDialog } = await import("../apps/copy-dialog.mjs");
-    for (const d of due) CopyDialog.open(d);
-  }
+  if (open) await offerOwed(due);
   return due;
+}
+
+/**
+ * Put each owed pick to somebody: the GM's list, to curate, or under the
+ * `clock` policy the whole of it straight to the copier's player, since no GM
+ * sits at the screen (`engine/player-wait.mjs`).
+ *
+ * @param {Array<{copierId: string, grantedBy: string}>} owed
+ * @returns {Promise<void>}
+ */
+async function offerOwed(owed) {
+  if (answersByClock()) {
+    for (const d of owed) askWholeOffer(d).catch((err) => console.error("FGT | Copy pick:", err));
+    return;
+  }
+  if (owed.length === 0) return;
+  const { CopyDialog } = await import("../apps/copy-dialog.mjs");
+  for (const d of owed) CopyDialog.open(d);
+}
+
+/** The copiers whose whole offer is before their player now. */
+const offering = new Set();
+
+/**
+ * @param {{copierId: string, grantedBy: string}} owed
+ * @returns {Promise<void>}
+ */
+async function askWholeOffer({ copierId, grantedBy }) {
+  if (offering.has(copierId)) return;
+  const offered = offerCopies({ copierId });
+  // Not on this board: the next canvas asks again (`openOwedPicks`).
+  if (offered === null) return;
+  offering.add(copierId);
+  try {
+    const picks = offered.length === 0 ? [] : await askCopies({
+      copierId, offered,
+      owed: () => unitActor(copierId)?.system?.copyPick?.due === true,
+    });
+    if (!picks) return;
+    await grantPicked({ copierId, grantedBy, offered, picks });
+  } finally {
+    offering.delete(copierId);
+  }
+}
+
+/**
+ * Ask the copier's player which to take.
+ *
+ * @param {object} args
+ * @param {string} args.copierId
+ * @param {object[]} args.offered `offerCopies` rows
+ * @param {(() => boolean)|null} [args.owed] see `engine/ask.mjs#AskOptions`
+ * @returns {Promise<string[]|null>} ability ids
+ */
+export function askCopies({ copierId, offered, owed = null }) {
+  const grant = copyGrantOf(unitActor(copierId));
+  const count = Math.min(copyGrantSpec(grant)?.slots ?? 0, offered.length);
+  return chooseFor(unitActor(copierId), {
+    // Its name, never Scáthach's: Chiron's pick opened titled hers (#326, live).
+    title: grant?.name ?? game.i18n.localize("FGT.Copy.Title"),
+    hint: game.i18n.format("FGT.Copy.PickHint", { count }),
+    count,
+    // The player's list is public (#387 ruling 55): a tag, a Rank, Active or
+    // Passive, and the text with its bearer's names removed. The GM's stage,
+    // before this, keeps the truth.
+    options: offered.map((c) => {
+      const owner = unitActor(c.unitId);
+      const row = publicRow(c.ability, owner);
+      return { id: c.ability.id, name: row.tag, subtitle: `${row.rank} · ${row.activity} · ${shownName(owner)}`, detail: row.detail };
+    }),
+  }, { owed, publicTitle: game.i18n.localize("FGT.Prompt.PublicOpeningChoice") });
+}
+
+/**
+ * Grant what the player ticked of the offer, and tell them.
+ *
+ * @param {{copierId: string, grantedBy: string|null, offered: object[], picks: string[]}} args
+ * @returns {Promise<{ok: boolean, reason?: string, created?: number}>}
+ */
+export async function grantPicked({ copierId, grantedBy, offered, picks }) {
+  const chosen = offered.filter((c) => picks.includes(c.ability.id));
+  const result = await grantCopies({ copierId, grantedBy, picks: chosen.map((c) => ({ unitId: c.unitId, abilityId: c.ability.id })) });
+  const copier = unitActor(copierId);
+  await ChatMessage.create({
+    content: `<p>${result.ok
+      ? game.i18n.format("FGT.Copy.Taken", {
+        // fgt-name-ok: whispered to the GM and the Unit's owners
+        name: copier?.name ?? "",
+        // The names the player's own list had.
+        copies: chosen.map((c) => publicRow(c.ability, unitActor(c.unitId)).tag).join(", ") || game.i18n.localize("FGT.Copy.NothingToTake"),
+      })
+      : game.i18n.format("FGT.Copy.Failed", { reason: result.reason })}</p>`,
+    whisper: game.users.filter((u) => u.isGM || copier?.testUserPermission(u, "OWNER")).map((u) => u.id),
+  });
+  return result;
 }
 
 /**
@@ -170,7 +266,7 @@ async function openOwedPicks(board = currentBoard()) {
   }
   if (!isWarGM()) return [];
   const owed = owedPicksHere(board);
-  for (const d of owed) CopyDialog.open(d);
+  await offerOwed(owed);
   return owed;
 }
 

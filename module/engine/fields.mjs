@@ -1121,11 +1121,7 @@ async function offerExtension(field, tick) {
   const verdict = extensionFor(field, payer);
   if (!verdict.ok) return false;
 
-  const user = game.users.find((u) => u.active && !u.isGM && doc.testUserPermission(u, "OWNER"))
-    ?? game.user;
-  const { FGTSocket } = await import("../net/socket.mjs");
-  const picked = await FGTSocket.ask(user.id, {
-    kind: "choose",
+  const picked = await chooseFor(doc, {
     title: game.i18n.localize("FGT.Field.ExtendTitle"),
     hint: game.i18n.format("FGT.Field.ExtendHint", {
       // fgt-name-ok: the Unit's own player's prompt or notice; its owner knows the name
@@ -1136,7 +1132,7 @@ async function offerExtension(field, tick) {
     min: 0,
     count: 1,
     options: [{ id: "extend", name: game.i18n.localize("FGT.Field.Extend") }],
-  }).catch(() => null);
+  });
   if (!(picked ?? []).includes("extend")) return false;
 
   const turnsPerRound = warRule("turnsPerRound");
@@ -2459,11 +2455,7 @@ export async function offerReshape(board) {
     const doc = unitActor(owner.id);
     if (!doc) continue;
 
-    const user = game.users.find((u) => u.active && !u.isGM && doc.testUserPermission(u, "OWNER"))
-      ?? game.user;
-    const { FGTSocket } = await import("../net/socket.mjs");
-    const picked = await FGTSocket.ask(user.id, {
-      kind: "choose",
+    const picked = await chooseFor(doc, {
       title: game.i18n.localize("FGT.Paint.OfferTitle"),
       // fgt-name-ok: the Unit's own player's prompt or notice; its owner knows the name
       hint: game.i18n.format("FGT.Paint.OfferHint", { name: doc.name }),
@@ -2472,7 +2464,7 @@ export async function offerReshape(board) {
       min: 0,
       count: 1,
       options: [{ id: "reshape", name: game.i18n.localize("FGT.Paint.Offer") }],
-    }).catch(() => null);
+    });
 
     // Raised as a hook rather than opening the canvas layer from here: this is
     // layer 3 and the painter is layer 4, and the GM client running the

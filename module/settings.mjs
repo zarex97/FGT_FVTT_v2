@@ -95,6 +95,15 @@ export function registerSettings() {
     restricted: true,
   });
 
+  // What a question waits for when its player is away, or its Unit has none
+  // (`engine/player-wait.mjs`). A world's, not a War's: it says how a table is
+  // run, with a GM at the screen or without one.
+  s("gmAnswerPolicy", {
+    name: "FGT.Settings.GmAnswerPolicy", hint: "FGT.Settings.GmAnswerPolicyHint",
+    type: String, default: "ask",
+    choices: { ask: "FGT.Settings.GmAnswerPolicyChoice.ask", clock: "FGT.Settings.GmAnswerPolicyChoice.clock" },
+  });
+
   s("diceFormulas", { config: false, type: Object, default: {} });
 
   // Ch. 41's schema version. Ch. 41 put it on `world.flags.fgt`, which is

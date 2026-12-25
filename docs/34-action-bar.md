@@ -65,13 +65,16 @@ Because these are pure, every slot state is testable with literals (`test/unit/a
 
 The End Turn button is gated on `budget.endTurnVerdict`, which checks unmet compulsions: Berserk, Decoy, and Hatred require action under specific conditions. A button disabled by unmet compulsion is disabled by gate, not by CSS, so it cannot be clicked — and the bar shows the compulsions immediately, even mid-turn, so a player can plan (`module/apps/hud/turn-panel.mjs:71`). See Chapter 19 for compulsion rules.
 
-Three actions live here: `endTurn` (proxies to GM), `onDelay` (proxies delay declaration), and `onPanTo` (camera). The panel is now the bar's right segment, not a separate window, but handles remain functions because the bar owns the rendering (`module/apps/hud/turn-panel.mjs:91-95`).
+Three actions live here: `endTurn` (a word to the GM's client, [Ch. 25](25-turn-order-and-scheduler.md)), `onDelay` (proxies delay declaration), and `onPanTo` (camera). The panel is now the bar's right segment, not a separate window, but handles remain functions because the bar owns the rendering (`module/apps/hud/turn-panel.mjs:91-95`).
 
 ### Pending decisions
 
 `PendingPanel` is a singleton that opens only when something waits on this viewer. It scans the chat log for messages flagged `{"fgt", "attack"}` and reads their `{"fgt", "process"}` state. For each one, it deserializes the combat state and extracts the pending prompt (`module/apps/hud/pending-panel.mjs:95-107`).
 
 A row appears when: the viewer owns the unit being asked (most Reactions, Counters), the viewer is the GM (who answers for absent players per Ch. 23), or the viewer has Command Spells to spend into the rung — Ch. 33 lets a Master interrupt somebody else's prompt (`module/apps/hud/pending-present.mjs:42-69`).
+
+Two kinds of row come from no card: a question on the GM's own screen, for the GM, and *"Waiting for Ana (offline)"* for
+everybody, while a question that is on no card waits for an absent player ([Ch. 23](23-reactions.md)). They jump nowhere.
 
 Rows are sorted by soonest deadline first, so a player with three prompts and one expiring in 4 seconds finds it immediately. Each row links to the chat card; clicking it jumps and flashes the card. The buttons and their refusal reasons live on the card, not here — a second set of buttons would be a second place to keep in step, and the first thing to fall out of step is the reason a button is disabled (`module/apps/hud/pending-panel.mjs:218-229`).
 
@@ -161,7 +164,7 @@ An `opensDialog` ability on the bar opens its dialog through `FGTActorSheet.open
 Attack slot, Spells and Noble Phantasms included, greys with *"no attacks are permitted during the first Round"*. The
 Mark stays open. The Round is the War's `noAttackRound`, as the preflight reads it, never the world setting (#256,
 §46.4-RT). The End Turn warnings read the whole board, so the other side's owed choice blocks this side's Turn; a Unit
-the viewer does not own is named as every card names it, without its Skill (`turn-panel.mjs#forViewer`, §46.4-RU). A refused declaration's toast drops the engine's `FGT | ` prefix (`FGTActorSheet.declareAttack`).
+the viewer does not own is named as every card names it, without its Skill (`end-turn.mjs#unmetFor`, §46.4-RU). A refused declaration's toast drops the engine's `FGT | ` prefix (`FGTActorSheet.declareAttack`).
 
 ### Every refusal has words (#206 LS)
 

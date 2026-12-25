@@ -943,7 +943,7 @@
     }
   }
 
-  &__blocked { font-size: var(--fgt-text-label); color: var(--fgt-ink-dim); text-align: center; }
+  &__blocked, &__waits { font-size: var(--fgt-text-label); color: var(--fgt-ink-dim); text-align: center; }
 }
 
 // ── Targeting preview ───────────────────────────────────────────────────────
@@ -1621,6 +1621,9 @@
     &:hover { border-color: var(--fgt-ink-dim); }
     &:focus-visible { outline: 2px solid var(--fgt-gold); outline-offset: 1px; }
   }
+
+  // A question on no card: nothing to jump to, so no button to press.
+  &__note { display: flex; align-items: center; gap: 0.4rem; margin: 0; padding: 0.25rem 0.35rem; }
 
   &__art { width: 1.4rem; height: 1.4rem; object-fit: cover; border-radius: 2px; }
   &__unit { font-weight: 600; }

@@ -131,6 +131,12 @@ export const WAR_RULES = Object.freeze([
     name: "FGT.Settings.ReactionTimeout",
   },
   {
+    // How long one question may wait for a player who is offline, in all, in a
+    // world whose `gmAnswerPolicy` is `clock` (`engine/player-wait.mjs`).
+    key: "offlinePauseCap", type: "number", initial: 300, range: { min: 0 },
+    name: "FGT.Settings.OfflinePauseCap", hint: "FGT.Settings.OfflinePauseCapHint",
+  },
+  {
     // Ch. 32's Conquest spares the Servants it claims (#27): a conquered
     // Servant is Contracted from the same instant, so it never becomes Free and
     // takes none of a Free Servant's costs. True is the rule as written.

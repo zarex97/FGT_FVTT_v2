@@ -473,6 +473,10 @@ async function onTurnChange(combat, prior, current) {
   const started = await fields.runFieldEvents("turnStart");
   await run(started, "field:turnStart");
   await postFieldReports(fieldEventsIn(started), { titleKey: "FGT.FieldReport.StartTitle" });
+  // Last, with everything its start does said: the GM's slot plays itself where
+  // no GM drives it, and passes the Turn on when it is done.
+  const { playGmSlot } = await import("./gm-slot.mjs");
+  await playGmSlot(combat);
 }
 
 /**

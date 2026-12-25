@@ -18,9 +18,10 @@
 
 import * as budget from "../../engine/budget.mjs";
 import { remainingMovement, effectiveMov, segmentCheck } from "../../rules/movement.mjs";
-import { currentBoard, factionOfUser, faction as factionById } from "../../engine/board.mjs";
-import { shownName, shownNameById } from "../../engine/public-identity.mjs";
+import { currentBoard, faction as factionById } from "../../engine/board.mjs";
+import { shownName } from "../../engine/public-identity.mjs";
 import { warRule, currentWar } from "../../engine/war.mjs";
+import { endTurnVoices, mayEndTurn, unmetFor } from "../../engine/end-turn.mjs";
 
 /**
  * The turn panel's context: the acting faction, its budget, and the End Turn
@@ -70,9 +71,12 @@ export async function turnContext() {
       // segment waiting on an attack is the case a player cannot guess.
       moveBlocked: segmentCheck(u),
     })),
-    unmet: forViewer(verdict.unmet, board),
+    unmet: unmetFor(verdict.unmet, board),
     canEndTurn: verdict.ok,
-    isMyTurn: controlsFaction(factionId),
+    // Who has said the Turn may end and who has not, to everybody: the other
+    // side waits for them too.
+    endTurnWaits: endTurnLine(combat),
+    isMyTurn: mayEndTurn(combat, game.user),
     // The GM's door to THIS War's rules (`apps/war-rules.mjs`): the War of the
     // scene on screen, and no other.
     canEditRules: Boolean(game.user?.isGM && combat),
@@ -101,26 +105,6 @@ export const TURN_ACTIONS = Object.freeze({
   warRules: onWarRules,
 });
 
-/**
- * The End Turn warnings as this viewer may read them.
- *
- * The gate reads the whole board, so a choice the OTHER side owes (Karna's
- * opening effect, Scáthach's copies) blocks this side's Turn too, and its
- * message named that Unit and its Skill: Player1 read *"Scáthach must pick the
- * two Skills Wisdom of Dún Scáith copies"* about a Lancer whose True Name was
- * hidden (Heracles audit, #256). A Unit the viewer does not own is named as
- * every card names it, and the Skill is left out.
- *
- * @param {object[]} unmet
- * @param {object|null} board
- * @returns {object[]}
- */
-function forViewer(unmet, board) {
-  return (unmet ?? []).map((w) => (globalThis.game?.actors?.get?.(w.unitId)?.isOwner ?? true)
-    ? w
-    : { ...w, effect: null, message: game.i18n.format("FGT.HUD.UnmetOther", { name: shownNameById(w.unitId, board) }) });
-}
-
 /** @param {PointerEvent} _event */
 async function onWarRules(_event) {
   const { WarRulesApp } = await import("../war-rules.mjs");
@@ -135,7 +119,7 @@ async function onEndTurn(_event) {
   if (!verdict.ok) {
     // Belt and braces: the button is already disabled, but a stale render
     // must not be able to skip the gate.
-    ui.notifications.warn(forViewer(verdict.unmet, currentBoard())[0].message);
+    ui.notifications.warn(unmetFor(verdict.unmet, currentBoard())[0].message);
     return;
   }
   await combat.nextTurn();
@@ -214,21 +198,17 @@ function factionUnits(factionId, board = currentBoard()) {
 }
 
 /**
- * @param {string|null} factionId
- * @returns {boolean}
+ * "Ana has ended the Turn. Waiting for Leo.", while one of them has not.
+ *
+ * @param {object|null} combat
+ * @returns {string|null}
  */
-function controlsFaction(factionId) {
-  if (!factionId) return false;
-  if (game.user.isGM) return true;
-  // The roster is where the GM assigned the player to the faction, so it is the
-  // answer. Owning a unit of that faction still counts -- a player handed a
-  // single Servant without a roster entry can still take its turn -- but it is
-  // the fallback, not the test: checking only ownership meant a player properly
-  // assigned to a faction was not recognised as controlling it.
-  if (factionOfUser(game.user.id)?.id === factionId) return true;
-  return game.actors.some(
-    (a) => a.system?.factionId === factionId && a.testUserPermission(game.user, "OWNER"),
-  );
+function endTurnLine(combat) {
+  const { confirmed, awaited } = endTurnVoices(combat);
+  if (confirmed.length === 0 || awaited.length === 0) return null;
+  // fgt-name-ok: the people at the table, not Units
+  const names = (users) => new Intl.ListFormat(game.i18n.lang ?? "en").format(users.map((u) => u.name));
+  return game.i18n.format("FGT.EndTurn.Waiting", { said: names(confirmed), waited: names(awaited) });
 }
 
 /**

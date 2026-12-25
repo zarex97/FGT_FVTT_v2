@@ -77,6 +77,11 @@ export async function withdrawPrompt(askId) {
   for (const win of open ?? []) await win.close();
 }
 
+/** Withdraw every question open on this client, because nobody waits for its answers. */
+export async function withdrawAll() {
+  await Promise.all([...OPEN.keys()].map((id) => withdrawPrompt(id)));
+}
+
 /** @type {Readonly<Record<string, (spec: object, opened?: (win: {close: Function}) => void) => Promise<unknown>>>} */
 const RENDERERS = Object.freeze({
   /**

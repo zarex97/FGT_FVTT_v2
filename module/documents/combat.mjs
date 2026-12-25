@@ -92,6 +92,26 @@ export class FGTCombat extends Combat {
     return missing.length;
   }
 
+  /**
+   * A player's press is a word, and the Turn ends on the GM's client once every
+   * player of the Faction who is there has given theirs (`engine/end-turn.mjs`).
+   * Overridden here and not at the button, so a call from anywhere asks too.
+   *
+   * @inheritdoc
+   */
+  async nextTurn() {
+    if (game.user.isGM) return super.nextTurn();
+    const [{ FGTSocket }, { unmetFor }] = await Promise.all([import("../net/socket.mjs"), import("../engine/end-turn.mjs")]);
+    try {
+      const { unmet } = await FGTSocket.request("endTurn", { combatId: this.id });
+      if (unmet.length > 0) ui.notifications.warn(unmetFor(unmet)[0].message);
+    } catch (err) {
+      const line = ["NO_ACTIVE_GM", "NO_WAR_GM"].includes(err.code) ? game.i18n.localize("FGT.EndTurn.NoGM") : err.message;
+      ui.notifications.warn(line);
+    }
+    return this;
+  }
+
   /** The monotonic turn index absolute expiries are measured against. */
   get globalTurn() {
     return this.system?.globalTurn ?? 0;

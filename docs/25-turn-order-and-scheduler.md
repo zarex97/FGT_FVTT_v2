@@ -113,6 +113,24 @@ handed the board from before `endTurn` cleared the Turn records (`ended`): the C
 `endsWhenOwnerUses` asks what its owner used. `runLifespans` ends a platform whose owner or owner's Master fell,
 one its owner's use ends, and one whose life ran out unless its owner pays to extend it (Ch. 27).
 
+### Ending a Turn takes every player who is there
+
+A press of End Turn is a word, kept on the War (`flags.fgt.endTurn`) by its GM's client. The Turn ends on the last word
+of the Faction's **connected** players (`engine/end-turn.mjs`). One who leaves is waited for ten seconds, a page's
+reload, and then no longer. `FGTCombat#nextTurn` is overridden, so every call from a player's client asks the GM's
+(`endTurn` operation), and the panel says who has ended the Turn and who is waited for. The GM's own press ends it.
+
+With no GM client the Turn does **not** end, and the press says it waits for the GM Window: the boundary runs there, and
+a Turn a player's browser passed alone lost its expiries and its upkeep.
+
+### The GM's slot plays itself under `clock`
+
+`engine/gm-slot.mjs#playGmSlot` runs last in the slot's boundary. Each Unit the GM controls that Attacks the nearest
+makes its Normal Attack through `resolveAttack`, its defenders asked as by any other, one Unit after the other. It uses
+no Skill. An Attack the gates refuse is a card. When no Process is open the slot ends; with nobody to swing it ends at
+once. The target is the board's own `nearest` compulsion, whose tie is drawn once, so the opening card, the swing and
+the target gate name the same Unit. A slot a reload cut is gone on with. Under `ask` the GM plays it by hand.
+
 ## Invariants & edge cases
 
 **NP Regen does not tick on the Turn it expires** (#193 reading 7). `npRegenOf` skips an `npCooldownRegen` instance whose expiry is the Turn ending, as `tickPeriodics` does for every `periodic:` effect, so 1◈ takes 1◈ off.

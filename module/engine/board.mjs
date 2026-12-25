@@ -65,6 +65,17 @@ export function faction(id, war = currentWar()) {
 }
 
 /**
+ * Which Turn of a War is running, as one key: its Round, its place in the order
+ * and whose it is. The Tick is not it, for it moves after the Turn does.
+ *
+ * @param {object|null} war
+ * @returns {string|null}
+ */
+export function turnKeyOf(war) {
+  return war ? `${war.id}|${war.round}|${war.turn ?? 0}|${war.combatant?.id ?? ""}` : null;
+}
+
+/**
  * The `{id: name}` map a `<select>` wants.
  * @returns {Record<string, string>}
  */
@@ -186,7 +197,7 @@ export function currentWarRegion() {
  * @param {object} actor
  * @returns {string|null}
  */
-function ownerUserOf(actor) {
+export function ownerUserOf(actor) {
   const OWNER = CONST?.DOCUMENT_OWNERSHIP_LEVELS?.OWNER ?? 3;
   const ownership = actor?.ownership ?? {};
   for (const user of game?.users ?? []) {
