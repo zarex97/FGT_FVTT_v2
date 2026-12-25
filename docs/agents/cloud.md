@@ -1,6 +1,6 @@
-# The third workplace: Claude Code cloud sessions
+# The second workplace: Claude Code cloud sessions
 
-Beside the PC and the VPS (`docs/agents/vps.md`), a Claude Code cloud session can run Foundry live. Each
+Beside the PC (the VPS of `docs/agents/vps.md` is no longer used), a Claude Code cloud session can run Foundry live. Each
 session is a fresh, throwaway container: its repos are cloned into `/home/user`, and nothing outside git
 survives the session.
 
@@ -60,7 +60,7 @@ In a session, `git var GIT_AUTHOR_IDENT` shows what the next commit will carry. 
 A session cannot be reached from outside and the PC cannot be attached to one, so a world travels through
 the private repo `zarex97/fgt-worlds`: one `<world>.tgz` per world, packed relative to Foundry's `Data`
 folder, holding `worlds/<world>` and the modules it needs (`restored-keep-levels`). The world does not
-merge, as on the VPS: decide which side is authoritative, close the world on **both** sides, then copy.
+merge: decide which side is authoritative, close the world on **both** sides, then copy.
 
 In a session, `zarex97/fgt-worlds` must be among the session's repositories:
 

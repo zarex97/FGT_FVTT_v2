@@ -1,11 +1,14 @@
 # Two workplaces: this PC and the VPS
 
+**Retired (2026-12-25).** The user no longer works on the VPS. The second workplace is a Claude Code cloud session
+(`docs/agents/cloud.md`). This file is kept for its driving traps and its history.
+
 The system is developed in two places, each with its own clone, its own Foundry and its own copy of
 world `fgt2026`.
 
 **The switch (2026-12-25).** The PC works on Grail Tactics, our edition of Foundry 14.371. Its Workshop holds the true
-`fgt2026`, copied from the PC's installed Foundry. The VPS still runs an ordinary Foundry 14.364 (milestone M8 of
-`grail-tactics` changes that). Until then no Servant work happens there, its `fgt2026` is an old copy, and the tools
+`fgt2026`, copied from the PC's installed Foundry. The VPS was left on an ordinary Foundry 14.364.
+No Servant work happens there, its `fgt2026` is an old copy, and the tools
 need `export FGT_PORT=30000` in its `~/.profile` and `~/.bashrc`, since their default is the Workshop's port.
 
 A Claude Code cloud session is a third place, with no world of its own: see `docs/agents/cloud.md`.

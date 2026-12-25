@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Setup script for the Claude Code cloud environment: the third workplace
-# beside the PC and the VPS (docs/agents/cloud.md).
+# Setup script for the Claude Code cloud environment: the second workplace
+# beside the PC (docs/agents/cloud.md).
 #
 # Paste this whole file into the environment's settings (cloud environment
 # menu in the session's title bar -> Edit -> Setup script). It runs before the
