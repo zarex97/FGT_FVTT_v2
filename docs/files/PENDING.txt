@@ -22,8 +22,6 @@ jsconfig.json
 lang/**
 module/apps/**
 module/engine/**
-module/rules/elements.mjs
-module/rules/snapshot.mjs
 package-lock.json
 package.json
 packs/**

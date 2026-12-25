@@ -26,6 +26,7 @@ wrong, what it does. The user chooses what to fix. A line leaves when its fix la
   `module/rules/budget.mjs` (`ACTION_KINDS`, `preventedBy`), `module/rules/items.mjs` (`REQUIREMENT_KINDS`),
   `module/rules/ability-use.mjs` (`windowUseKind`, `effectSpecsOf`), `module/rules/options.mjs` (`rollOptionsFor`),
   `module/rules/costs.mjs` (`canUseAbility`, `cannotPay`).
+- `module/rules/snapshot.mjs` and `module/rules/elements.mjs` : about ten comments each stand one function too early.
 
 ## Who asks, on the socket
 
@@ -64,6 +65,8 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
   `SCHEDULER_PHASES`, `NP_TAG_ORDINAL`, `CONTRACT_STATES`, `PARAMETER_SET`, `UNIT_KIND_SET`, `COMPONENT_SET`.
 - `module/rules/damage/pipeline.mjs`, `stage8Environment` : reads `phaseBonusPercent`, `homeBaseAttackPercent` and the
   Territory Creation rolls, and nothing sets them. Those rules reach the damage as modifiers instead.
+- `module/rules/elements.mjs` : six elements put down results that nothing reads: `OfferAbilityUse`, `ReplaceAbility`,
+  `Disguise`, `EffectVisibility`, `WeakPoint`, `TargetingModifier`. No sheet uses them, and the editor offers all six.
 
 ## Written out twice
 
@@ -101,6 +104,10 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 - `module/rules/budget.mjs`, `pursuitBreach` : names every pursuit "Hatred of Achilles" and says "her MOV". Vlad's Legend of
   Dracula pursues too, so his player is refused the end of the Turn in Penthesilea's words. The line also measures anchor to anchor.
 - `module/rules/budget.mjs`, `unmetCompulsions` : a compulsion that is neither Hatred nor Berserk is called "Decoy", whatever it is.
+- `module/rules/snapshot.mjs`, `recollectForTerrain` : when a Unit stands in any terrain, its rules are collected again and
+  `suppressions` replaced, which drops the forced target `snapshotUnit` added for a pursuing summon. A Kagome Spirit in a
+  Forest may then Attack anyone. Shown by a File Clause. Only `modifiers`, `damageNegation`, `eventHandlers` and
+  `suppressions` are taken from the second run, so a `CheckModifier`, an Aura or a `MovDelta` gated on `self:terrain:` would do nothing.
 
 ## Names that are shown too early
 

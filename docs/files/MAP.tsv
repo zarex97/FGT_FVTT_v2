@@ -1769,7 +1769,7 @@ F	module/rules/effect-duration.mjs	system	46	596415b39390da58	module/rules/effec
 F	module/rules/effect-flow.mjs	system	634	87650fdec053392a	module/rules/effect-flow.mjs.md	The Effect Entry, the one form in which a sheet says "apply this", and small rules about effects and undoing.
 F	module/rules/effect-instance.mjs	system	160	67a116d4a198921c	module/rules/effect-instance.mjs.md	The one reader of an Effect a Unit carries: polarity, magnitude, time, and what it pushes off the board.
 F	module/rules/effects/families.mjs	system	108	8ea0f899f32ec29b	module/rules/effects/families.mjs.md	Umbrella names for effects, such as Bind, declared by each member itself.
-F	module/rules/elements.mjs	system	3105	5cbc206dbac822f3	-	-
+F	module/rules/elements.mjs	system	3105	5cbc206dbac822f3	module/rules/elements.mjs.md	Runs the rule elements of a sheet: one small function for each of 91 keys, each putting its result in a named list.
 F	module/rules/environment.mjs	system	800	774e11c3e29618d4	module/rules/environment.mjs.md	The field itself: Day and Night, Home Bases, the Holy Grail, the War's Region, Civilians, victory, the first Round.
 F	module/rules/explain.mjs	system	328	5156df7ff2d3909a	module/rules/explain.mjs.md	Turns the result of the damage pipeline into rows a card can show.
 F	module/rules/facets.mjs	system	904	1a97086e1e4332d8	module/rules/facets.mjs.md	Every shape an option string may take. The options, the check of a sheet and the words of a refusal are all made from this table.
@@ -1824,7 +1824,7 @@ F	module/rules/schedule-claim.mjs	system	79	bfb68db596120625	module/rules/schedu
 F	module/rules/setup-rolls-normal.mjs	system	181	d7c5cd35ee6955ef	module/rules/setup-rolls-normal.mjs.md	What the Normal ruleset rolls for a Servant and for a Master.
 F	module/rules/setup-rolls.mjs	system	450	4f02878cca69e5df	module/rules/setup-rolls.mjs.md	What must be rolled when a Servant or a Master enters a War, and what the rolls make.
 F	module/rules/skill-theft.mjs	system	104	e5771566dbbbb0ce	module/rules/skill-theft.mjs.md	Insect Eater: the chance to take a Skill, which Skills can be taken, and which of two alike stands down.
-F	module/rules/snapshot.mjs	system	2895	d9d3b74cc3859884	-	-
+F	module/rules/snapshot.mjs	system	2895	d9d3b74cc3859884	module/rules/snapshot.mjs.md	Turns actors into plain Units, and Units into a board: what every rule reads.
 F	module/rules/stance.mjs	system	157	947df0209d65d358	module/rules/stance.mjs.md	A stance: Achilles Mounted or Dismounted. Free to change, but only at certain moments.
 F	module/rules/summon-grants.mjs	system	161	ed3e7a43d7a59bba	module/rules/summon-grants.mjs.md	Abilities a Servant gets by a coin and dice at the summon: Rama's Vishnu Bhuja. And whether an ability is held by it.
 F	module/rules/summon-variant.mjs	system	47	8908b1e25174c9af	module/rules/summon-variant.mjs.md	Which form a coin at the summon gives a Servant: 1 is heads.
