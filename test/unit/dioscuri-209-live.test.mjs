@@ -2,8 +2,18 @@
  * The Dioscuri's audit, #209: defects the live board found (Ch. 46 §46.31).
  * The rulings themselves are in `dioscuri-209-rulings.test.mjs`.
  */
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { validatePath } from "../../module/rules/movement.mjs";
+import { loadSource } from "../../tools/lib/load.mjs";
+import { prepareSubjects as prepare } from "../helpers/subject.mjs";
+
+/** The content as authored, read once: a test that reads it pays out of its own five seconds. */
+let files;
+beforeAll(async () => {
+  ({ files } = await loadSource("packs/_source"));
+  await prepare();
+  await import("../helpers/process.mjs");
+}, 120_000);
 
 describe("a twin held by the leash is told so (#209, live)", () => {
   // Live, Round 1: Player1 moved Castor three panels from Pollux. The move was
@@ -364,8 +374,6 @@ describe("a twin defeated by any door takes the other (#209 DI.death, live)", ()
 describe("a compulsion may not switch Mad Enhancement on over a Master at 0 (#209 review)", () => {
   it("forcedOffNow holds for the compulsion, and the sweep leaves it to the defeat path", async () => {
     const { forcedOffNow } = await import("../../module/rules/modes.mjs");
-    const { loadSource } = await import("../../tools/lib/load.mjs");
-    const { files } = await loadSource("packs/_source");
     const me = files.find((f) => f.doc?.id === "class-mad-enhancement").doc;
     const item = { system: { isMode: true, rank: "B", activeRules: me.activeRules } };
     const unit = { id: "s", masterId: "m" };

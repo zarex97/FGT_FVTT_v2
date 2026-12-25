@@ -86,7 +86,7 @@ looks for first sightings on the scene before.
 
 ### Building a War with no wizard
 
-`fgt.api.warSetup.buildFromDraft({rules, factions, picks})` (`module/engine/war-draft.mjs`) is for a caller that chose a
+`fgt.api.warSetup.buildFromDraft({rules, factions, picks, slots})` (`module/engine/war-draft.mjs`) is for a caller that chose a
 War somewhere else, on the GM's client. It opens on the world's defaults, refuses a rule or value the War Rules table does
 not hold (`warRuleProblem`), makes the seven default slots per Faction, draws every one, and applies `picks`, by Faction id
 and then by Servant content id, to the Servants who offer two Noble Phantasms. Then `commitWar`, `startCombat`, and
@@ -102,8 +102,17 @@ The wizard and this function share the opening draft (`openingDraft`), the draw 
 their text (`draftRefusals`). Under "each Servant once per war" a draw can run out: a slot left empty because other
 slots hold every Servant of its Class is refused as `noneLeft`, before anything is written.
 
+`slots` fills an Advanced War in: by Faction id, that side's slots in order, each `{classContainer, contentId, essenceId,
+paramPlus}`. One with a `contentId` is fixed, one without is drawn, and a Faction left out has the seven default ones. A
+`+` sent for a Master who is not High Rank is dropped. A fixed Servant must be one its slot could draw (`wrongSlot`), for
+the wizard too. A legion opens with one body in the Home Base and nobody moves a setup roll: only the wizard asks those.
+
+**Test Servants** (content id `test-…`) fill no slot of a War, drawn or picked (ruled 2026-12-25): `catalogueEntryOf` marks
+them and `candidatesFor` leaves them out. The summon dialog still offers them, which is where they are pressed.
+
 **`lobby-manifest.json`** is what a page with no `game` reads to offer those choices: every War Rule with its label,
-options, range, default and lock, and both rosters with their Classes and Noble Phantasm choices. `npm run build` writes it
+options, range, default and lock, both rosters with their Classes, the slots each Servant fits and its
+Noble Phantasm choices, and the Master Essences with their limits. `npm run build` writes it
 at the root (`tools/build-lobby-manifest.mjs`); git does not hold it, and the release workflow builds and ships it.
 
 ### Summon variants

@@ -7,9 +7,9 @@
  * it for ready and fails half-way, at the summon. Both callers draw, open and refuse through here.
  */
 
-import { candidatesFor, defaultContainers, grantsOf, validateRoster } from "../rules/war-setup.mjs";
+import { blank, candidatesFor, defaultContainers, grantsOf, validateRoster } from "../rules/war-setup.mjs";
 import { normalizeFactions } from "../rules/factions.mjs";
-import { ESSENCE_LIMITS } from "../rules/master-essence.mjs";
+import { ESSENCE_LIMITS, grantsParameter } from "../rules/master-essence.mjs";
 import { WAR_RULE_KEYS, coerceWarRule, warRuleProblem, warRuleSpec } from "../domain/war-rules.mjs";
 import { worldDefaults } from "./war.mjs";
 import { servantCatalogue, prepareSummon } from "./summon.mjs";
@@ -116,6 +116,26 @@ export function draftRefusals(draft, catalogue, essences) {
 }
 
 /**
+ * @typedef {object} SlotChoice
+ * @property {string} classContainer a core Class, or `extra`
+ * @property {string|null} [contentId] the Servant it holds; left out, the slot is drawn
+ * @property {string|null} [essenceId] its Master's Essence
+ * @property {string|null} [paramPlus] the Parameter a High Rank Master adds a `+` to
+ */
+
+/**
+ * One slot a table filled in, as a container of the draft.
+ *
+ * @param {string} factionId
+ * @param {SlotChoice} slot
+ * @param {number} index
+ * @returns {object}
+ */
+function slotOf(factionId, { classContainer, contentId = null, essenceId = null, paramPlus = null }, index) {
+  return { ...blank(factionId, classContainer, index), fill: contentId ? "fixed" : "random", contentId, essenceId, paramPlus };
+}
+
+/**
  * Build a War from what a table chose, with no window: draw every slot, build
  * the board, begin the War and lift Foundry's pause. The GM's client only.
  *
@@ -127,10 +147,12 @@ export function draftRefusals(draft, catalogue, essences) {
  * @param {object[]} chosen.factions the roster, with the players' user ids
  * @param {Record<string, Record<string, string>>} [chosen.picks] by faction id, then by
  *   Servant content id: which of its two Noble Phantasms that side plays
+ * @param {Record<string, Array<SlotChoice>>} [chosen.slots] by faction id: that side's slots, in
+ *   order, in place of the seven core Classes left to the draw
  * @param {(draft: object) => Promise<{combat: object}>} [commit] what builds the board
  * @returns {Promise<{ok: true, combatId: string}|{ok: false, stage: "validate"|"write", message: string}>}
  */
-export async function buildFromDraft({ rules = {}, factions = [], picks = {} } = {}, commit = commitWar) {
+export async function buildFromDraft({ rules = {}, factions = [], picks = {}, slots = {} } = {}, commit = commitWar) {
   const refuse = (message) => ({ ok: false, stage: "validate", message });
   if (!game.user?.isGM) return refuse(game.i18n.localize("FGT.Setup.GMOnly"));
 
@@ -144,17 +166,22 @@ export async function buildFromDraft({ rules = {}, factions = [], picks = {} } =
     }
     draft = { ...openingDraft(), factions: normalizeFactions(factions) };
     for (const key of WAR_RULE_KEYS) if (key !== "factions" && key in rules) draft[key] = coerceWarRule(key, rules[key]);
-    draft.containers = defaultContainers(draft.factions);
+    draft.containers = draft.factions.flatMap((f) => (slots[f.id]
+      ? slots[f.id].map((slot, i) => slotOf(f.id, slot, i))
+      : defaultContainers([f])));
     // Throws on a shape with no Home Bases: a Great Holy Grail War of one side.
     plannedBases(draft, draft.factions);
 
     const catalogue = await servantCatalogue({ ruleset: draft.ruleset });
+    const essences = await essenceCatalogue();
     for (const container of draft.containers) {
+      // Only a High Rank Master grants the `+`, whatever the caller sent.
+      if (!grantsParameter(essences.find((e) => e.contentId === container.essenceId)?.rank ?? null)) container.paramPlus = null;
       await drawContainer(draft, container, catalogue);
       const pick = picks[container.factionId]?.[container.contentId];
       if ((container.npOptions ?? []).includes(pick)) container.npChoice = pick;
     }
-    const refusals = draftRefusals(draft, catalogue, await essenceCatalogue());
+    const refusals = draftRefusals(draft, catalogue, essences);
     if (refusals.length > 0) return refuse([...new Set(refusals.map((r) => r.text))].join(" "));
   } catch (err) {
     console.error("FGT | War draft:", err);

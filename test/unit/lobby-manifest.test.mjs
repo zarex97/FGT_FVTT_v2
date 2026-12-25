@@ -40,4 +40,25 @@ describe("lobbyManifest", () => {
     expect(a.text).toMatch(/^\(Active\) Range=2 to 5 panels\. Hits a 3x3 panel area/);
     expect(a.text).not.toMatch(/[<[]/);
   });
+
+  it("names the slots each Advanced Servant fits, and no test Servant", () => {
+    const { advanced } = manifest.rosters;
+    const slots = (id) => advanced.find((s) => s.id === id)?.slots;
+    expect(advanced.filter((s) => s.id.startsWith("test-"))).toEqual([]);
+    expect([slots("semiramis"), slots("siegfried"), slots("castor")]).toEqual([["caster", "assassin"], ["saber"], []]);
+    expect(advanced.filter((s) => s.barredInGrandOrder).map((s) => [s.name, s.slots])).toEqual([["U-Olga Marie", ["extra"]]]);
+    for (const { id } of [...manifest.classes, manifest.extra]) expect(advanced.some((s) => s.slots.includes(id)), id).toBe(true);
+  });
+
+  it("offers no Advanced Servant with a choice of Noble Phantasms: a Lobby would have to ask after the draw", () => {
+    expect(manifest.rosters.advanced.filter((s) => s.npChoice.length > 0)).toEqual([]);
+  });
+
+  it("holds every Master Essence, highest Rank first, with the limits and which Ranks grant a +", () => {
+    const { list, ranks } = manifest.essences;
+    expect(ranks.map((r) => [r.id, r.limit, r.plus])).toEqual([["A", 1, true], ["B", 2, true], ["C", 2, false], ["D", 2, false]]);
+    expect(ranks.map((r) => list.filter((e) => e.rank === r.id).length)).toEqual([5, 10, 10, 10]);
+    expect(list[0]).toEqual({ id: "me-formalcraft", name: "Formalcraft", rank: "A", text: "Servant Max Luck +4." });
+    expect(manifest.parameters.map((p) => p.label)).toEqual(["STR", "END", "AGI", "MAG", "LUC"]);
+  });
 });

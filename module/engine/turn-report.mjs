@@ -303,17 +303,21 @@ export async function postTurnEndReport(intents, before = null, health = null, t
   const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
   // The ability's PUBLIC tag (#387): Light of Wisdom's line printed Enuma Elish
   // by name (#394, live). The renderer swaps it back for those entitled.
-  const { shownAbility } = await import("./public-ability.mjs");
+  const { shownAbility, shownSource } = await import("./public-ability.mjs");
   const nameOfAbility = (unitId, abilityId) => {
     const item = unitActor(unitId)?.items?.find((i) =>
       i.system?.slug === abilityId || i.system?.contentId === abilityId || i.id === abilityId);
     return escape(item ? shownAbility(item) : abilityId);
   };
   // A handler names its source by the effect's id ("regen"); the card says the
-  // effect's name, as the rest of the game does ("Regen", #234).
+  // effect's name, as the rest of the game does ("Regen", #234). An ability's or
+  // a Servant's own rule keeps their name, which the table may not know yet.
   const { EffectRegistry } = await import("../rules/registry.mjs");
-  const named = (intents ?? []).map((i) => (i?.source && EffectRegistry.get(i.source)
-    ? { ...i, source: escape(EffectRegistry.nameOf(i.source)) } : i));
+  const named = (intents ?? []).map((i) => (i?.source ? {
+    ...i,
+    source: escape(EffectRegistry.get(i.source)
+      ? EffectRegistry.nameOf(i.source) : shownSource(i.source, i.unitId, (actor) => shownName(actor, board))),
+  } : i));
   const escaped = (landed ?? []).map((l) => ({ ...l, summary: { ...l.summary, name: escape(String(l.summary?.name ?? "")), reason: l.summary?.reason ? escape(String(l.summary.reason)) : null } }));
   // Who a loss here emptied and the defeat chain took: alive before the batch,
   // by the Health read before it, and defeated now.
