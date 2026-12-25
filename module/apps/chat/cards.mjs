@@ -14,7 +14,7 @@ import { cardFor, skillEffectsFor, redactBreakdown, effectLine } from "../../rul
 import { countdownFor } from "../../engine/await-timeout.mjs";
 import { pendingPrompt, didHit, isComplete, PROMPTS, windowFor, rungOptions } from "../../engine/combat-process.mjs";
 import * as process from "../../engine/combat-process.mjs";
-import { processOffers, teleportDestinations } from "../../engine/command-spells.mjs";
+import { mastersAsked, processOffers, teleportDestinations } from "../../engine/command-spells.mjs";
 import { publicIdentityOf, publicSpeakerFor } from "../../engine/public-identity.mjs";
 import { currentBoard, luckOf, unitActor } from "../../engine/board.mjs";
 import { formatRange } from "../../rules/preview.mjs";
@@ -563,12 +563,8 @@ async function damagePreviewFor(state, board) {
  * @returns {{masterIds: string[], masterList: string, rung: string}|null}
  */
 function passFor(state, message) {
-  const masterIds = [...new Set(offerableCommands(state).map((o) => o.masterId))];
-  if (masterIds.length === 0) return null;
-  const rung = process.rungKey(state);
-  const passes = message?.getFlag?.("fgt", "csPasses");
-  if (passes?.rung === rung && masterIds.every((id) => (passes.masterIds ?? []).includes(id))) return null;
-  return { masterIds, masterList: masterIds.join(","), rung };
+  const masterIds = mastersAsked(state, message);
+  return masterIds.length === 0 ? null : { masterIds, masterList: masterIds.join(","), rung: process.rungKey(state) };
 }
 
 /**

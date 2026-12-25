@@ -16,7 +16,7 @@
  * knows who is standing where.
  */
 
-import { chebyshev, chebyshevBetween, occupiedPanels } from "../domain/geometry.mjs";
+import { chebyshevBetween, inAttackRangeBetween, occupiedPanels } from "../domain/geometry.mjs";
 import { test as testPredicate } from "./predicate.mjs";
 import { rollOptionsFor } from "./options.mjs";
 
@@ -38,7 +38,7 @@ export function annotateCompulsions(units, board) {
     // and aims where the GM turns it. His 3x3 must hold the nearest, and hits
     // every other Unit in it as well (11g), as Karna's area need only hold
     // Arjuna (live: it narrowed both).
-    const nearest = unit.attacksNearest ? nearestUnits(unit, units, { seed: board?.tick ?? 0 }) : [];
+    const nearest = unit.attacksNearest ? nearestUnits(unit, units, { seed: board?.tick ?? 0, range: unit.range ?? 0 }) : [];
     if (nearest.length > 0) {
       unit.compulsions = [...unit.compulsions, {
         id: "nearest", forcesTarget: true, forcesSkill: null, targetIds: nearest, source: "Gigantic Horror",
@@ -74,24 +74,28 @@ export function annotateCompulsions(units, board) {
  * A tie is broken at random by the system (#330 ruling 19): the Gigantic
  * Horror's *"the nearest Unit"* and Legend of Dracula's *"the closest Unit"*
  * alike. Seeded, so every client and every read in one Turn draws the same
- * Unit, and the next Turn may draw another.
+ * Unit, and the next Turn may draw another. With a `range`, a tie is between
+ * the Units in it: from Range 3 a Unit on the clipped corner is as near as one
+ * straight ahead and cannot be Attacked (found live, 2026-12-24).
  *
  * Pure.
  *
  * @param {object} unit
  * @param {object[]} units
- * @param {{count?: number, seed?: number|string}} [opts]
+ * @param {{count?: number, seed?: number|string, range?: number|null}} [opts]
  * @returns {string[]}
  */
-export function nearestUnits(unit, units, { count = 1, seed = 0 } = {}) {
+export function nearestUnits(unit, units, { count = 1, seed = 0, range = null } = {}) {
   if (!unit?.panel) return [];
   const others = (units ?? []).filter((u) => u.id !== unit.id && u.panel && !u.defeated
     && u.kind !== "platform" && u.kind !== "structure");
   if (others.length === 0) return [];
-  const d = (u) => chebyshev(unit.panel, u.panel);
+  const from = occupiedPanels(unit);
+  const d = (u) => chebyshevBetween(from, occupiedPanels(u));
+  const out = (u) => (range === null || inAttackRangeBetween(from, occupiedPanels(u), range) ? 0 : 1);
   const draw = (u) => tieDraw(`${seed}|${unit.id}|${u.id}`);
   return [...others]
-    .sort((a, b) => d(a) - d(b) || draw(a) - draw(b) || String(a.id).localeCompare(String(b.id)))
+    .sort((a, b) => d(a) - d(b) || out(a) - out(b) || draw(a) - draw(b) || String(a.id).localeCompare(String(b.id)))
     .slice(0, Math.max(1, count))
     .map((u) => u.id);
 }
@@ -241,7 +245,7 @@ function compulsionsFor(unit, board) {
       if (other.id === unit.id) continue;
       // ...nor can a corpse (#168).
       if (other.defeated) continue;
-      if (chebyshev(other.panel ?? {}, unit.panel ?? {}) > reachOf(rule, unit)) continue;
+      if (chebyshevBetween(occupiedPanels(other), occupiedPanels(unit)) > reachOf(rule, unit)) continue;
       if (!relationAllowed(rule, unit, other, board)) continue;
       // *"No effect against allied Units"* in a Grand Order war.
       if (rule.spareAlliesInGrandOrder && board.grandOrder && allied(unit, other, board)) continue;
@@ -346,7 +350,7 @@ function allied(unit, other, board) {
  * @returns {string[]}
  */
 function nearestOf(unit, ids, board) {
-  const far = (id) => chebyshev((board.units ?? []).find((u) => u.id === id)?.panel ?? {}, unit.panel ?? {});
+  const far = (id) => chebyshevBetween(occupiedPanels((board.units ?? []).find((u) => u.id === id) ?? null), occupiedPanels(unit));
   const least = Math.min(...ids.map(far));
   return ids.filter((id) => far(id) === least);
 }

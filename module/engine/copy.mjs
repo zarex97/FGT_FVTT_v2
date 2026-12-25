@@ -208,14 +208,14 @@ export async function grantPicked({ copierId, grantedBy, offered, picks }) {
   const result = await grantCopies({ copierId, grantedBy, picks: chosen.map((c) => ({ unitId: c.unitId, abilityId: c.ability.id })) });
   const copier = unitActor(copierId);
   await ChatMessage.create({
-    content: `<p>${result.ok
+    content: `<div class="fgt-card"><p>${result.ok
       ? game.i18n.format("FGT.Copy.Taken", {
         // fgt-name-ok: whispered to the GM and the Unit's owners
         name: copier?.name ?? "",
         // The names the player's own list had.
         copies: chosen.map((c) => publicRow(c.ability, unitActor(c.unitId)).tag).join(", ") || game.i18n.localize("FGT.Copy.NothingToTake"),
       })
-      : game.i18n.format("FGT.Copy.Failed", { reason: result.reason })}</p>`,
+      : game.i18n.format("FGT.Copy.Failed", { reason: result.reason })}</p></div>`,
     whisper: game.users.filter((u) => u.isGM || copier?.testUserPermission(u, "OWNER")).map((u) => u.id),
   });
   return result;

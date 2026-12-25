@@ -43,7 +43,8 @@ export async function playGmSlot(combat) {
   const still = () => game.combats.get(combat.id) === combat && isSlot(combat) && turnKeyOf(combat) === key;
   try {
     const kept = combat.getFlag("fgt", FLAG);
-    const since = kept?.key === key ? kept.at : game.time?.serverTime ?? Date.now();
+    // The newest card's own stamp: `game.time.serverTime` counts from the server's start, cards from 1970.
+    const since = kept?.key === key ? kept.at : Math.max(0, ...game.messages.contents.map((m) => m.timestamp));
     if (kept?.key !== key) await combat.setFlag("fgt", FLAG, { key, at: since });
 
     const ids = driven(currentBoard()).map((u) => u.id).sort();
@@ -83,9 +84,9 @@ async function swing(id) {
   }
 }
 
-/** Wait until every Combat Process opened since `since` is over. */
+/** Wait until every Combat Process posted after `since` is over. */
 async function settled(since, still) {
-  const open = () => processOpenIn([...game.messages].filter((m) => m.timestamp >= since));
+  const open = () => processOpenIn([...game.messages].filter((m) => m.timestamp > since));
   while (still() && open()) await new Promise((resolve) => setTimeout(resolve, POLL_MS));
 }
 

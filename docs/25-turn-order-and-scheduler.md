@@ -127,8 +127,8 @@ a Turn a player's browser passed alone lost its expiries and its upkeep.
 
 `engine/gm-slot.mjs#playGmSlot` runs last in the slot's boundary. Each Unit the GM controls that Attacks the nearest
 makes its Normal Attack through `resolveAttack`, its defenders asked as by any other, one Unit after the other. It uses
-no Skill. An Attack the gates refuse is a card. When no Process is open the slot ends; with nobody to swing it ends at
-once. The target is the board's own `nearest` compulsion, whose tie is drawn once, so the opening card, the swing and
+no Skill. An Attack the gates refuse is a card. When no Process posted since it began is open the slot ends (one an earlier Turn left waiting does not hold it); with nobody to swing it ends at
+once. Whether a Unit is in reach is the Range an Attack is refused by (corners clipped from Range 3), footprint to footprint, and of Units as near as each other one in Range comes first. The target is the board's own `nearest` compulsion, whose tie is drawn once, so the opening card, the swing and
 the target gate name the same Unit. A slot a reload cut is gone on with. Under `ask` the GM plays it by hand.
 
 ## Invariants & edge cases

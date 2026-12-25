@@ -142,6 +142,21 @@ export function processOffers(state, board = currentBoard()) {
 }
 
 /**
+ * The Masters this viewer may still pass for on the rung a card stands on: each
+ * is offered a command there, and not all have said "No Command Spell".
+ *
+ * @param {object} state the Combat Process
+ * @param {object|null} message its card
+ * @returns {string[]} Master ids
+ */
+export function mastersAsked(state, message) {
+  const offered = [...new Set(processOffers(state).map((o) => o.masterId))].filter((id) => unitActor(id)?.isOwner);
+  const passes = message?.getFlag?.("fgt", "csPasses");
+  const passed = passes?.rung === process.rungKey(state) ? passes.masterIds ?? [] : [];
+  return offered.some((id) => !passed.includes(id)) ? offered : [];
+}
+
+/**
  * Where this command's teleport may land, for the player to choose from before
  * it is bought; `null` when the command moves nobody.
  *

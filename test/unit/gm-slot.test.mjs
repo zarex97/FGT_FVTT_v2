@@ -30,6 +30,37 @@ describe("the GM's slot", () => {
     }, opts("clock"));
   });
 
+  it("waits for no Process an earlier Turn left open", async () => {
+    await withSubjects([foe(12), { ...foe(11), id: "other", state: { factionId: "A" } }, horror], async ({ world: w }) => {
+      // The server's own clock counts from its start, far behind the cards' stamps.
+      game.time = { serverTime: 5 };
+      const { resolveAttack } = await import("../../module/engine/attack.mjs");
+      await resolveAttack({ attackerId: "foe", abilityId: null, placement: { unitId: "other", chosenIds: ["other"] } });
+      expect(attacks(w)).toHaveLength(1);
+      const passed = w.combat.passTurn({ to: "gm" });
+      await Promise.race([passed, new Promise((_, no) => setTimeout(() => no(new Error("the slot waits")), 3000))]);
+      expect(w.combat.turnsEnded).toBe(1);
+    }, opts("clock"));
+  }, 15_000);
+
+  it("reads its Range as its Attack does: a corner is out, and of two as near it takes the one in reach", async () => {
+    // Range 3 from its panel, so (+3, +3) is a clipped corner.
+    const at = horror.panel;
+    const corner = { ...foe(0), panel: { i: at.i + 3, j: at.j + 3 } };
+    await withSubjects([corner, horror], async ({ world: w }) => {
+      await w.combat.passTurn({ to: "gm" });
+      expect(attacks(w)).toHaveLength(0);
+      expect(lines(w)).toContain("FGT.Form.NoneInReach");
+      expect(lines(w)).not.toContain("FGT.Form.MustAttack");
+      expect(lines(w)).not.toContain("FGT.Form.CouldNotAttack");
+    }, opts("clock"));
+    const { nearestUnits } = await import("../../module/rules/compulsion.mjs");
+    const units = [{ id: "corner", panel: { i: 3, j: 3 } }, { id: "ahead", panel: { i: 0, j: 3 } }];
+    for (let seed = 0; seed < 10; seed += 1) {
+      expect(nearestUnits({ id: "me", panel: { i: 0, j: 0 } }, units, { seed, range: 3 })).toEqual(["ahead"]);
+    }
+  });
+
   it("waits for the GM under `ask`", async () => {
     await withSubjects([horror, foe(12)], async ({ world: w }) => {
       await w.combat.passTurn({ to: "gm" });
@@ -39,8 +70,6 @@ describe("the GM's slot", () => {
 
   it("Attacks the nearest once, and ends only when that Process is over", async () => {
     await withSubjects([horror, foe(3)], async ({ world: w }) => {
-      // The server's clock, which stamps the cards; the test world's is behind.
-      game.time = { serverTime: 0 };
       const passed = w.combat.passTurn({ to: "gm" });
       await expect.poll(() => attacks(w).length, { timeout: 4000 }).toBe(1);
       expect(w.combat.turnsEnded ?? 0, "the defender has not answered").toBe(0);

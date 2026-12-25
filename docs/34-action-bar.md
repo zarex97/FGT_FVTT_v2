@@ -71,6 +71,8 @@ Three actions live here: `endTurn` (a word to the GM's client, [Ch. 25](25-turn-
 
 `PendingPanel` is a singleton that opens only when something waits on this viewer. It scans the chat log for messages flagged `{"fgt", "attack"}` and reads their `{"fgt", "process"}` state. For each one, it deserializes the combat state and extracts the pending prompt (`module/apps/hud/pending-panel.mjs:95-107`).
 
+A rung held for a Command Spell (`engine/attack.mjs#awaitInterrupt`) has no prompt of its own. It is a row too, with the hold's clock (the card's `rungHeld` flag), for each viewer whose Master is offered a command there and has not passed (`engine/command-spells.mjs#mastersAsked`).
+
 A row appears when: the viewer owns the unit being asked (most Reactions, Counters), the viewer is the GM (who answers for absent players per Ch. 23), or the viewer has Command Spells to spend into the rung — Ch. 33 lets a Master interrupt somebody else's prompt (`module/apps/hud/pending-present.mjs:42-69`).
 
 Two kinds of row come from no card: a question on the GM's own screen, for the GM, and *"Waiting for Ana (offline)"* for

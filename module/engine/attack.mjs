@@ -5551,6 +5551,10 @@ async function awaitInterrupt(message, state) {
     await message.setFlag("fgt", "process", process.serialize(state));
     await updateAttackCard(message, state);
   }
+  const deadline = Date.now() + seconds * 1000;
+  // For the pending panel: a held rung is no question of the Process's own, so
+  // nothing outside the card said that the table waited for a Master (M3, live).
+  await message.setFlag("fgt", "rungHeld", { rung, until: deadline });
 
   // The baseline is the FLAG's current value, not the in-memory state.
   //
@@ -5564,7 +5568,6 @@ async function awaitInterrupt(message, state) {
   // able to offer a Command Spell froze there permanently. It needed a Master
   // ON THE BOARD to appear at all, which is why it survived every earlier test.
   const before = message.getFlag("fgt", "process");
-  const deadline = Date.now() + seconds * 1000;
   while (Date.now() < deadline) {
     await new Promise((r) => setTimeout(r, 500));
     if (message.getFlag("fgt", "process") !== before) return true;

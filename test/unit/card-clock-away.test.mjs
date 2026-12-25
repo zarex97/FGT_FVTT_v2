@@ -88,6 +88,28 @@ describe("a Reaction whose player went away", () => {
     }, opts(1));
   });
 
+  it("takes it once, though the card is drawn again while it is taken", async () => {
+    await withSubjects(field, async ({ world: w }) => {
+      const { card, state } = await attack(w);
+      const before = state();
+      const create = ChatMessage.create;
+      ChatMessage.create = async (...args) => {
+        const made = await create.apply(ChatMessage, args);
+        Hooks.callAll("renderChatMessageHTML", card, null);
+        await new Promise((done) => setTimeout(done, 30));
+        return made;
+      };
+      try {
+        presence("p1", false);
+        await expect.poll(state, { timeout: 4000 }).not.toBe(before);
+        await new Promise((done) => setTimeout(done, 200));
+      } finally {
+        ChatMessage.create = create;
+      }
+      expect(lines(w).match(/FGT\.Await\.HitAway/g)).toHaveLength(1);
+    }, opts(1));
+  });
+
   it("has its whole time again when the GM's page loads", async () => {
     await withSubjects(field, async ({ world: w }) => {
       const { card } = await attack(w);

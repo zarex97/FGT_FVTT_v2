@@ -164,19 +164,39 @@ export function armTimeout(message) {
   }
   // `hold` decides nothing by design, so there is nothing to schedule.
   if (policy.onExpiry === "hold") return;
-  if (timers.has(message.id)) return;
-
-  // Stamped once per prompt, on the first render that saw it, so re-rendering
-  // the card does not restart the clock and the next prompt starts its own.
-  const due = clockDue(policy);
-  if (due) message.setFlag("fgt", "promptClock", due);
+  if (timers.has(message.id) || answering.has(message.id)) return;
 
   const handle = setTimeout(() => {
     timers.delete(message.id);
-    void applyExpiry(message, { away: Boolean(policy.away) });
+    void expire(message, Boolean(policy.away));
   }, Math.max(0, remainingMs(policy, Date.now())));
 
   timers.set(message.id, handle);
+
+  // Stamped once per prompt, on the first render that saw it, so re-rendering
+  // the card does not restart the clock and the next prompt starts its own. After
+  // the timer is kept: the stamp's own update puts a new one in its place.
+  const due = clockDue(policy);
+  if (due) message.setFlag("fgt", "promptClock", due);
+}
+
+/** The cards whose default is being taken now: a redraw meanwhile starts no second one (seen live, M3). */
+const answering = new Set();
+
+/**
+ * Take a card's default once, then start the clock of whatever it asks next.
+ *
+ * @param {object} message
+ * @param {boolean} away
+ */
+async function expire(message, away) {
+  answering.add(message.id);
+  try {
+    await applyExpiry(message, { away });
+  } finally {
+    answering.delete(message.id);
+  }
+  armTimeout(message);
 }
 
 /** @param {string} messageId */

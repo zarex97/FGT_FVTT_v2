@@ -13,7 +13,7 @@ import { unitActor } from "./board.mjs";
 import { applyWorldIntents } from "./applier.mjs";
 import * as I from "./intents.mjs";
 import { nearestUnits } from "../rules/compulsion.mjs";
-import { chebyshev } from "../domain/geometry.mjs";
+import { inAttackRangeBetween, occupiedPanels } from "../domain/geometry.mjs";
 import { publicSpeakerFor, shownName } from "./public-identity.mjs";
 
 /**
@@ -27,13 +27,13 @@ import { publicSpeakerFor, shownName } from "./public-identity.mjs";
  */
 export function nearestTo(u, board) {
   return (u.compulsions ?? []).find((c) => c.id === "nearest")?.targetIds?.[0]
-    ?? nearestUnits(u, board.units, { seed: board.tick ?? 0 })[0] ?? null;
+    ?? nearestUnits(u, board.units, { seed: board.tick ?? 0, range: u.range ?? 0 })[0] ?? null;
 }
 
-/** Is a Unit within this form's Range on this board? */
+/** Is a Unit within this form's Range on this board? The Range its Attack is refused by, corners clipped. */
 export function inReach(u, board) {
   const near = board.units.find((x) => x.id === nearestTo(u, board));
-  return Boolean(near) && chebyshev(u.panel, near.panel) <= (u.range ?? 0);
+  return Boolean(near) && inAttackRangeBetween(occupiedPanels(u), occupiedPanels(near), u.range ?? 0);
 }
 
 /**
