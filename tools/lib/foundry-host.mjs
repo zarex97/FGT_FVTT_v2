@@ -7,7 +7,7 @@
  */
 /* global AbortSignal */
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -65,14 +65,14 @@ export async function waitForWorld(world, { host = HOST, seconds = 60 } = {}) {
  * @returns {Promise<void>}
  */
 export async function startWorkshop(world, { host = HOST, run = spawnWorkshop } = {}) {
-  if (!await serverStatus(host)) await run(world);
+  if (!await serverStatus(host)) await run(world, host);
   // The first start on a newer Foundry moves the whole world forward.
   if (!await waitForWorld(world, { host, seconds: 600 })) {
     throw new Error(`the Workshop did not open "${world}"; see ${join(host.workshop, "Logs", "workshop-server.log.err")}`);
   }
 }
 
-async function spawnWorkshop(world) {
+async function spawnWorkshop(world, host) {
   const repo = process.env.GRAIL_TACTICS_REPO ?? resolve(import.meta.dirname, "..", "..", "..", "grail-tactics");
   const script = join(repo, "tools", "workshop.ps1");
   if (!existsSync(script)) throw new Error(`no ${script}; set GRAIL_TACTICS_REPO to your clone of grail-tactics.`);
@@ -82,6 +82,7 @@ async function spawnWorkshop(world) {
   const quoted = (text) => `'${text.replaceAll("'", "''")}'`;
   const line = `-NoProfile -ExecutionPolicy Bypass -File "${script}" -World ${world}`;
   const pidFile = join(tmpdir(), "fgt-workshop.pid");
+  rmSync(pidFile, { force: true });
   // The id comes through a file and no stream is shared: the Workshop would hold a pipe open for as long as it runs.
   await new Promise((ok, no) => {
     spawn("powershell", ["-NoProfile", "-Command",
@@ -90,7 +91,7 @@ async function spawnWorkshop(world) {
   });
   const pid = Number(readFileSync(pidFile, "utf8"));
   // The script refuses a stale Build, among others: its line is the reason.
-  while (!await serverStatus()) {
+  while (!await serverStatus(host)) {
     if (!isAlive(pid)) throw new Error(readFileSync(log, "utf8").trim() || "the Workshop did not start.");
     await sleep(500);
   }

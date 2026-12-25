@@ -20,12 +20,14 @@ It installs Node 26 at `/opt/node26` and three commands. `zarex97/grail-tactics`
 repositories: it is private and holds the server. Not yet run in a session (2026-12-25).
 
 - `fvtt-up [world]` runs `npm run build`, builds Grail Tactics, links the system and starts the Workshop on that
-  world (default `fgt2026`). Exit 2: the clone or the world is missing. Exit 3: it did not come up.
+  world (default `fgt2026`). Exit 2: the clone or the world is missing, or another
+  world is up. Exit 3: it did not come up.
 - `fvtt-down` closes the world, stops the Workshop and waits until its process is gone.
 - `fvtt-world pull|push [world]` moves a world (default `fgt2026`) through the private repo
   `zarex97/fgt-worlds`. See *Moving the world* below.
 
-No licence key is used. Drive it with `FGT_PORT=30200` among the environment's variables.
+No licence key is used. Drive it with `FGT_PORT=30200` among the environment's variables. A world opened here moves
+to 14.371 and never goes back: paste this script only once the PC's true `fgt2026` is on Grail Tactics.
 
 ## No credit in a session's commits
 
@@ -98,8 +100,8 @@ git pull && rm -rf "$LOCALAPPDATA/FoundryVTT/Data/worlds/fgt2026" \
   It is off by default. Filter a capture to `error` and `pageerror`.
 - **`tools/fgt-world.mjs` works here** with `FGT_CHROME_EXE=/opt/pw-browsers/chromium`: `chrome:start`,
   `status`, `launch`, `join` and `rebuild` (34 s) ran on the first cloud audit (#353). It knows a cloud session
-  by `/usr/local/bin/fvtt-up`: `status` probes the port instead of `systemctl`, `app:*` refuse and name
-  `fvtt-up` / `fvtt-down`, and Chromium gets `--no-sandbox`, which it needs as root.
+  by `/usr/local/bin/fvtt-up`: `status` probes the port instead of `systemctl`, `app:*` run
+  `fvtt-up` / `fvtt-down` on port 30200 and refuse on another, and Chromium gets `--no-sandbox`, which it needs as root.
 - **A player's page is a second browser**, never a second tab (both tabs would share one cookie): start one
   with `FGT_CDP_PORT=9223 FGT_CHROME_PROFILE=/tmp/chrome-player1 FGT_USER=Player1`, `chrome:start` then
   `join Player1`, and evaluate in it with `FGT_CDP_PORT=9223 node tools/fgt-eval.mjs`. Drive clicks with

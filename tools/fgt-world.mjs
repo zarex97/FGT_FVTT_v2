@@ -212,7 +212,7 @@ async function status() {
  * @returns {Promise<boolean>}
  */
 async function shutdown() {
-  if (HOST.edition) return stopWorkshop();
+  if (HOST.edition) return appStop();
   const page = await foundryPage();
   if (!page) return false;
   if (!String(page.url).includes("/game")) return true;   // already at setup/join
@@ -398,6 +398,7 @@ async function appRunning() {
 
 /** @returns {Promise<void>} */
 async function appStart(worldId = WORLD) {
+  if (HOST.edition && CLOUD) return void await execFileAsync("fvtt-up", [worldId], { maxBuffer: 1 << 24 });
   if (HOST.edition && !LINUX) return startWorkshop(worldId);
   if (await appRunning()) return;
   if (CLOUD) throw new Error("Foundry is not up; start it with fvtt-up (docs/agents/cloud.md).");
@@ -413,14 +414,17 @@ async function appStart(worldId = WORLD) {
   }
 }
 
-/** @returns {Promise<void>} */
+/** @returns {Promise<boolean>} whether there was a server to stop */
 async function appStop() {
+  const was = await appRunning();
+  if (HOST.edition && CLOUD) return execFileAsync("fvtt-down").then(() => was);
   if (CLOUD) throw new Error("stop Foundry with fvtt-down (docs/agents/cloud.md).");
-  if (HOST.edition) return void await stopWorkshop();
+  if (HOST.edition) return stopWorkshop();
   // On the VPS this stops the one server every world shares, PF2e's too.
   if (LINUX) await execFileAsync("sudo", ["systemctl", "stop", "foundry"]).catch(() => {});
   else await execFileAsync("taskkill", ["/IM", "Foundry Virtual Tabletop.exe", "/F"]).catch(() => {});
   await sleep(2000);
+  return was;
 }
 
 /** @returns {Promise<void>} */

@@ -34,7 +34,8 @@ cat > /usr/local/bin/fvtt-up <<'FVTT_UP'
 #   fvtt-up [world]          a world that is there (fvtt-world pull brings one)
 #   fvtt-up --make <world>   a new throwaway world, its passwords in the log
 #
-# Exit 2: grail-tactics is not among the session's repositories, or no world.
+# Exit 2: grail-tactics is not among the session's repositories, no world, or
+# another world is up.
 # Exit 3: the Workshop did not come up.
 set -euo pipefail
 export PATH="/opt/node26/bin:$PATH"
@@ -49,7 +50,11 @@ DATA="$GRAIL_HOME/workshop"
 LOG=/opt/fvtt/foundry.log
 URL=http://localhost:30200
 
-if curl -s -o /dev/null "$URL/"; then echo "fvtt-up: already up; fvtt-down stops it"; exit 0; fi
+if curl -s -o /dev/null "$URL/"; then
+  if curl -s "$URL/api/status" | grep -q "\"world\":\"$WORLD\""; then echo "fvtt-up: $WORLD is already up"; exit 0; fi
+  echo "fvtt-up: another world is up; run fvtt-down first" >&2
+  exit 2
+fi
 if [ ! -f "$GRAIL/tools/build.mjs" ]; then
   echo "fvtt-up: no $GRAIL; the session needs zarex97/grail-tactics among its repositories" >&2
   exit 2
