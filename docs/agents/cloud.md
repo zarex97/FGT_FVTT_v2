@@ -104,8 +104,8 @@ The key runs one instance. Stop the PC's desktop app and the VPS's `foundry` uni
   /opt/node22/bin/node`, and launch Chromium with `--use-angle=swiftshader --enable-unsafe-swiftshader
   --ignore-gpu-blocklist`. Core shows its "hardware acceleration" warning on every load; the canvas still
   renders.
-- **About 1,600 console lines per load are hook calls**: `module/fgt.mjs` sets `CONFIG.debug.hooks`. Filter
-  a capture to `error` and `pageerror`.
+- **A client that turned on "Log every hook to the console"** (`fgt.logHooks`) prints about 1,600 lines a load.
+  It is off by default. Filter a capture to `error` and `pageerror`.
 - **`tools/fgt-world.mjs` works here** with `FGT_CHROME_EXE=/opt/pw-browsers/chromium`: `chrome:start`,
   `status`, `launch`, `join` and `rebuild` (34 s) ran on the first cloud audit (#353). It knows a cloud session
   by `/usr/local/bin/fvtt-up`: `status` probes :30000 instead of `systemctl`, `app:*` refuse and name

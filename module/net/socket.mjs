@@ -61,7 +61,7 @@ export class FGTSocket {
    * for `commandSpellTimeout` while a Master may interrupt, as the declaration
    * window does. At fifteen-second windows that fit in the old flat minute. A
    * War set to three minutes did not: a player pressed Do nothing and got
-   * "No reply from the Gamemaster" while the GM was still holding the next rung
+   * "No reply from the Overseer" while the GM was still holding the next rung
    * (found live, 2026-10-25). Four of the War's longest window covers a rung's
    * reaction, interrupt and Command Spell holds and a declaration window.
    *
@@ -167,7 +167,7 @@ export class FGTSocket {
         // applies it twice.
         reject(new FGTError(
           "TIMEOUT",
-          `No reply from the Gamemaster for "${op}" within ${Math.round(timeout / 1000)}s. `
+          `No reply from the Overseer for "${op}" within ${Math.round(timeout / 1000)}s. `
           + "It may still have gone through -- check the chat log before trying again.",
         ));
       }, timeout);

@@ -122,3 +122,19 @@ export class FGTEffect extends ActiveEffect {
 export class FGTCombatant extends Combatant {}
 
 export class FGTToken extends TokenDocument {}
+
+export class FGTScene extends Scene {
+  /**
+   * A Watcher (`flags.fgt.watcher` on the User) holds no Unit, and Foundry gives
+   * a player with none no sight: a black board. So their own client reads the
+   * Scene as one without token vision: the whole board, lit. What the rules
+   * hide stays hidden, by the reader every player's board asks
+   * (`rules/concealment.mjs#hiddenFromViewer`). The stored Scene is untouched.
+   *
+   * @override
+   */
+  prepareBaseData() {
+    super.prepareBaseData();
+    if (game.user?.getFlag("fgt", "watcher")) this.tokenVision = false;
+  }
+}

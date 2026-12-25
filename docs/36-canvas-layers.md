@@ -75,6 +75,8 @@ The overlay layer redraws when a token is selected, hovered, or when an `fgt.inv
 
 **Visibility by concealment** (`module/apps/canvas/token.mjs:113-128`). A unit with Presence Concealment is invisible to its enemies on the canvas. The visibility decision is made once per token per frame in the getter `isVisible`, reading the unit's faction and held effects (`module/apps/canvas/token.mjs:113-128`).
 
+**A Watcher sees the whole board** (`module/documents/index.mjs#FGTScene`). A User with `flags.fgt.watcher` holds no Unit, so Foundry gave them no sight: a black board and no token (seen live, 2026-12-24). On their client alone the Scene reads as one without token vision. What the rules hide stays hidden: `isVisible` still asks `hiddenFromViewer`, whose viewer with no Faction sees no concealed Unit and no feigned defeat.
+
 **Facing chevron** (`module/apps/canvas/token.mjs:134-219`). Every unit carries `system.facing` — one of eight compass points. A chevron is drawn on the token at the facing direction, updated whenever the actor changes or the token is redrawn. The facing field is read when an attack lands to decide whether it came from behind (`module/apps/canvas/token.mjs:135-141`).
 
 **Rotation locked** (`module/engine/token-rotation.mjs:1-72`). Foundry's token rotation is disabled (`lockRotation: true`) for every token. The artwork cannot be spun independently from `system.facing`, which is what would make the facing field unreliable. This is enforced in three places: at compendium compile time, on `preCreateToken`, and at `ready` in a GM-side sweep (`module/engine/token-rotation.mjs:18-43`).

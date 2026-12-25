@@ -763,7 +763,7 @@ export const OPERATIONS = Object.freeze({
     authorize: (_payload, userId) =>
       (game.users.get(userId)?.isGM
         ? { allowed: true, reason: null }
-        : { allowed: false, reason: "Only a GM may prompt another user." }),
+        : { allowed: false, reason: "Only the Overseer may prompt another user." }),
     execute: async (payload) => {
       const { FGTSocket } = await import("./socket.mjs");
       return FGTSocket.ask(payload.userId, payload.spec);

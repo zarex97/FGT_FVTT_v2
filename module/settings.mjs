@@ -143,4 +143,9 @@ export function registerSettings() {
     hint: "FGT.Settings.ShowOverlaysHint", type: Boolean, default: true,
     onChange: () => canvas?.fgtOverlays?.refresh(),
   });
+  // Per-client: it fills the console of whoever asks, and of nobody else.
+  game.settings.register("fgt", "logHooks", {
+    scope: "client", config: true, name: "FGT.Settings.LogHooks",
+    hint: "FGT.Settings.LogHooksHint", type: Boolean, default: false, requiresReload: true,
+  });
 }

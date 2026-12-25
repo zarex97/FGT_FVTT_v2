@@ -33,7 +33,7 @@ description: |
   Mental Pollution become inactive; Blasphemy Aesthetic is unusable. When Summoning is used, the number of Horrors
   summoned is doubled. Evil Eye of the Abyss now hits a 5x5 panel area in any non-diagonal direction next to itself.
   The Gigantic Horror is no longer controlled by Gilles' Master, and Command Spells have no effect; instead the
-  Gigantic Horror takes its Turn during the GM's Turn (i.e. the last Turn of the Round). When the Gigantic Horror
+  Gigantic Horror takes its Turn during the Overseer's Turn (i.e. the last Turn of the Round). When the Gigantic Horror
   Attacks, it always Attacks the nearest Unit. If there are no Units within its Range for 1 full Round, its Range will
   increase by 1 at the start of the next Round until it has Attacked a Unit, then it will reset.
 targeting:

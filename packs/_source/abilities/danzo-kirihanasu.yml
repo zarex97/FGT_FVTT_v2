@@ -30,13 +30,13 @@ requirements:
   - { kind: healthRestoredSince, fraction: 0.75 }
 description: |
   (Active) Mechanical Illusion: Detachment. Used when Danzō is Attacked and receives fatal damage (i.e.
-  Health would be reduced to 0). First, the Player privately informs the GM that it wants to use this Skill.
+  Health would be reduced to 0). First, the Player privately informs the Overseer that it wants to use this Skill.
   Instead of taking damage, the player Moves Danzō to another panel on the board as per her Move, and
-  @ability[class-presence-concealment]{Presence Concealment} is Activated, regardless of Cooldown; the GM
+  @ability[class-presence-concealment]{Presence Concealment} is Activated, regardless of Cooldown; the Overseer
   makes a note of the panel on the game board where Danzō has Moved to. Meanwhile, the opposing Player is
   shown and informed that Danzō has been defeated.
   From this point on, an invisible (Presence Concealed) Danzō is being secretly controlled by her Player by
-  informing the GM of her Moves; she does not apply to the number of Units that Move during a Turn in this
+  informing the Overseer of her Moves; she does not apply to the number of Units that Move during a Turn in this
   case. The Presence Concealment activated by Kirihanasu is Active until Danzō Attacks, and her survived
   existence is revealed to all other players at this point.
   Cooldown: 3◈-⅓◈ Turns, and Danzō's Health must have been restored back to above 75% of its maximum value

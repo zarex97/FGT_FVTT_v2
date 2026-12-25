@@ -70,12 +70,6 @@ import { attachAwaitTimeouts } from "./engine/await-timeout.mjs";
 Hooks.once("init", () => {
   console.log("FGT | Initialising Fate/Grail Tactics");
 
-  // Every hook call, logged. F/GT is driven almost entirely by hooks — the
-  // scheduler, movement, budget and turn order all hang off them — so when a
-  // rule does not fire, the first question is always whether its hook was
-  // reached at all, and this is what answers it.
-  CONFIG.debug.hooks = true;
-
   globalThis.fgt = { FGT, api: {} };
   CONFIG.FGT = FGT;
 
@@ -118,6 +112,7 @@ Hooks.once("init", () => {
   CONFIG.Combat.documentClass = documents.FGTCombat;
   CONFIG.Combatant.documentClass = documents.FGTCombatant;
   CONFIG.Token.documentClass = documents.FGTToken;
+  CONFIG.Scene.documentClass = documents.FGTScene;
   // The PLACEABLE, not the document. A platform is a 9x9 token whose hit area
   // covers eighty other panels, so "which level accepts a click" has to be a
   // rule (Ch. 27). Registered at init, because the canvas reads this when it
@@ -133,6 +128,10 @@ Hooks.once("init", () => {
 
   registerSheets();
   registerSettings();
+  // Every hook call, logged, when this client asks. F/GT is driven almost
+  // entirely by hooks, so when a rule does not fire, the first question is
+  // whether its hook was reached at all. It costs about 1,600 lines a load.
+  CONFIG.debug.hooks = game.settings.get("fgt", "logHooks");
 
   // The interface's look (#364): Classic's stylesheet takes fgt.css's place
   // before anything is drawn. Reads the setting just registered.
