@@ -57,3 +57,13 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 - `module/rules/authoring/predicates.mjs` : `chanceWhen` is in both lists, and `NOT_PREDICATES` wins. A `UseFailure`
   (Merlin) puts real predicates there, so a wrong option in one passes the content check unseen.
 - `module/rules/copy.mjs` : `COPY_REFUSALS` says it holds every reason, and lacks `spell`.
+- `module/rules/np-strength.mjs` : `expectedDamage` reads neither `instances` nor a rolled `repeat`. Raikou's Dohatsu Tenshou,
+  Tamamo's Dainisshō and Karl's Sanctus rank by their shared fields alone, and Dragon Wing Warriors as one hit, though the
+  comment beside it says that all its hits count. It matters where a Unit has two damaging Noble Phantasms and one is canceled.
+- `module/rules/weak-point.mjs` : `isAvailable` tests `self:stance:…` alone. Any other word in `availableWhen` counts as met.
+- `module/rules/predicate.mjs` : `anyOf` does not read the `not:` prefix, while `referencedOptions` strips it there, so the
+  content check would pass `anyOf: ["not:x"]` and the test would never hold.
+- `module/rules/normal-attack.mjs` : a banded Normal Attack drops `elementFraction`, so half an element would become a whole one.
+- Distances from anchor panel to anchor panel, where the house rule is footprint to footprint: `cover.mjs`, `counter.mjs`
+  `counterRedirect`, `miss.mjs` `nullifiedBy`, `weak-point.mjs`, `zon.mjs`.
+- `module/rules/authoring/requirements.mjs` : the comments say 24 and 13 kinds. There are 33 and 14.
