@@ -8,7 +8,7 @@
 
 import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
-import { optionsShown } from "../../module/apps/canvas/seen-here.mjs";
+import { nearestFirst, optionsShown } from "../../module/apps/canvas/seen-here.mjs";
 
 const token = (id, isVisible) => ({ actor: { id }, isVisible });
 const option = (unitId, legal) => ({ legal, placement: { unitId } });
@@ -36,6 +36,13 @@ describe("the Unit picker's options on a dark board", () => {
     expect(picker).toContain("optionsShown(options).find((o) => !o.legal && at(o))");
     // The refusal of an aim with no target named three enemies in the dark, with their Range (live).
     const report = src.slice(src.indexOf("function reportNothingLegal("), src.indexOf("function factionColor("));
-    expect(report).toContain("optionsShown(options).flatMap(");
+    expect(report).toContain("nearestFirst(optionsShown(options), caster,");
+  });
+
+  it("reads its reasons from the nearest rival, and from the caster's own side last", () => {
+    const at = (id, factionId, j) => ({ id, factionId, panel: { i: 5, j } });
+    const units = [at("ownMaster", "red", 4), at("farRival", "blue", 12), at("nearRival", "blue", 9)];
+    const options = units.map((u) => option(u.id, false));
+    expect(nearestFirst(options, at("me", "red", 5), units).map((o) => o.placement.unitId)).toEqual(["nearRival", "farRival", "ownMaster"]);
   });
 });
