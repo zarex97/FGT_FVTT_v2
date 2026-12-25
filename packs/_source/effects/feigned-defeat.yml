@@ -13,7 +13,7 @@ schema: 1
 id: feignedDefeat
 name: "Feigned Defeat"
 description: |
-  Every other player was shown this Unit's defeat. It lives on, hidden from all but its owner and the GM:
+  Every other player was shown this Unit's defeat. It lives on, hidden from all but its owner and the Overseer:
   nothing but its own abilities targets, catches or affects it; it may share panels, Terrain and Bounded
   Fields do not affect it, nothing it does spends its side's budget, and it may use only Skills that touch
   itself. Its next Attack reveals it. Neither a buff nor a debuff, and Unremovable.

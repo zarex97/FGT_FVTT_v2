@@ -13,8 +13,9 @@
  *
  * Foundry is proprietary and this repository is public, so the source is read
  * from `FOUNDRY_PATH`, defaulting to a sibling checkout of the private
- * `zarex97/foundryVTT_copy`. When it is missing the run FAILS: a guard that
- * skips itself when it cannot run is a Silent Drop of its own.
+ * `zarex97/grail-tactics` (its `upstream/`) or `zarex97/foundryVTT_copy`. When
+ * both are missing the run FAILS: a guard that skips itself when it cannot run
+ * is a Silent Drop of its own.
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -22,7 +23,14 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const SOURCE_REPO = "zarex97/foundryVTT_copy";
+const SOURCE_REPO = "zarex97/grail-tactics";
+
+/** Where a copy may sit beside this repository, the first one found being used. */
+const SIBLINGS = ["grail-tactics/upstream", "foundryVTT_copy"].map((name) => join(REPO, "..", name));
+
+/** The folder that holds `common/` in a copy: its own root, as Foundry's Node release has it, or its `app/`. */
+const appOf = (root) => [root, join(root, "app")]
+  .find((app) => existsSync(join(app, "common")) && existsSync(join(app, "package.json")));
 
 /**
  * Find the Foundry copy and prove it is the build this system is verified on.
@@ -32,13 +40,14 @@ const SOURCE_REPO = "zarex97/foundryVTT_copy";
  * `compatibility.verified` because a copy of another build would test that
  * build's cleaning rules, and they are not constant between releases.
  *
- * @param {{path?: string}} [options] Defaults to `FOUNDRY_PATH`, then `../foundryVTT_copy`.
- * @returns {{path: string, version: string}} `version` is the `major.build` form `system.json` uses.
+ * @param {{path?: string}} [options] Defaults to `FOUNDRY_PATH`, then to the first sibling copy.
+ * @returns {{app: string, version: string}} `app` holds `common/` and `client/`; `version` is the
+ *   `major.build` form `system.json` uses.
  */
 export function locateFoundry({ path } = {}) {
-  const root = resolve(path ?? process.env.FOUNDRY_PATH ?? join(REPO, "..", "foundryVTT_copy"));
-  const manifest = join(root, "app", "package.json");
-  if (!existsSync(join(root, "app", "common")) || !existsSync(manifest)) {
+  const root = resolve(path ?? process.env.FOUNDRY_PATH ?? SIBLINGS.find(appOf) ?? SIBLINGS.at(-1));
+  const app = appOf(root);
+  if (!app) {
     throw new Error(
       `Foundry's source was not found at ${root}. The tests and the build run Foundry's real data layer `
       + `(docs/adr/0006-tests-and-build-run-real-foundry.md) and do not skip without it. Clone the private `
@@ -46,8 +55,8 @@ export function locateFoundry({ path } = {}) {
     );
   }
 
-  const pkg = JSON.parse(readFileSync(manifest, "utf8"));
-  const version = `${String(pkg.version).split(".")[0]}.${pkg.release?.build}`;
+  const { release } = JSON.parse(readFileSync(join(app, "package.json"), "utf8"));
+  const version = `${release?.generation}.${release?.build}`;
   const verified = String(JSON.parse(readFileSync(join(REPO, "system.json"), "utf8")).compatibility.verified);
   if (version !== verified) {
     throw new Error(
@@ -55,10 +64,10 @@ export function locateFoundry({ path } = {}) {
       + `Update ${SOURCE_REPO} to ${verified}, or update system.json's compatibility.verified with the system.`,
     );
   }
-  return { path: root, version };
+  return { app, version };
 }
 
-/** @type {Promise<{path: string, version: string}>|null} */
+/** @type {Promise<{app: string, version: string}>|null} */
 let loaded = null;
 
 /**
@@ -69,7 +78,7 @@ let loaded = null;
  * installed. Idempotent: a second call returns the first call's copy.
  *
  * @param {{path?: string}} [options]
- * @returns {Promise<{path: string, version: string}>}
+ * @returns {Promise<{app: string, version: string}>}
  */
 export function loadFoundry(options) {
   loaded ??= (async () => {
@@ -77,7 +86,7 @@ export function loadFoundry(options) {
     // `common/abstract/data.mjs` reports validation failures through a bare
     // `logger`, which the client installs in `client/_module.mjs`.
     globalThis.logger ??= console;
-    await import(pathToFileURL(join(copy.path, "app", "common", "server.mjs")).href);
+    await import(pathToFileURL(join(copy.app, "common", "server.mjs")).href);
     installClientStandIns();
     return copy;
   })();
@@ -146,6 +155,8 @@ export async function installSystem() {
   documentTypes.ChatMessage ??= [];
 
   globalThis.CONFIG ??= {};
+  // The client's `Hooks` reads this at every registration (`client/helpers/hooks.mjs`, 14.371).
+  CONFIG.debug ??= { hooks: false };
   for (const [name, byType] of Object.entries(models)) {
     CONFIG[name] = { ...(CONFIG[name] ?? {}), dataModels: byType };
   }

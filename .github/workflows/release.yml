@@ -19,23 +19,24 @@ jobs:
   release:
     runs-on: ubuntu-latest
     env:
-      FOUNDRY_PATH: ${{ github.workspace }}/.foundry
+      FOUNDRY_PATH: ${{ github.workspace }}/.foundry/upstream
     steps:
       - uses: actions/checkout@v4
       # Foundry's real data layer, which the tests and the pack build run
       # against (ADR-0006). The copy is private and this repository is not,
-      # so it comes in with a read-only token. `app/common` is the data layer;
+      # so it comes in with a read-only token. `upstream/common` is the data layer;
       # the perception folder is read by jack.test.mjs for the v14 RenderFlags.
       - uses: actions/checkout@v4
         with:
-          repository: zarex97/foundryVTT_copy
+          repository: zarex97/grail-tactics
           token: ${{ secrets.FOUNDRY_SOURCE_TOKEN }}
           path: .foundry
+          sparse-checkout-cone-mode: true
           sparse-checkout: |
-            app/common
-            app/client/canvas/perception
-            app/client/dice
-            app/client/helpers
+            upstream/common
+            upstream/client/canvas/perception
+            upstream/client/dice
+            upstream/client/helpers
       - uses: actions/setup-node@v4
         with:
           # Foundry v14's own floor (its package.json `engines`).
@@ -63,10 +64,11 @@ jobs:
           npm run check:templates
           npm test
 
-      - name: Build packs and styles
+      - name: Build packs, styles and the lobby manifest
         run: |
           npm run build:packs
           npm run build:styles
+          npm run build:lobby
 
       - name: Stamp the version and release URLs into system.json
         run: node tools/release.mjs "${{ steps.version.outputs.version }}" "${{ github.repository }}"
@@ -84,7 +86,7 @@ jobs:
       - name: Assemble the package
         run: |
           mkdir -p dist/fgt
-          cp -r system.json module packs templates styles fonts lang assets LICENSE README.md CHANGELOG.md dist/fgt/
+          cp -r system.json lobby-manifest.json module packs templates styles fonts lang assets LICENSE README.md CHANGELOG.md dist/fgt/
           rm -rf dist/fgt/packs/_source dist/fgt/styles/src
           cd dist/fgt && zip -r ../fgt.zip . -x '*.DS_Store'
 

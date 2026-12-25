@@ -469,11 +469,24 @@ export function grailContest(state, units) {
     // (ruled 2026-12-20).
     const before = state.contest?.[u.id];
     const held = before ? (before.roundsHeld ?? 0) + 1 : 0;
-    contest[u.id] = { unitId: u.id, roundsHeld: held };
+    contest[u.id] = { unitId: u.id, faction: u.faction ?? null, roundsHeld: held };
     if (held >= 1) claimedBy = u.id;
   }
 
   return { contest, claimedBy };
+}
+
+/**
+ * The Faction a contest counts for, before and after a Round's end. One at most: a second one beside the Grail denies
+ * both.
+ *
+ * @param {object|null} before the contest as it stood
+ * @param {object} after the contest as it stands
+ * @returns {{faction: string|null, before: string|null}}
+ */
+export function grailHeldBy(before, after) {
+  const of = (contest) => Object.values(contest ?? {})[0]?.faction ?? null;
+  return { faction: of(after), before: of(before) };
 }
 
 /**

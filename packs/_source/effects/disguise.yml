@@ -9,7 +9,7 @@
 schema: 1
 id: disguise
 name: "Disguise"
-description: "This Unit looks like another to everyone but its owner and the GM. Only the appearance changes."
+description: "This Unit looks like another to everyone but its owner and the Overseer. Only the appearance changes."
 polarity: status
 volatility: nonVolatile
 valence: neither

@@ -730,7 +730,7 @@
     button:disabled { cursor: not-allowed; opacity: 0.55; }
   }
 
-  &__blocked { font-size: var(--fgt-text-label); color: var(--fgt-ink-dim); text-align: center; }
+  &__blocked, &__waits { font-size: var(--fgt-text-label); color: var(--fgt-ink-dim); text-align: center; }
 }
 
 // ── Targeting preview ───────────────────────────────────────────────────────
@@ -1259,6 +1259,9 @@
     &:focus-visible { outline: 2px solid var(--fgt-gold); outline-offset: 1px; }
   }
 
+  // A question on no card: nothing to jump to, so no button to press.
+  &__note { display: flex; align-items: center; gap: 0.4rem; margin: 0; padding: 0.25rem 0.35rem; }
+
   &__art { width: 1.4rem; height: 1.4rem; object-fit: cover; border-radius: 2px; }
   &__unit { font-weight: 600; }
   &__kind { color: var(--fgt-ink-dim); }
@@ -1675,3 +1678,19 @@
   margin-left: 0.3rem;
   font-size: 0.8rem;
 }
+
+// Whose Turn it is, where the bar would be while no Unit is selected.
+.fgt-turnline {
+  align-self: center;
+  margin: 0 0 0.5rem;
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--fgt-line);
+  border-radius: var(--fgt-radius);
+  background: var(--fgt-bg);
+  color: var(--fgt-ink);
+
+  &--mine { color: var(--fgt-gold); font-weight: 700; }
+}
+
+// The War is won.
+.fgt-card--victory { text-align: center; }

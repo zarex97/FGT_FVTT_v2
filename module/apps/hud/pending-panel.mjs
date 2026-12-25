@@ -13,11 +13,14 @@
  * has no window at all, rather than an empty panel taking up canvas.
  */
 
-import { pendingRowsFor } from "./pending-present.mjs";
-import { pendingPrompt, deserialize, windowFor } from "../../engine/combat-process.mjs";
+import { pendingRowsFor, noteRowsFor, soonestFirst } from "./pending-present.mjs";
+import { absencesWaited, gmQuestions, playerAnswersFor } from "../../engine/player-wait.mjs";
+import { pendingPrompt, deserialize, rungKey, windowFor } from "../../engine/combat-process.mjs";
 import { countdownFor } from "../../engine/await-timeout.mjs";
+import { mastersAsked } from "../../engine/command-spells.mjs";
+import { formatCountdown } from "../../rules/await-policy.mjs";
 import { publicIdentityOf } from "../../engine/public-identity.mjs";
-import { currentBoard } from "../../engine/board.mjs";
+import { currentBoard, unitActor } from "../../engine/board.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -59,6 +62,8 @@ export class PendingPanel extends HandlebarsApplicationMixin(ApplicationV2) {
     Hooks.on("createChatMessage", refresh);
     Hooks.on("updateChatMessage", refresh);
     Hooks.on("deleteChatMessage", refresh);
+    Hooks.on("fgtWaitsChanged", refresh);
+    Hooks.on("fgtGMQuestion", refresh);
 
     refresh();
     console.log("FGT | Pending decisions attached");
@@ -104,10 +109,16 @@ export class PendingPanel extends HandlebarsApplicationMixin(ApplicationV2) {
         continue;
       }
 
-      const prompt = pendingPrompt(state);
+      const held = message.getFlag("fgt", "rungHeld");
+      const until = held?.rung === rungKey(state) && held.until > Date.now() ? held.until : null;
+      const asked = pendingPrompt(state);
+      // A rung held for a Command Spell asks nothing else: it is a wait all the same.
+      const prompt = asked ?? (until ? { kind: "commandSpell", unitId: state.defenderId } : null);
       if (!prompt) continue;
+      const masters = windowFor(state) ? mastersAsked(state, message).length : 0;
+      if (!asked && masters === 0) continue;
 
-      const actor = prompt.unitId ? game.actors.get(prompt.unitId) : null;
+      const actor = prompt.unitId ? unitActor(prompt.unitId) : null;
       if (!actor) continue;
 
       // PUBLIC, even in the viewer's own list. A concealed Servant's true name
@@ -119,12 +130,20 @@ export class PendingPanel extends HandlebarsApplicationMixin(ApplicationV2) {
         unitName: identity.name,
         unitImg: identity.img,
         kind: prompt.kind,
-        owned: actor.isOwner,
-        countdown: this.#countdown(message),
-        commandSpells: windowFor(state) ? this.#spendableSpells() : 0,
+        owned: Boolean(asked) && actor.isOwner,
+        gmAnswers: Boolean(asked) && !playerAnswersFor(actor),
+        countdown: asked ? this.#countdown(message) : { ms: until - Date.now(), label: formatCountdown(until - Date.now()) },
+        offline: countdownFor(message)?.offline ?? null,
+        commandSpells: masters,
       });
     }
-    return pendingRowsFor(entries, viewer);
+    const notes = noteRowsFor({
+      questions: gmQuestions(),
+      waits: absencesWaited().map((w) => ({
+        text: game.i18n.format("FGT.Await.Offline", { name: game.users.get(w.userId)?.name ?? "" }), until: w.until,
+      })),
+    }, Date.now());
+    return soonestFirst([...pendingRowsFor(entries, viewer), ...notes]);
   }
 
   /**
@@ -147,21 +166,6 @@ export class PendingPanel extends HandlebarsApplicationMixin(ApplicationV2) {
       ? (minutes * 60 + seconds) * 1000
       : Infinity;
     return { ms: c.expired ? 0 : ms, label: c.label };
-  }
-
-  /**
-   * How many Command Spells this viewer's Masters could spend right now.
-   *
-   * `system.commandSpells` is a plain NumberField on `data/actor/master.mjs`,
-   * not a `{value, max}` pair — reaching for `.value` yields `undefined` and
-   * silently hides every Command Spell row.
-   *
-   * @returns {number}
-   */
-  #spendableSpells() {
-    return game.actors
-      .filter((a) => a.type === "master" && a.isOwner)
-      .reduce((sum, m) => sum + (m.system?.commandSpells ?? 0), 0);
   }
 
   #startTicking() {
@@ -192,7 +196,9 @@ export class PendingPanel extends HandlebarsApplicationMixin(ApplicationV2) {
     const rows = this.rows();
     const shown = rows.slice(0, PendingPanel.MAX_ROWS);
     return {
-      rows: shown.map((r) => ({ ...r, labelText: game.i18n.localize(r.label) })),
+      // The GM's list is the whole table's, and a player's has waits for others.
+      title: rows.some((r) => r.forYou) ? "FGT.Pending.Title" : "FGT.Pending.TitleOther",
+      rows: shown.map((r) => ({ ...r, labelText: r.text ?? r.offline ?? game.i18n.localize(r.label) })),
       count: rows.length,
       hidden: rows.length - shown.length,
     };
@@ -219,6 +225,8 @@ export class PendingPanel extends HandlebarsApplicationMixin(ApplicationV2) {
     const id = target.closest("[data-message-id]")?.dataset?.messageId;
     if (!id) return;
 
+    // The log may be behind another tab, or the sidebar folded away: this opens both.
+    ui.chat?.activate?.();
     const el = document.querySelector(`.chat-message[data-message-id="${id}"]`);
     if (!el) {
       ui.notifications.warn(game.i18n.localize("FGT.Pending.CardNotFound"));

@@ -13,6 +13,7 @@ import { snapshotBoard, snapshotUnit, turnStateAt, roundStateAt } from "../rules
 import { roundPhase } from "../rules/environment.mjs";
 import { normalizeFactions, alliancesOf, factionChoices, factionForUser } from "../rules/factions.mjs";
 import { warRule, currentWar, revisionRules } from "./war.mjs";
+import { storedPlace } from "../domain/token-place.mjs";
 
 /**
  * The world setting holding the roster a NEW War starts from. A War holds its
@@ -62,6 +63,17 @@ export async function setFactions(list, war = currentWar()) {
  */
 export function faction(id, war = currentWar()) {
   return factions(war).find((f) => f.id === id) ?? null;
+}
+
+/**
+ * Which Turn of a War is running, as one key: its Round, its place in the order
+ * and whose it is. The Tick is not it, for it moves after the Turn does.
+ *
+ * @param {object|null} war
+ * @returns {string|null}
+ */
+export function turnKeyOf(war) {
+  return war ? `${war.id}|${war.round}|${war.turn ?? 0}|${war.combatant?.id ?? ""}` : null;
 }
 
 /**
@@ -186,7 +198,7 @@ export function currentWarRegion() {
  * @param {object} actor
  * @returns {string|null}
  */
-function ownerUserOf(actor) {
+export function ownerUserOf(actor) {
   const OWNER = CONST?.DOCUMENT_OWNERSHIP_LEVELS?.OWNER ?? 3;
   const ownership = actor?.ownership ?? {};
   for (const user of game?.users ?? []) {
@@ -320,9 +332,9 @@ function activeToken(actor) {
 function panelOf(doc) {
   if (!doc || !canvas?.grid) return null;
   if (typeof doc.getOccupiedGridSpaceOffsets === "function") {
-    if (doc.getOccupiedGridSpaceOffsets()?.length) return null; // the snapshot will use it
+    if (doc.getOccupiedGridSpaceOffsets(storedPlace(doc))?.length) return null; // the snapshot will use it
   }
-  const offset = canvas.grid.getOffset({ x: doc.x, y: doc.y });
+  const offset = canvas.grid.getOffset(storedPlace(doc));
   return { i: offset.i, j: offset.j };
 }
 
@@ -677,16 +689,15 @@ function panelsOfRegion(region) {
   const panels = [];
   const topLeft = grid.getOffset({ x: bounds.x, y: bounds.y });
   const bottomRight = grid.getOffset({ x: bounds.right, y: bounds.bottom });
-  // `RegionDocument#testPoint` is a real method in v14 but always answers
-  // `false` -- containment lives on the canvas PLACEABLE (`region.object`),
-  // not the document. Found live setting up a Home Base region for Semiramis's
-  // Hanging Gardens: every panel swept out, so `inOwnHomeBase` refused a unit
-  // standing in the middle of its own Region.
-  const tester = region.object?.testPoint?.bind(region.object) ?? region.testPoint?.bind(region);
+  // The outline alone. `RegionDocument#testPoint` asks the elevation too, and
+  // a panel's centre has none, so it answered `false` everywhere: every panel
+  // swept out, and `inOwnHomeBase` refused a unit standing in the middle of
+  // its own Region. The placeable's own `testPoint` is gone after v14.
+  const outline = region.polygonTree;
   for (let i = topLeft.i; i <= bottomRight.i; i++) {
     for (let j = topLeft.j; j <= bottomRight.j; j++) {
       const centre = grid.getCenterPoint({ i, j });
-      if (tester?.(centre) !== false) panels.push({ i, j });
+      if (outline?.testPoint(centre) !== false) panels.push({ i, j });
     }
   }
   return panels;

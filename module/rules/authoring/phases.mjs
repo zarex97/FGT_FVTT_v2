@@ -241,7 +241,7 @@ export const PHASE_DESCRIPTORS = describeTable([
     { key: "radius", type: "number" },
   ]),
   // Doppelganger (#253 readings 10-12): the target's look, put on the caster.
-  entry("disguise", 25, "Puts the chosen Unit's appearance on the caster, for everyone but its own side's owner and the GM.", []),
+  entry("disguise", 25, "Puts the chosen Unit's appearance on the caster, for everyone but its own side's owner and the Overseer.", []),
   entry("rollTable", 20, "Rolls dice against a table and applies what comes up.", [
     { key: "tables", type: "raw" },
     // ONE table whoever is hit, where `tables` splits it by relation: Bab-ilu's

@@ -3,14 +3,19 @@
 The system is developed in two places, each with its own clone, its own Foundry and its own copy of
 world `fgt2026`.
 
+**The switch (2026-12-25).** The PC works on Grail Tactics, our edition of Foundry 14.371. Its Workshop holds the true
+`fgt2026`, copied from the PC's installed Foundry. The VPS still runs an ordinary Foundry 14.364 (milestone M8 of
+`grail-tactics` changes that). Until then no Servant work happens there, its `fgt2026` is an old copy, and the tools
+need `export FGT_PORT=30000` in its `~/.profile` and `~/.bashrc`, since their default is the Workshop's port.
+
 A Claude Code cloud session is a third place, with no world of its own: see `docs/agents/cloud.md`.
 
 | | PC (Windows) | VPS (Ubuntu 24.04, `ssh foundry-dev`) |
 |---|---|---|
-| Repo | `~/OneDrive/Documentos/GitHub/FGT_FVTT_v2`, junctioned as `Data/systems/fgt` | a real clone **at** `~/foundrydata/Data/systems/fgt` |
-| Foundry | desktop app, 14.364 | Node build 14.364 in `~/foundry`, systemd unit `foundry`, behind Caddy on HTTPS |
-| Data | `%LOCALAPPDATA%/FoundryVTT/Data` | `~/foundrydata/Data` |
-| Foundry source for tests | `../foundryVTT_copy` (the default) | `~/foundryVTT_copy`, sparse like CI (`app/common`, `app/client/canvas/perception`); `FOUNDRY_PATH` is exported in `~/.profile` and `~/.bashrc` |
+| Repo | `~/OneDrive/Documentos/GitHub/FGT_FVTT_v2`, linked into the Workshop's `Data/systems/fgt` | a real clone **at** `~/foundrydata/Data/systems/fgt` |
+| Foundry | Grail Tactics' Workshop, 14.371, port 30200, started by `node tools/fgt-world.mjs app:start` | Node build 14.364 in `~/foundry`, systemd unit `foundry`, behind Caddy on HTTPS |
+| Data | `%LOCALAPPDATA%/GrailTactics/workshop/Data` | `~/foundrydata/Data` |
+| Foundry source for tests | `../grail-tactics/upstream` (the default), 14.371 | `~/foundryVTT_copy`, 14.364, so a branch verified on 14.371 fails its loader here; sparse like CI (`app/common`, `app/client/canvas/perception`); `FOUNDRY_PATH` is exported in `~/.profile` and `~/.bashrc` |
 | Debug Chrome | windowed, `chrome.exe` | headless, `/usr/bin/google-chrome`, WebGL in SwiftShader |
 
 `tools/fgt-world.mjs` picks the right column by `process.platform`. On Linux, `app:start` / `app:stop`
@@ -19,7 +24,8 @@ are `sudo systemctl start|stop foundry` -- the server **every** world on the VPS
 
 ## One licence
 
-One Foundry key runs one instance. While the VPS Foundry is up, the desktop app on the PC stays closed,
+One Foundry key runs one ordinary Foundry. Grail Tactics uses none, so the Workshop on the PC may run at any time.
+The desktop app on the PC stays closed while the VPS Foundry is up,
 and the VPS launches one world at a time: `fgt2026` and the PF2e session's `pf` take turns. Check
 `curl -s localhost:30000/api/status` on the VPS before launching; it names the active world.
 
@@ -28,16 +34,18 @@ and the VPS launches one world at a time: `fgt2026` and the PF2e session's `pf` 
 - **Code** moves through git only. Commit and push from whichever side you worked on, pull on the other.
   Packs are built output (`packs/*/` is ignored): run `npm run build` after a pull that touches
   `packs/_source`, with the world shut down (the LevelDB lock).
+- **The world on the PC** has moved to 14.371 and an older Foundry refuses it. Nothing is copied to or from the VPS
+  until M8. The commands below are for two sides on the same version, with the PC's folder as in the table.
 - **The world** does not merge. After a copy the two diverge, so decide which side is authoritative,
   close the world on **both** sides, and copy that way:
 
   ```bash
   # PC -> VPS, from Git Bash on the PC
-  cd "$LOCALAPPDATA/FoundryVTT/Data/worlds"
+  cd "$LOCALAPPDATA/GrailTactics/workshop/Data/worlds"
   tar -cf - fgt2026 | ssh foundry-dev 'rm -rf ~/foundrydata/Data/worlds/fgt2026 && tar -xf - -C ~/foundrydata/Data/worlds'
 
   # VPS -> PC
-  ssh foundry-dev 'tar -cf - -C ~/foundrydata/Data/worlds fgt2026' | tar -xf - -C "$LOCALAPPDATA/FoundryVTT/Data/worlds"
+  ssh foundry-dev 'tar -cf - -C ~/foundrydata/Data/worlds fgt2026' | tar -xf - -C "$LOCALAPPDATA/GrailTactics/workshop/Data/worlds"
   ```
 
 - **Modules**: the world enables one, `restored-keep-levels` 1.4.0. It was copied to the VPS from the PC.

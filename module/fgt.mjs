@@ -45,11 +45,13 @@ import { LogViewer } from "./apps/log-viewer.mjs";
 import { AbilityEditor } from "./apps/ability-editor/index.mjs";
 import { ContractDialog } from "./apps/contract-dialog.mjs";
 import { SetupWizard } from "./apps/setup-wizard.mjs";
+import { buildFromDraft } from "./engine/war-draft.mjs";
 import { TokenRotation } from "./engine/token-rotation.mjs";
 import { LevelExit } from "./engine/level-exit.mjs";
 import { backfillVision } from "./engine/token-vision.mjs";
 import { registerTargetingLayer, pickTarget } from "./apps/canvas/targeting-layer.mjs";
 import { registerOverlayLayer, attachOverlays } from "./apps/canvas/overlay-layer.mjs";
+import { registerRivalHand } from "./apps/canvas/rival-hand.mjs";
 import { FGTToken as FGTTokenPlaceable, followDisguises } from "./apps/canvas/token.mjs";
 import { FGTTile } from "./apps/canvas/decoy.mjs";
 import { registerCombatTracker } from "./apps/combat/tracker.mjs";
@@ -68,12 +70,6 @@ import { attachAwaitTimeouts } from "./engine/await-timeout.mjs";
 
 Hooks.once("init", () => {
   console.log("FGT | Initialising Fate/Grail Tactics");
-
-  // Every hook call, logged. F/GT is driven almost entirely by hooks — the
-  // scheduler, movement, budget and turn order all hang off them — so when a
-  // rule does not fire, the first question is always whether its hook was
-  // reached at all, and this is what answers it.
-  CONFIG.debug.hooks = true;
 
   globalThis.fgt = { FGT, api: {} };
   CONFIG.FGT = FGT;
@@ -117,6 +113,7 @@ Hooks.once("init", () => {
   CONFIG.Combat.documentClass = documents.FGTCombat;
   CONFIG.Combatant.documentClass = documents.FGTCombatant;
   CONFIG.Token.documentClass = documents.FGTToken;
+  CONFIG.Scene.documentClass = documents.FGTScene;
   // The PLACEABLE, not the document. A platform is a 9x9 token whose hit area
   // covers eighty other panels, so "which level accepts a click" has to be a
   // rule (Ch. 27). Registered at init, because the canvas reads this when it
@@ -132,6 +129,10 @@ Hooks.once("init", () => {
 
   registerSheets();
   registerSettings();
+  // Every hook call, logged, when this client asks. F/GT is driven almost
+  // entirely by hooks, so when a rule does not fire, the first question is
+  // whether its hook was reached at all. It costs about 1,600 lines a load.
+  CONFIG.debug.hooks = game.settings.get("fgt", "logHooks");
 
   // The interface's look (#364): Classic's stylesheet takes fgt.css's place
   // before anything is drawn. Reads the setting just registered.
@@ -140,6 +141,7 @@ Hooks.once("init", () => {
   // Must happen at init: the canvas reads CONFIG.Canvas.layers when it is built.
   registerTargetingLayer();
   registerOverlayLayer();
+  registerRivalHand();
   // Turns belong to factions, and only this tracker can create one.
   registerCombatTracker();
 
@@ -298,8 +300,11 @@ Hooks.once("ready", async () => {
   // `system.facing` lives on the Actor, and no Foundry render flag fires for
   // it — so the chevron the placeable draws has to be told by hand.
   Hooks.on("updateActor", (actor, changes) => {
-    if (!(changes.system && "facing" in changes.system)) return;
-    for (const token of actor.getActiveTokens()) token.refreshFacing?.();
+    if (!(changes.system && ("facing" in changes.system || "factionId" in changes.system))) return;
+    for (const token of actor.getActiveTokens()) {
+      token.refreshFacing?.();
+      token.refreshSide?.();
+    }
   });
   // ZON rings, threat ranges and Master protection, drawn from selection and
   // hover. Context, never a control.
@@ -408,6 +413,8 @@ function buildPublicAPI() {
     // Exposed because both are GM workflows a macro drives -- a summon dialog
     // is content, not engine.
     summon, items, copy,
+    // A War built from what a table chose elsewhere, with no window (Ch. 31).
+    warSetup: { buildFromDraft },
     gameLog, control, cardVisibility, contract, sceneLevels, legality,
     // `boardPlatform` had a complete engine and no way to reach it -- no
     // action-registry entry, no action-bar button, no console handle -- so a

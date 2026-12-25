@@ -90,6 +90,7 @@ const ALLOWED = [
   // The clock, the turn order, the budget and the log. An intent is a thing
   // done TO a Unit; none of these is about a Unit at all.
   { file: "engine/scheduler-hooks.mjs", category: "combat-document", why: "advances the ◈ clock and claims the turn boundary" },
+  { file: "engine/turn-opening.mjs", category: "combat-document", why: "lowers the flag that says a Turn is still opening, once its pools are full" },
   { file: "engine/budget.mjs", category: "combat-document", why: "the faction action pools live on a Combat flag" },
   { file: "engine/game-log.mjs", category: "combat-document", why: "the match log, and its journal spill" },
   { file: "engine/queued-ends.mjs", category: "combat-document", why: "the Ends pressed outside their owner's Turn wait on a Combat flag (#65, #195)" },
@@ -130,6 +131,9 @@ const ALLOWED = [
   { file: "apps/canvas/targeting-hud.mjs", category: "ui-edit", why: "the targeting preview's own Region" },
   { file: "apps/canvas/targeting-layer.mjs", category: "ui-edit", why: "the targeting preview's own Region" },
   { file: "documents/combat.mjs", category: "combat-document", why: "the Combat document managing its own combatants and turn order" },
+  { file: "engine/end-turn.mjs", category: "combat-document", why: "who has said the Turn may end, kept on the War by its GM" },
+  { file: "engine/gm-slot.mjs", category: "combat-document", why: "when the GM's slot began to be played, so a reload goes on with it" },
+  { file: "engine/player-wait.mjs", category: "combat-document", why: "who last acted with each Unit, whose questions are then theirs" },
   { file: "migration/runner.mjs", category: "migration", why: "rewriting stored documents wholesale is what a migration IS" },
   { file: "net/operations.mjs", category: "socket", why: "the GM's side of a player's request; the applyIntents op still goes through io" },
 ];

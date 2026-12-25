@@ -17,7 +17,7 @@
 import { emptyBudget, canConsume, consume, canEndTurn, summarize, ACTION_KINDS, poolFor } from "../rules/budget.mjs";
 import { attacksPermitted, attackForbiddenThisRound } from "../rules/environment.mjs";
 import { currentMoment } from "./board.mjs";
-import { warRule } from "./war.mjs";
+import { warRule, isTurnOpening } from "./war.mjs";
 
 const FLAG = "budgets";
 
@@ -67,12 +67,18 @@ export function affordable(combat, unit, action, { ignoring = [] } = {}) {
   // reaction because of how aggressive they were a Turn ago. Rho Aias is a
   // shield (Ch. 46 §46.4-AZ).
   if (attackOutsideOwnTurn(combat, unit, action)) return { ok: true, reason: null };
+  // The Turn has moved and its boundary still runs: the pool on the flag is the
+  // last Turn's, and a new Round's order is not rolled yet.
+  if (isTurnOpening(combat)) return { ok: false, reason: OPENING_REASON };
   const verdict = canConsume(budgetFor(combat, actingFactionOf(unit)), unit, action, { ignoring });
   return { ok: verdict.ok, reason: verdict.reason };
 }
 
 /** The first Round's refusal, in the budget's own lower-case voice. */
 export const FIRST_ROUND_REASON = "no attacks are permitted during the first Round";
+
+/** Why nothing is spent between two Turns. */
+export const OPENING_REASON = "the Turn is still opening";
 
 /**
  * Say so when a caller names an action the budget does not know.

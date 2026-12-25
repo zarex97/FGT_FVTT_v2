@@ -6,6 +6,7 @@ styles/fgt.css
 styles/fgt.css.map
 styles/fgt-classic.css
 styles/fgt-classic.css.map
+lobby-manifest.json
 *.log
 .DS_Store
 .build/

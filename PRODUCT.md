@@ -47,7 +47,7 @@ counter-attack) resolved by the engine, with the chat card as the audit record o
 
 ## Capabilities and Constraints
 
-- Runs inside Foundry VTT v14 (minimum 14, verified 14.364). Every surface lives in Foundry's
+- Runs inside Foundry VTT v14 (minimum 14, verified 14.371). Every surface lives in Foundry's
   page, its cascade layers and its light and dark themes.
 - Built with Handlebars templates, `ApplicationV2` windows and SCSS compiled to
   `styles/fgt.css`. There is no framework and no dev server of its own.

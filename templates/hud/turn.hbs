@@ -13,6 +13,11 @@
     {{/if}}
   </header>
 
+  {{!-- Under the header: the panel scrolls, and further down nobody saw it. --}}
+  {{#if endTurnWaits}}
+    <p class="fgt-hud__waits" role="status">{{endTurnWaits}}</p>
+  {{/if}}
+
   <section class="fgt-hud__pools">
     {{#each rows as |row|}}
       <div class="fgt-hud__pool">

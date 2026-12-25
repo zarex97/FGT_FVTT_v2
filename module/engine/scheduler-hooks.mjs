@@ -20,10 +20,9 @@ import { factionOfCombatant } from "./turn-order.mjs";
 import { sideOf } from "../rules/relations.mjs";
 import { fieldEventsIn, postFieldReports, postPeriodicReport } from "./field-report.mjs";
 import { postTurnEndReport, clocksBefore, remainingOnActor, healthBefore, healthOnActor, endingsBefore, endingLines } from "./turn-report.mjs";
-import * as budget from "./budget.mjs";
 import { GM_SIDE } from "../rules/control.mjs";
 import {
-  grailContest, checkVictory, grailPanelCandidates,
+  grailContest, grailHeldBy, checkVictory, grailPanelCandidates,
 } from "../rules/environment.mjs";
 import { EffectRegistry } from "../rules/registry.mjs";
 import * as fields from "./fields.mjs";
@@ -33,7 +32,8 @@ import { boundaryKey, alreadyClaimed, tokenField } from "../rules/schedule-claim
 import { payQueuedEnds } from "./queued-ends.mjs";
 import { parseTick, resolveTicks } from "../domain/tick.mjs";
 import { whenEngineReady } from "./engine-ready.mjs";
-import { currentWar, warRule, isWarGM, warOfUnit } from "./war.mjs";
+import { currentWar, warRule, isWarGM, warOfUnit, isTurnOpening } from "./war.mjs";
+import { openTurn } from "./turn-opening.mjs";
 
 /** The `Hooks` the boundaries are bound on: once each, and a fresh test world binds its own. */
 const boundariesOn = new WeakSet();
@@ -55,6 +55,10 @@ export const Scheduler = {
   /** Register the hooks. Idempotent. */
   attach() {
     this.attachBoundaries();
+    // A GM who went away mid-boundary left the Turn marked as opening.
+    for (const war of globalThis.game?.combats ?? []) {
+      if (isTurnOpening(war) && isScheduler(war)) openTurn(war, incomingSide(war)).catch((err) => console.error("FGT | Turn not opened:", err));
+    }
     Hooks.on("updateItem", onModeEnded);
     console.log("FGT | Scheduler attached");
   },
@@ -128,6 +132,21 @@ async function onModeEnded(item, changes) {
  * @param {object} current
  */
 async function onTurnChange(combat, prior, current) {
+  try {
+    await runBoundary(combat, prior, current);
+  } catch (err) {
+    // A boundary that failed half way still leaves a Turn somebody can play.
+    if (isScheduler(combat) && isTurnOpening(combat)) await openTurn(combat, incomingSide(combat));
+    throw err;
+  }
+}
+
+/** Whose pools the Turn now on the board fills: a Faction's, or the GM's slot's. */
+const incomingSide = (combat, turnRef = null) =>
+  factionOf(combat, turnRef) ?? (combat.combatant?.system?.isGM ? GM_SIDE : null);
+
+/** The boundary itself, in the one order the rules need. */
+async function runBoundary(combat, prior, current) {
   // The turn that ENDED, copied before anything awaits. `prior` is Foundry's
   // own `combat.previous`, which `Combat#_onUpdate` refills with the state as
   // it now stands on every later update -- and `claimBoundary` below writes to
@@ -397,7 +416,7 @@ async function onTurnChange(combat, prior, current) {
   // The GM's slot has no faction, and a GM-driven form spends from the GM
   // side's pool: that pool begins full too (#323, live: "Servant attacks
   // exhausted (2/2)" three Rounds on).
-  await budget.reset(combat, incoming ?? (combat.combatant?.system?.isGM ? GM_SIDE : null));
+  await openTurn(combat, incoming ?? incomingSide(combat));
   // The GM's slot: what a GM-driven form owes it, said (#323 reading 12d).
   if (combat.combatant?.system?.isGM) {
     const { announceGmTurn } = await import("./form-range.mjs");
@@ -473,6 +492,10 @@ async function onTurnChange(combat, prior, current) {
   const started = await fields.runFieldEvents("turnStart");
   await run(started, "field:turnStart");
   await postFieldReports(fieldEventsIn(started), { titleKey: "FGT.FieldReport.StartTitle" });
+  // Last, with everything its start does said: the GM's slot plays itself where
+  // no GM drives it, and passes the Turn on when it is done.
+  const { playGmSlot } = await import("./gm-slot.mjs");
+  await playGmSlot(combat);
 }
 
 /**
@@ -847,6 +870,23 @@ async function run(intents, source, at = null) {
 }
 
 /**
+ * Say whose the Grail is about to be, or that it is nobody's again. A Faction that stands by it at two Rounds' ends
+ * running wins the War, and nothing said the first of the two (2026-12-25, live).
+ *
+ * @param {object} combat
+ * @param {{faction: string|null, before: string|null}} held
+ */
+async function sayGrailHeld(combat, { faction, before }) {
+  if (faction === before) return;
+  const { factions } = await import("./board.mjs");
+  const name = (id) => foundry.utils.escapeHTML(factions(combat).find((f) => f.id === id)?.name ?? id);
+  const line = faction
+    ? game.i18n.format("FGT.Grail.Held", { faction: name(faction) })
+    : game.i18n.format("FGT.Grail.Lost", { faction: name(before) });
+  await ChatMessage.create({ content: `<div class="fgt-card"><p><strong>${line}</strong></p></div>` });
+}
+
+/**
  * Advance the Grail contest, then ask whether the war is over.
  *
  * Both belong at round end and in that order: a faction that completes its
@@ -874,14 +914,19 @@ async function advanceGrail(combat, board) {
       await worldIO().setGrailPosition(panel);
       board.grail = { ...board.grail, position: panel };
       await ChatMessage.create({
-        content: `<p>${game.i18n.format("FGT.Grail.Materialized", { i: panel.i, j: panel.j })}</p>`,
+        content: `<div class="fgt-card"><p><strong>${game.i18n.format("FGT.Grail.Materialized", { i: panel.i, j: panel.j })}</strong></p></div>`,
       });
     }
   }
 
   const result = grailContest(board.grail ?? {}, board.units ?? []);
   if (JSON.stringify(result.contest) !== JSON.stringify(board.grail?.contest ?? {})) {
-    await combat.update({ "system.grailContest": result.contest });
+    const held = grailHeldBy(board.grail?.contest, result.contest);
+    // An update merges an object: a Unit that left the Grail stayed on it.
+    const gone = Object.fromEntries(Object.keys(board.grail?.contest ?? {})
+      .filter((id) => !(id in result.contest)).map((id) => [`system.grailContest.-=${id}`, null]));
+    await combat.update({ ...gone, ...Object.fromEntries(Object.entries(result.contest).map(([id, c]) => [`system.grailContest.${id}`, c])) });
+    await sayGrailHeld(combat, held);
   }
 
   const victory = checkVictory({ ...board, grail: { ...board.grail, contest: result.contest } });
@@ -895,8 +940,8 @@ async function advanceGrail(combat, board) {
   const { factions } = await import("./board.mjs");
   const winner = victory.faction ? (factions(combat).find((f) => f.id === victory.faction)?.name ?? victory.faction) : null;
   await ChatMessage.create({
-    content: `<h2>${game.i18n.localize(`FGT.Victory.${victory.outcome}`)}</h2>`
-      + (winner ? `<p>${game.i18n.format("FGT.Victory.faction", { faction: foundry.utils.escapeHTML(winner) })}</p>` : ""),
+    content: `<div class="fgt-card fgt-card--victory"><h2>${game.i18n.localize(`FGT.Victory.${victory.outcome}`)}</h2>${
+      winner ? `<p>${game.i18n.format("FGT.Victory.faction", { faction: foundry.utils.escapeHTML(winner) })}</p>` : ""}</div>`,
   });
   Hooks.callAll("fgtVictory", victory);
 }

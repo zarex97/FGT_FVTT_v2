@@ -14,7 +14,8 @@ import { cardFor, skillEffectsFor, redactBreakdown, effectLine } from "../../rul
 import { countdownFor } from "../../engine/await-timeout.mjs";
 import { pendingPrompt, didHit, isComplete, PROMPTS, windowFor, rungOptions } from "../../engine/combat-process.mjs";
 import * as process from "../../engine/combat-process.mjs";
-import { processOffers, teleportDestinations } from "../../engine/command-spells.mjs";
+import { playerAnswersFor } from "../../engine/player-wait.mjs";
+import { mastersAsked, processOffers, teleportDestinations } from "../../engine/command-spells.mjs";
 import { publicIdentityOf, publicSpeakerFor } from "../../engine/public-identity.mjs";
 import { currentBoard, luckOf, unitActor } from "../../engine/board.mjs";
 import { formatRange } from "../../rules/preview.mjs";
@@ -132,6 +133,7 @@ async function cardContext({
   // For the public names below: `publicNameOf` reads a unit's faction to say
   // "Rider of Red", and only the board knows the factions.
   const board = currentBoard();
+  const countdown = forViewer && message ? countdownFor(message) : null;
 
   return {
     // Whose card this is, to the one reading it (#364): its banner, its frame's
@@ -186,7 +188,9 @@ async function cardContext({
           ...prompt,
           label: game.i18n.localize(`FGT.Prompt.${prompt.kind}`),
           options: refuseCoveredEvade(promptOptions(prompt, state), covering),
-          isMine: forViewer && (game.actors.get(prompt.unitId)?.isOwner ?? false),
+          // A teammate is not asked for a player who is offline, and the press
+          // would be refused (`operations.mjs#refusedForAway`).
+          isMine: forViewer && (unitActor(prompt.unitId)?.isOwner ?? false) && (game.user.isGM || !countdown?.offline),
         }
       : null,
 
@@ -214,7 +218,7 @@ async function cardContext({
     // decides for an absent player. Shown from the start rather than after the
     // clock runs out -- a GM who can see the table knows somebody has left
     // before the timer does.
-    countdown: forViewer && message ? countdownFor(message) : null,
+    countdown,
 
     // Command Spells offerable right now, to the Masters who could spend them.
     // Computed per viewer, because "which commands can I use" is a different
@@ -560,12 +564,8 @@ async function damagePreviewFor(state, board) {
  * @returns {{masterIds: string[], masterList: string, rung: string}|null}
  */
 function passFor(state, message) {
-  const masterIds = [...new Set(offerableCommands(state).map((o) => o.masterId))];
-  if (masterIds.length === 0) return null;
-  const rung = process.rungKey(state);
-  const passes = message?.getFlag?.("fgt", "csPasses");
-  if (passes?.rung === rung && masterIds.every((id) => (passes.masterIds ?? []).includes(id))) return null;
-  return { masterIds, masterList: masterIds.join(","), rung };
+  const masterIds = mastersAsked(state, message);
+  return masterIds.length === 0 ? null : { masterIds, masterList: masterIds.join(","), rung: process.rungKey(state) };
 }
 
 /**
@@ -664,7 +664,7 @@ export function activateChatListeners() {
   Hooks.on("renderChatMessageHTML", (message, html) => {
     // A card that just arrived slides in, once; the log's own first draw and
     // every later update draw it still (#364).
-    if (markSystemCard(html, { night: !isClassicUI() }) && !arrived.has(message.id) && Date.now() - (message.timestamp ?? 0) < 8000) {
+    if (markSystemCard(html, { night: !isClassicUI(), message }) && !arrived.has(message.id) && Date.now() - (message.timestamp ?? 0) < 8000) {
       html.classList.add("fgt-fresh");
     }
     arrived.add(message.id);
@@ -706,9 +706,12 @@ function armCounterRung(message) {
 
   const prompt = pendingPrompt(state);
   const onRung = state.state === "counter" && prompt?.kind === "counter";
-  const actor = state.defenderId ? game.actors.get(state.defenderId) : null;
+  const actor = state.defenderId ? unitActor(state.defenderId) : null;
 
-  if (!onRung || !actor?.isOwner) {
+  // A GM owns every Unit. Each Counter offered to a player also selected that
+  // Unit on the GM's client, and left the GM looking through its eyes (M3, live).
+  const mine = actor?.isOwner && !(game.user.isGM && playerAnswersFor(actor));
+  if (!onRung || !mine) {
     // Only OUR rung disarms the bar. A card for somebody else's exchange
     // rendering behind us must not cancel the prompt we are answering.
     if (ActionBar.instance?.counter?.messageId === message.id) ActionBar.disarmCounter();

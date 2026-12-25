@@ -53,6 +53,15 @@ describe("targeting layer takes and returns the canvas", () => {
     expect(back, "#handCanvasBack has no token-layer fallback").toMatch(/canvas\.tokens/);
   });
 
+  it("selects again what was selected, so the action bar and End Turn come back (live, 2026-12-24)", () => {
+    const take = sessionsCalling("#takeCanvas() {")[0];
+    // Read before the layer changes: `activate()` releases every token.
+    expect(take.indexOf("canvas.tokens.controlled")).toBeGreaterThan(-1);
+    expect(take.indexOf("canvas.tokens.controlled")).toBeLessThan(take.indexOf("this.activate()"));
+    const back = sessionsCalling("#handCanvasBack(claim) {")[0];
+    expect(back.indexOf(".control({ releaseOthers: false })")).toBeGreaterThan(back.indexOf(".activate()"));
+  });
+
   it("pairs every #takeCanvas() with a #handCanvasBack in the same method's finally", () => {
     const sessions = sessionsCalling("this.#takeCanvas()");
     // pick and paintPanels: the two sessions that take the canvas.

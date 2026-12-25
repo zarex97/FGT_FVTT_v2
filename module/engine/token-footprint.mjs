@@ -28,6 +28,7 @@
  */
 
 import { placedTokensOf } from "./token-sync.mjs";
+import { storedPlace } from "../domain/token-place.mjs";
 
 export const TokenFootprint = {
   /** Register the hooks. Idempotent. */
@@ -254,7 +255,7 @@ async function growthPlacement(actor, token, size, { centred = false } = {}) {
   const { chooseFor } = await import("./ask.mjs");
 
   const board = currentBoard();
-  const from = canvas.grid.getOffset({ x: token.x, y: token.y });
+  const from = canvas.grid.getOffset(storedPlace(token));
   const old = { i: from.i, j: from.j, h: token.height, w: token.width };
 
   // About its centre, when the board has room (#345 ruling 23): Fafnir's 3x3
@@ -341,7 +342,7 @@ export function centredOrigin(old, size, bounds) {
 async function pickedShrink(actor, token, size) {
   if (!canvas?.grid) return null;
   const { chooseFor } = await import("./ask.mjs");
-  const from = canvas.grid.getOffset({ x: token.x, y: token.y });
+  const from = canvas.grid.getOffset(storedPlace(token));
   const spareH = Math.max(0, token.height - size.height);
   const spareW = Math.max(0, token.width - size.width);
   const picked = await chooseFor(actor, {
@@ -370,7 +371,7 @@ async function pickedShrink(actor, token, size) {
  */
 function shrinkPlacement(token, size) {
   if (!canvas?.grid) return null;
-  const from = canvas.grid.getOffset({ x: token.x, y: token.y });
+  const from = canvas.grid.getOffset(storedPlace(token));
   return canvas.grid.getTopLeftPoint({
     i: from.i + Math.floor((token.height - size.height) / 2),
     j: from.j + Math.floor((token.width - size.width) / 2),

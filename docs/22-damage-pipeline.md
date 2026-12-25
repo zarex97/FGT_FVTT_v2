@@ -206,3 +206,7 @@ read as never held (#359, live). It is read in
 scales it by the Unit's `InjuryThreshold` factors (Ch. 10), and the three readers ask it: a single hit's stage-16 flag,
 a multi-hit sum and a `singleInjuryRoll` total. The Shisarot Form's is 200: *"Agility Roll"* is the Injury Roll (#359
 ruling 28).
+
+**The card says what the Injury Roll did** (2026-12-25). It read *"Injury Roll required"* after the engine had already thrown it.
+`applyInjury` stores the Agility `lost`, `explain.mjs#injuryOf` hands both figures over, and the card prints *"Injury Roll 3: Agility
+reduced by 3"*; *"required"* stays for a roll still owed.

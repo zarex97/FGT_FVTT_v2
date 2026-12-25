@@ -219,3 +219,31 @@ describe("the world restores what it installed", () => {
     expect(globalThis.game).toBe(before);
   });
 });
+
+describe("a Master's fall, and the Servants bound to it", () => {
+  const war = (fallen) => ({
+    actors: [
+      { id: "waverMaster00001", name: "Waver", type: "master", system: { health: { value: 0, max: 200 } } },
+      servant({ system: { masterId: "waverMaster00001", contract: "contracted", ...(fallen ? { defeated: true, health: { value: 0, max: 900 } } : {}) } }),
+    ],
+    tokens: [{ id: "t1", actorId: "heracles" }, { id: "t2", actorId: "waverMaster00001" }],
+    combat: { round: 2, system: { globalTurn: 4, grailCounter: 0, grailThreshold: 9 } },
+  });
+  const said = (w) => w.messages.map((m) => m.content ?? "").join("\n");
+
+  it("says that a standing Servant goes Free", async () => {
+    await withWorld(war(false), async (w) => {
+      await (await io()).defeat("waverMaster00001", "damage");
+      expect(w.actor("Heracles").system.contract).toBe("free");
+      expect(said(w)).toContain("FGT.Free.Freed");
+    });
+  });
+
+  it("ends a fallen Servant's contract and says nothing of it: the line said it stays", async () => {
+    await withWorld(war(true), async (w) => {
+      await (await io()).defeat("waverMaster00001", "damage");
+      expect(w.actor("Heracles").system.contract).toBe("free");
+      expect(said(w)).not.toContain("FGT.Free");
+    });
+  });
+});

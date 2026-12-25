@@ -32,6 +32,8 @@ import { reviewTargets, REAIM } from "./target-review.mjs";
 import { faction as factionById } from "../../engine/board.mjs";
 import { chebyshev } from "../../domain/geometry.mjs";
 import { shownName } from "../../engine/public-identity.mjs";
+import { nearestFirst, optionsShown } from "./seen-here.mjs";
+import { sessionKey } from "./session-keys.mjs";
 
 const LEGAL = 0x4488ff;
 const ILLEGAL = 0xff4444;
@@ -62,6 +64,13 @@ export class TargetingLayer extends foundry.canvas.layers.InteractionLayer {
    * @type {foundry.canvas.layers.InteractionLayer|null}
    */
   #previousLayer = null;
+
+  /**
+   * The tokens selected before a session took the canvas: leaving the token
+   * layer releases them, and the action bar with its End Turn went with them.
+   * @type {string[]}
+   */
+  #selected = [];
 
   /** Counts the sessions that have taken the canvas; the newest one owns it. */
   #claim = 0;
@@ -189,8 +198,9 @@ export class TargetingLayer extends foundry.canvas.layers.InteractionLayer {
       };
 
       function onKey(event) {
-        if (event.key === "Escape") { event.preventDefault(); finish(null); }
-        if (event.key === "Enter") { event.preventDefault(); finish([...painted.values()]); }
+        const pressed = sessionKey(event);
+        if (pressed === "Escape") finish(null);
+        if (pressed === "Enter") finish([...painted.values()]);
       }
 
       canvas.stage.on("pointerdown", onDown);
@@ -326,13 +336,13 @@ export class TargetingLayer extends foundry.canvas.layers.InteractionLayer {
       case "selfEdgeAdjacent": return this.#directionPicker(options, hud);
       case "withinRange": return this.#freePlacement(spec, caster, board, options, hud);
       case "targetUnit":
-      case "fieldEdge": return this.#unitPicker(options, hud, board);
+      case "fieldEdge": return this.#unitPicker(options, hud, board, caster);
       default:
         // A shape with a quarter turn offers both, toggled like directions
         // (#187 reading 6): hover, the arrow keys or R, then click or Enter.
         if (options.length > 1) return this.#directionPicker(options, hud);
         if (options[0]?.legal) return options[0].placement;
-        reportNothingLegal(options, board);
+        reportNothingLegal(options, board, caster);
         return null;
     }
   }
@@ -508,19 +518,20 @@ export class TargetingLayer extends foundry.canvas.layers.InteractionLayer {
    * @param {object[]} options
    * @param {TargetingHUD} hud
    * @param {object} board
+   * @param {object} caster
    * @returns {Promise<object|null>}
    */
-  async #unitPicker(options, hud, board) {
+  async #unitPicker(options, hud, board, caster) {
     const selectable = options.filter((o) => o.legal);
     if (selectable.length === 0) {
-      reportNothingLegal(options, board);
+      reportNothingLegal(options, board, caster);
       return null;
     }
     let focused = 0;
 
     const render = () => {
       this.#graphics.clear();
-      for (const option of options) {
+      for (const option of optionsShown(options)) {
         const unit = board.units.find((u) => u.id === option.placement.unitId);
         if (!unit) continue;
         this.#drawPanels(unit.panels ?? [unit.panel], option.legal ? LEGAL : ILLEGAL, 0.1);
@@ -562,7 +573,7 @@ export class TargetingLayer extends foundry.canvas.layers.InteractionLayer {
         };
         const pick = selectable.find(at);
         if (pick) return pick.placement;
-        const refused = options.find((o) => !o.legal && at(o));
+        const refused = optionsShown(options).find((o) => !o.legal && at(o));
         if (refused) {
           const unit = board.units.find((u) => u.id === refused.placement.unitId);
           // The Unit's OWN exclusion first: the resolution's error is about the
@@ -644,13 +655,11 @@ export class TargetingLayer extends foundry.canvas.layers.InteractionLayer {
       };
       const right = () => finish(null);
       const key = (event) => {
-        if (event.key === "Escape") return finish(null);
-        if (event.key === "Enter" || event.key === " ") return finish(onConfirm());
-        if (onKey) onKey(event.key);
-        // Tab and the arrows would otherwise move focus out of the canvas.
-        if (["Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
-          event.preventDefault();
-        }
+        const pressed = sessionKey(event);
+        if (pressed === null) return undefined;
+        if (pressed === "Escape") return finish(null);
+        if (pressed === "Enter" || pressed === " ") return finish(onConfirm());
+        if (onKey) onKey(pressed);
         return undefined;
       };
 
@@ -690,7 +699,10 @@ export class TargetingLayer extends foundry.canvas.layers.InteractionLayer {
     const active = canvas.activeLayer;
     // Already on this layer means a session is live (its `#cancel()` has just
     // ended it, but its `finally` has not run yet); keep the layer it recorded.
-    if (active !== this) this.#previousLayer = active ?? null;
+    if (active !== this) {
+      this.#previousLayer = active ?? null;
+      this.#selected = canvas.tokens.controlled.map((token) => token.id);
+    }
     this.activate();
     return ++this.#claim;
   }
@@ -710,7 +722,13 @@ export class TargetingLayer extends foundry.canvas.layers.InteractionLayer {
     if (claim !== this.#claim) return;
     const previous = this.#previousLayer;
     this.#previousLayer = null;
-    (previous && previous !== this ? previous : canvas.tokens)?.activate();
+    const selected = this.#selected;
+    this.#selected = [];
+    const next = previous && previous !== this ? previous : canvas.tokens;
+    next?.activate();
+    if (next !== canvas.tokens) return;
+    // A token that fell or left meanwhile is no longer there to select.
+    for (const id of selected) canvas.tokens.get(id)?.control({ releaseOthers: false });
   }
 
   /** Abandon any session in flight, from outside: {@link cancelPick}. */
@@ -755,6 +773,9 @@ function announce(label, mode) {
   );
 }
 
+/** The last notice of an aim with no target, while it stands. */
+let lastReport = null;
+
 /**
  * Explain a targeting session that had nothing to offer.
  *
@@ -771,32 +792,36 @@ function announce(label, mode) {
  * console. The distinct reasons are shown, capped: five placements usually fail
  * for one reason, and repeating it five times is not more informative.
  *
+ * One notice stands at a time: five presses used to leave five of them over the
+ * board until each was closed by hand.
+ *
  * @param {object[]} options the resolved placements, legal and not
  * @param {object} board
+ * @param {object} caster
  */
-function reportNothingLegal(options, board) {
+function reportNothingLegal(options, board, caster) {
   const others = (board?.units ?? []).filter((u) => u.kind !== "platform" && u.kind !== "structure");
   if (others.length > 0 && others.every((u) => !u.factionId)) {
     ui.notifications.warn(game.i18n.localize("FGT.Targeting.NoFactions"), { permanent: true });
     return;
   }
 
+  if (lastReport && ui.notifications.has(lastReport)) ui.notifications.remove(lastReport);
   // Presented through Ch. 20's table, so the message carries its numbers and its
   // kind rather than being whatever string the resolver happened to build.
   const presented = presentVerdict(
-    options.flatMap((o) => o.errors ?? (o.reasons ?? []).map((r) => ({ reason: r }))),
+    nearestFirst(optionsShown(options), caster, board?.units ?? []).flatMap((o) => o.errors ?? (o.reasons ?? []).map((r) => ({ reason: r }))),
   );
   const reasons = [...new Set(presented.map((p) => game.i18n.format(p.i18n, p.params)))];
   if (reasons.length === 0) {
-    ui.notifications.warn(game.i18n.localize("FGT.Targeting.NoTargets"));
+    lastReport = ui.notifications.warn(game.i18n.localize("FGT.Targeting.NoTargets"));
     return;
   }
   const shown = reasons.slice(0, 3);
   const more = reasons.length - shown.length;
-  ui.notifications.warn(
+  lastReport = ui.notifications.warn(
     `${game.i18n.localize("FGT.Targeting.NoTargets")} ${shown.join(" ")}` +
       (more > 0 ? ` (+${more} more)` : ""),
-    { permanent: reasons.length > 1 },
   );
 }
 

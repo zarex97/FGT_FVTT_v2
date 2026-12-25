@@ -20,6 +20,7 @@ Two **boundary scales** — turn and round — fire different sequences and must
 | `module/engine/scheduler-hooks.mjs` | Binding sequences to Foundry hooks; election and settler |
 | `module/engine/turn-order.mjs` | Turn order resolution, tie-breaking, and Delay reordering |
 | `module/documents/combat.mjs` | `FGTCombat`; turn ownership and per-Round re-roll |
+| `module/engine/turn-opening.mjs` | Opens the Turn: fills its pools and takes off the mark that holds every press |
 | `module/rules/schedule-claim.mjs` | Boundary naming and election token management |
 | `module/apps/combat/tracker.mjs` | The UI — a match is a list of factions, not tokens |
 
@@ -28,6 +29,8 @@ Two **boundary scales** — turn and round — fire different sequences and must
 ### Turn and round boundaries
 
 When Foundry's combat advances to the next turn, it fires `combatTurnChange` after the turn has already advanced (`module/engine/scheduler-hooks.mjs:40-42`). The hook runs two sequences back-to-back: **end the turn we just left**, then **begin the one we just entered**. The boundary is named with both `round` and `turn` numbers so it cannot repeat on a later boundary (`module/rules/schedule-claim.mjs:35-38`).
+
+**A Turn opens before it is played.** The board names the new Turn a second or more before its boundary is done, and at a Round's end the old order's first side holds it until the new order is rolled. So the update that moves the Turn also marks the War (`flags.fgt.turnOpening`, `FGTCombat#_preUpdate`, for the same updates that fire `combatTurnChange`), and `engine/turn-opening.mjs#openTurn` fills the pools and takes the mark off. While it stands, `budget.affordable` refuses every action that spends the acting side's pool (*"the Turn is still opening"*), End Turn waits, the Turn line says the next Turn is opening, and nobody is told the Turn is theirs. An answer to an Attack out of one's own Turn is not held. A boundary that throws still opens the Turn, and a mark left by a GM who went away is taken off when a GM loads (`Scheduler.attach`). Found live on 2026-12-25: Red moved a Unit in a Turn that became Blue's.
 
 **The boundaries act on the living.** `beginTurn`, `endTurn`, `beginRound` and `endRound` drop defeated Units before anything runs, and `checkRemovals` skips one: a defeat never removes the token, and a Free Servant whose Sustainability ran out was re-defeated, logged as disappearing and still regenerating Construction at every boundary after (§46.4-CN).
 
@@ -113,6 +116,26 @@ handed the board from before `endTurn` cleared the Turn records (`ended`): the C
 `endsWhenOwnerUses` asks what its owner used. `runLifespans` ends a platform whose owner or owner's Master fell,
 one its owner's use ends, and one whose life ran out unless its owner pays to extend it (Ch. 27).
 
+### Ending a Turn takes every player who is there
+
+A press of End Turn is a word, kept on the War (`flags.fgt.endTurn`) by its GM's client. The Turn ends on the last word
+of the Faction's **connected** players (`engine/end-turn.mjs`). One who leaves is waited for ten seconds, a page's
+reload, and then no longer; when that ends the Turn a card says so (*"Eva left, and everybody else had ended the Turn."*). `FGTCombat#nextTurn` is overridden, so every call from a player's client asks the GM's
+(`endTurn` operation), and the panel says who has ended the Turn and who is waited for. The GM's own press ends it.
+
+With no GM client the Turn does **not** end, and the press says it waits for the GM Window: the boundary runs there, and
+a Turn a player's browser passed alone lost its expiries and its upkeep.
+
+### The GM's slot plays itself under `clock`
+
+`engine/gm-slot.mjs#playGmSlot` runs last in the slot's boundary. Each Unit the GM controls (`rules/control.mjs#gmControlled`: a form he
+took, and its summons) makes its Normal Attack through `resolveAttack`, its defenders asked as by any other, one Unit after the other. It uses
+no Skill. The form takes the nearest Unit of any side, as its sheet orders. Its Horrors are under no such order, so
+theirs is the nearest an Attack may name: never their own side, never a concealed Unit, and with nobody in Range they do
+nothing. An Attack the gates refuse is a card. When no Process posted since it began is open the slot ends (one an earlier Turn left waiting does not hold it); with nobody to swing it ends at
+once. Whether a Unit is in reach is the Range an Attack is refused by (corners clipped from Range 3), footprint to footprint, and of Units as near as each other one in Range comes first. The target is the board's own `nearest` compulsion, whose tie is drawn once, so the opening card, the swing and
+the target gate name the same Unit. A slot a reload cut is gone on with. Under `ask` the GM plays it by hand.
+
 ## Invariants & edge cases
 
 **NP Regen does not tick on the Turn it expires** (#193 reading 7). `npRegenOf` skips an `npCooldownRegen` instance whose expiry is the Turn ending, as `tickPeriodics` does for every `periodic:` effect, so 1◈ takes 1◈ off.
@@ -156,8 +179,8 @@ deltas, as what each gave: the Health before the batch is read first (`healthBef
 1250 reads *"Archer regains 161 Health (Regen)"*, and a heal at full reads nothing. A Round's end posts its heals on an
 "End of the Round" card. Units are named by `publicIdentityOf`, a heal's source by its effect's name.
 
-**The GM's slot opens with what a GM-driven form owes** (#323 reading 12d): `form-range.mjs#announceGmTurn` names the
-nearest Unit it must Attack, or says none is in reach. The engine does not swing for it. **A form's Range grows at a
+**The GM's slot opens with what a GM-driven form owes** (it, not its Horrors) (#323 reading 12d): `form-range.mjs#announceGmTurn` names the
+nearest Unit it must Attack, or says none is in reach. The engine swings for it under `clock` only. **A form's Range grows at a
 Round's end** with no Unit within it (`growFormRanges`, a card line), and its next Attack resets it (`resetFormRange`).
 *"For 1 full Round"* is every Turn of it: each Turn's end with a Unit in reach marks the Round (`noteFormReach`,
 `system.formRangeSeen`), and a marked Round grows nothing, however empty its last moment. **The GM's slot begins with

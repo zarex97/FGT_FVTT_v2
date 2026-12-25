@@ -27,9 +27,10 @@ const { DialogV2 } = foundry.applications.api;
  *
  * @param {object} spec
  * @param {string} spec.kind
+ * @param {{askId?: string|null, own?: boolean}} [options] `own`: this client asked it of its own user
  * @returns {Promise<unknown>}
  */
-export async function renderPrompt(spec, { askId = null } = {}) {
+export async function renderPrompt(spec, { askId = null, own = false } = {}) {
   const render = RENDERERS[spec?.kind];
   if (!render) {
     // Loud: an unrecognised prompt means a rule is waiting for an answer that
@@ -48,10 +49,12 @@ export async function renderPrompt(spec, { askId = null } = {}) {
     if (!OPEN.has(askId)) OPEN.set(askId, new Set());
     OPEN.get(askId).add(win);
   };
+  if (askId && own) OWN.add(askId);
   try {
     return await render(spec, opened);
   } finally {
     if (askId) {
+      OWN.delete(askId);
       OPEN.delete(askId);
       WITHDRAWN.delete(askId);
     }
@@ -60,6 +63,8 @@ export async function renderPrompt(spec, { askId = null } = {}) {
 
 /** The windows open for each question asked of this client, by its ask id. */
 const OPEN = new Map();
+/** The questions this client asks its own user: they wait on no connection. */
+const OWN = new Set();
 /** The questions their asker withdrew while they were still being drawn. */
 const WITHDRAWN = new Set();
 
@@ -75,6 +80,11 @@ export async function withdrawPrompt(askId) {
   const open = OPEN.get(askId);
   OPEN.delete(askId);
   for (const win of open ?? []) await win.close();
+}
+
+/** Withdraw every question another client asked, because it no longer waits for the answers. */
+export async function withdrawAll() {
+  await Promise.all([...OPEN.keys()].filter((id) => !OWN.has(id)).map((id) => withdrawPrompt(id)));
 }
 
 /** @type {Readonly<Record<string, (spec: object, opened?: (win: {close: Function}) => void) => Promise<unknown>>>} */

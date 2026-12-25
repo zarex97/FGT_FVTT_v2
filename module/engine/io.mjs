@@ -2180,6 +2180,8 @@ async function freeContractedServants(unitId, killerId = null) {
   /** @type {string[]} */
   const freed = [];
   for (const actor of bound) {
+    // Read before the writes below, one of which can be this Servant's own end.
+    const fallen = Boolean(actor.system?.defeated);
     // ONE projection, and `abilities` off it rather than a hand-rolled `modes`.
     //
     // `onMasterDefeated` asks *"was Mad Enhancement active when the Master
@@ -2226,6 +2228,9 @@ async function freeContractedServants(unitId, killerId = null) {
         }
       } else if (d.kind === "lockModes") await actor.update({ "system.modesLocked": true });
     }
+    // Its contract ends with its Master like any other's, but there is nothing to say of a Servant that had already
+    // fallen: the card said "Rider is Free ... and stays" long after Rider's defeat.
+    if (fallen) continue;
     // Imported here, as this file's other cards do: both sit above `io` in the graph.
     const { shownName } = await import("./public-identity.mjs");
     const { currentBoard } = await import("./board.mjs");

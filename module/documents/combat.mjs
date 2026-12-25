@@ -13,7 +13,7 @@
 
 import { resolveTurnOrder, computeTurnOrder, factionOfCombatant, carryDelaysForward, applyDelay } from "../engine/turn-order.mjs";
 import { factions as rosterFactions, faction as factionById } from "../engine/board.mjs";
-import { warRule } from "../engine/war.mjs";
+import { warRule, OPENING } from "../engine/war.mjs";
 
 export class FGTCombat extends Combat {
   /* ------------------------------------------------------------------------ */
@@ -90,6 +90,26 @@ export class FGTCombat extends Combat {
     }
     if (withGM) await this.addGM();
     return missing.length;
+  }
+
+  /**
+   * A player's press is a word, and the Turn ends on the GM's client once every
+   * player of the Faction who is there has given theirs (`engine/end-turn.mjs`).
+   * Overridden here and not at the button, so a call from anywhere asks too.
+   *
+   * @inheritdoc
+   */
+  async nextTurn() {
+    if (game.user.isGM) return super.nextTurn();
+    const [{ FGTSocket }, { unmetFor }] = await Promise.all([import("../net/socket.mjs"), import("../engine/end-turn.mjs")]);
+    try {
+      const { unmet } = await FGTSocket.request("endTurn", { combatId: this.id });
+      if (unmet.length > 0) ui.notifications.warn(unmetFor(unmet)[0].message);
+    } catch (err) {
+      const line = ["NO_ACTIVE_GM", "NO_WAR_GM"].includes(err.code) ? game.i18n.localize("FGT.EndTurn.NoGM") : err.message;
+      ui.notifications.warn(line);
+    }
+    return this;
   }
 
   /** The monotonic turn index absolute expiries are measured against. */
@@ -174,6 +194,21 @@ export class FGTCombat extends Combat {
       "system.takenThisRound": [],
     });
     return order;
+  }
+
+  /**
+   * A Turn that moves is opening until its boundary has run, and says so in the
+   * same update (`engine/turn-opening.mjs`). The same updates Foundry announces
+   * with `combatTurnChange`: one made with `turnEvents: false` runs no boundary.
+   *
+   * @inheritdoc
+   */
+  async _preUpdate(changed, options, user) {
+    if ((await super._preUpdate(changed, options, user)) === false) return false;
+    const moves = ["round", "turn"].some((k) => k in changed && changed[k] !== this[k]);
+    if (moves && options.turnEvents !== false && (changed.round ?? this.round) > 0) {
+      foundry.utils.setProperty(changed, `flags.fgt.${OPENING}`, true);
+    }
   }
 
   /**

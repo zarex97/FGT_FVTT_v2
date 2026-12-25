@@ -5253,7 +5253,7 @@ of every `settings.get("fgt", <War Rule>)` found no other. Ch. 34.
 
 **Reached: Red's Round 1.** The gate reads the whole board (#204 reading 8, #206 reading 3), so Blue's owed choices
 blocked Red's Turn, and Red's player read *"Scáthach must pick the two Skills Wisdom of Dún Scáith copies"* and
-*"Karna must choose which effect a Skill starts with"*. `apps/hud/turn-panel.mjs#forViewer` names a Unit the viewer
+*"Karna must choose which effect a Skill starts with"*. `apps/hud/turn-panel.mjs#forViewer` (now `engine/end-turn.mjs#unmetFor`) names a Unit the viewer
 does not own as every card does and leaves the Skill out (`FGT.HUD.UnmetOther`). Ch. 34.
 
 ### RV. The copy offer listed the board the GM was looking at — **fixed** (#256)

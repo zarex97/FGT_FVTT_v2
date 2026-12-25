@@ -30,7 +30,6 @@
  *   npm run check:world
  */
 
-import { join } from "node:path";
 import { evaluate } from "./lib/cdp.mjs";
 import { locateFoundry } from "./lib/foundry.mjs";
 import { registerFoundryClientHooks } from "./lib/foundry-client-hooks.mjs";
@@ -38,7 +37,7 @@ import { withWorld } from "../test/helpers/world.mjs";
 
 // The model rolls Foundry's real dice, which need the `@common/` alias and the
 // compiled Roll grammar; vitest's plugin does both there, these hooks here.
-registerFoundryClientHooks(join(locateFoundry().path, "app"));
+registerFoundryClientHooks(locateFoundry().app);
 
 /**
  * Probes.

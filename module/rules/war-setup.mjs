@@ -256,6 +256,10 @@ export function validateRoster(containers, factions, catalogue, { policy = "dupl
     if (c.fill === "fixed" && !c.contentId) say(c.id, "noFixedChoice");
     if (c.fill !== "fixed" && candidatesFor(c, catalogue, { policy, grandOrder }).length === 0) {
       say(c.id, "noCandidates");
+    } else if (c.fill !== "fixed" && !c.contentId) {
+      // A `unique` draw can run out: the Class exists, and other slots hold all of it.
+      const taken = rows.filter((o) => o.id !== c.id).map((o) => o.contentId).filter(Boolean);
+      if (candidatesFor(c, catalogue, { policy, taken, grandOrder }).length === 0) say(c.id, "noneLeft");
     }
     // A Beast picked by hand for a Grand Order War (#328 ruling 1).
     if (grandOrder && c.fill === "fixed" && c.contentId
@@ -291,4 +295,15 @@ export function validateRoster(containers, factions, catalogue, { policy = "dupl
   }
 
   return out;
+}
+
+/**
+ * The Parameter steps a container's Master grants its Servant: the High Rank
+ * Master's one `+` (#241 reading 17), or none.
+ *
+ * @param {object} container
+ * @returns {Record<string, number>}
+ */
+export function grantsOf(container) {
+  return container?.paramPlus ? { [container.paramPlus]: 1 } : {};
 }

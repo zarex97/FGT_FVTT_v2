@@ -257,6 +257,18 @@ describe("a Round boundary whose re-roll flips the order", () => {
     ]);
   });
 
+  it("opens the Turn once the order is rolled and the pools are full, and not before", async () => {
+    const combat = makeCombat({ rolled: flipped });
+    combat.flags.turnOpening = true; // `FGTCombat#_preUpdate` marks the update.
+    combat.getFlag = (_scope, key) => combat.flags[key];
+    combat.setFlag = async (_scope, key, value) => { combat.flags[key] = value; events.push({ at: `${key}:${value}` }); };
+    await combat.nextRound();
+
+    const marks = events.map((e) => (e.kind ? `${e.kind}` : e.at))
+      .filter((m) => ["rollTurnOrder", "budget.reset", "turnOpening:false", "turnStart"].includes(m));
+    expect(marks).toEqual(["rollTurnOrder", "budget.reset", "turnOpening:false", "turnStart"]);
+  });
+
   it("still ends the Turn that ended, for the faction that held it", async () => {
     const combat = makeCombat({ rolled: flipped });
     await combat.nextRound();

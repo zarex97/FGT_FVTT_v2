@@ -160,7 +160,8 @@ Pressed live, five more doors closed (#323):
   the GM turns it, and his 3×3 must hold the nearest Unit and hits every other Unit in it too.
 - **Every Unit in the area.** A form's `normalAttack.relations` names whom its area hits; the Gigantic Horror's is
   `[enemy, ally, neutral]` (11g), so the nearest Unit may be his own Horror. A shaped Normal Attack without it hits
-  enemies, as Kagome's does (`rules/ability-use.mjs#declaredTargetSpec`).
+  enemies, as Kagome's does (`rules/ability-use.mjs#declaredTargetSpec`). The attacker is never in its own area
+  (*"but himself"*), and the GM's slot names the panel without `chosenIds`, which would spare the rest.
 - **One ownership rule.** The faction roster's sync (`engine/faction-ownership.mjs#syncOne`, run on every new actor)
   asks `gmControlled` too: a summon made after the change is Observer for the faction's players, never Owner.
 - **The refusal named.** With every Command Spell held back by one reason, the Master's bar says it

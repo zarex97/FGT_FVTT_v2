@@ -462,7 +462,9 @@ function declaredTargetSpec(item, range, options, attacker) {
       selection: {
         relations: shape ? [...(attacker?.normalAttack?.relations ?? ["enemy"])] : ["enemy"],
         chooser: "all",
-        ...(shape ? {} : { count: 1 }),
+        // "Hitting every Unit in it but himself" (#323, 11g; Shisarot's too):
+        // `ally` alone would put the attacker in its own area.
+        ...(shape ? { includeSelf: false } : { count: 1 }),
       },
     };
   }

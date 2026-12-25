@@ -66,7 +66,7 @@ Underpower applies when a Master attacks a Servant: 50% chance its Total Damage 
 
 A Free Servant spends Sustainability to use a Noble Phantasm, charged by the NP's rank: E 1◈, D 2◈, C 3◈, B 4◈, A 5◈, EX 6◈, in Turns against the clock (`module/domain/tables.mjs`; it charged the bare number, a third of the price, until #241). Contracted Servants draw this cost from their Master's Health instead; the Master does not have a Sustainability clock.
 
-When a Master is defeated, `onMasterDefeated` frees every contracted Servant and resolves its clock. A Servant with `sustainability: null` (authored as no clock) stays indefinitely; one with `0` disappears immediately; one with a number counts down and disappears at zero (`module/rules/relationships.mjs:161-201`). If Mad Enhancement is active, the clock costs an additional 2 turns (`module/rules/relationships.mjs:194-199`). The Sustainability field is a `TickField`, stored as an expression like `"2◈"` and resolved to turns at snapshot time (`module/data/actor/_shared.mjs:290`).
+When a Master is defeated, `onMasterDefeated` frees every contracted Servant and resolves its clock. A Servant with `sustainability: null` (authored as no clock) stays indefinitely; one with `0` disappears immediately; one with a number counts down and disappears at zero (`module/rules/relationships.mjs:161-201`). If Mad Enhancement is active, the clock costs an additional 2 turns (`module/rules/relationships.mjs:194-199`). The Sustainability field is a `TickField`, stored as an expression like `"2◈"` and resolved to turns at snapshot time (`module/data/actor/_shared.mjs:290`). A Servant that had already fallen loses its contract too, and no line is written about it.
 
 ### The multi-Servant tax
 

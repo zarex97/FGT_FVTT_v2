@@ -43,6 +43,9 @@ import { attachFeignedDefeat } from "./feigned-defeat.mjs";
 import { attachCopyPick } from "./copy.mjs";
 import { attachTeaching } from "./teaching.mjs";
 import { attachOpeningChoice } from "./opening-choice.mjs";
+import { attachWaits } from "./player-wait.mjs";
+import { attachEndTurn } from "./end-turn.mjs";
+import { attachGmSlot } from "./gm-slot.mjs";
 import { MasterEssences } from "./master-essence.mjs";
 
 /**
@@ -112,6 +115,9 @@ export const ENGINE_LISTENERS = Object.freeze([
   // Uncrowned Arms Mastership: a Servant entering a war under way owes its
   // opening choice (#206 reading 3).
   { id: "openingChoice", attach: attachOpeningChoice },
+  { id: "playerWaits", attach: attachWaits },
+  { id: "endTurn", attach: attachEndTurn },
+  { id: "gmSlot", attach: attachGmSlot },
   // A Master Essence's copy on its Servant follows the Contract and ends with
   // the Master (#241).
   { id: "masterEssences", attach: () => MasterEssences.attach() },

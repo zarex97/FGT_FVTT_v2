@@ -2,7 +2,7 @@
       so there is no empty state to design. --}}
 <div class="fgt-pending">
   <div class="fgt-pending__head">
-    <span class="fgt-pending__title">{{localize "FGT.Pending.Title"}}</span>
+    <span class="fgt-pending__title">{{localize title}}</span>
     <span class="fgt-pending__count">{{count}}</span>
   </div>
 
@@ -10,6 +10,14 @@
     {{#each rows as |row|}}
       <li class="fgt-pending__row{{#if row.expired}} fgt-pending__row--expired{{/if}}{{#if row.isCounter}} fgt-pending__row--counter{{/if}}"
           data-message-id="{{row.messageId}}">
+        {{!-- A question on no card has none to jump to: its window is on the
+              screen it was asked on. --}}
+        {{#unless row.messageId}}
+          <p class="fgt-pending__note">
+            <span class="fgt-pending__kind">{{row.labelText}}</span>
+            {{#if row.countdown}}<span class="fgt-pending__clock">{{row.countdown.label}}</span>{{/if}}
+          </p>
+        {{else}}
         {{!-- Jumps to the card. It does NOT answer the prompt: the buttons and
               their refusal reasons live there, and a second set here would be a
               second place to keep in step. --}}
@@ -22,6 +30,7 @@
             <span class="fgt-pending__clock">{{row.countdown.label}}</span>
           {{/if}}
         </button>
+        {{/unless}}
       </li>
     {{/each}}
   </ul>

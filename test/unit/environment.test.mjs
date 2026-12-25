@@ -5,7 +5,7 @@
 
 import { describe, it, expect } from "vitest";
 import {
-  phase, darkModifiers, homeBaseModifiers, endOfRoundHomeBase, grailState, registerDefeat, grailContest, checkVictory, grailDestructionChance, ownBaseOf, grailPanelCandidates,
+  phase, darkModifiers, homeBaseModifiers, endOfRoundHomeBase, grailState, registerDefeat, grailContest, grailHeldBy, checkVictory, grailDestructionChance, ownBaseOf, grailPanelCandidates,
   homeBaseResidencyUpdates,
 } from "../../module/rules/environment.mjs";
 
@@ -262,6 +262,9 @@ describe("Grail acquisition", () => {
     // "On a panel next to the Grail" — Chebyshev 1, not the 2-panel Grail Area.
     const far = { id: "u", faction: "a", panel: at(6, 8) };
     expect(grailContest(state, [far]).contest).toEqual({});
+    // Whose it is about to be, and that it is nobody's again: a card's two lines.
+    expect(grailHeldBy({}, grailContest(state, [adjacent]).contest)).toEqual({ faction: "a", before: null });
+    expect(grailHeldBy(grailContest(state, [adjacent]).contest, {})).toEqual({ faction: null, before: "a" });
   });
 
   it("is blocked by an enemy anywhere in the 2-panel Grail Area", () => {

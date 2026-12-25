@@ -26,7 +26,7 @@
  */
 
 import { hiddenFromViewer } from "../../rules/concealment.mjs";
-import { factions, currentBoard } from "../../engine/board.mjs";
+import { factions, currentBoard, unitActor } from "../../engine/board.mjs";
 import { seesThroughOwnField } from "../../rules/identity.mjs";
 import { markSeenBy } from "../../rules/bloodmarks.mjs";
 import { disguiseOf, seesTruth } from "../../rules/disguise.mjs";
@@ -147,6 +147,9 @@ const HEADINGS = Object.freeze({
  * token's own square and collided with the neighbouring panel's art.
  */
 const MARKER_SCALE = 0.15;
+
+/** The Faction frame's width as a fraction of a panel. */
+const SIDE_SCALE = 0.05;
 
 /**
  * Redraw a Unit's tokens when a Disguise goes on or comes off, on every client:
@@ -312,6 +315,15 @@ export class FGTToken extends Token {
    */
   #facing = null;
 
+  /**
+   * The frame in the colour of the Unit's Faction. Both sides may field the
+   * same Servant, and the seven Normal ones are the same seven pictures: two
+   * Lancers face to face could not be told apart, nor could either Master.
+   *
+   * @type {PIXI.Graphics|null}
+   */
+  #side = null;
+
   /** @inheritdoc */
   async _draw(options) {
     await super._draw(options);
@@ -332,6 +344,8 @@ export class FGTToken extends Token {
     }
     // After `super`, so the marker is added on top of the mesh rather than
     // being wiped by the redraw that creates it.
+    this.#side = this.addChild(new PIXI.Graphics());
+    this.#side.eventMode = "none";
     this.#facing = this.addChild(new PIXI.Graphics());
     this.#facing.eventMode = "none";
     this.refreshFacing();
@@ -419,7 +433,29 @@ export class FGTToken extends Token {
     // Position and size both move the marker; visibility and state both decide
     // whether it should be seen at all.
     if (flags.refreshPosition || flags.refreshSize || flags.refreshShape
-      || flags.refreshVisibility || flags.refreshState) this.refreshFacing();
+      || flags.refreshVisibility || flags.refreshState) {
+      this.refreshFacing();
+      this.refreshSide();
+    }
+  }
+
+  /**
+   * Redraw the frame in the Faction's colour, the copied Unit's to everyone a
+   * Disguise fools. Public for the reason `refreshFacing` is.
+   *
+   * @returns {void}
+   */
+  refreshSide() {
+    const g = this.#side;
+    if (!g || g.destroyed) return;
+    g.clear();
+    const look = shownLook(this.actor);
+    const seen = look ? unitActor(look.as) : this.actor;
+    const color = factions().find((f) => f.id === seen?.system?.factionId)?.color;
+    if (!color || !this.visible || !(this.w > 0) || !(this.h > 0)) return;
+    const width = Math.max(2, canvas.grid.size * SIDE_SCALE);
+    g.lineStyle({ width, color: foundry.utils.Color.from(color), alpha: 0.95, alignment: 0 });
+    g.drawRoundedRect(0, 0, this.w, this.h, width * 2);
   }
 
   /**

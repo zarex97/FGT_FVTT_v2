@@ -17,6 +17,7 @@ import { currentBoard, currentMoment, unitActor, unitOf } from "./board.mjs";
 import { publicSpeakerFor, shownName } from "./public-identity.mjs";
 import { pressGate } from "./press-gate.mjs";
 import { forcedLandings } from "../rules/bug-space.mjs";
+import { storedPlace } from "../domain/token-place.mjs";
 
 /**
  * A held Unit's token, on the canvas this client shows.
@@ -142,9 +143,9 @@ export async function forceOut(holder, actors, around = null) {
  * @returns {{i: number, j: number}}
  */
 function tokenPanel(holder) {
-  const token = tokenOf(holder);
+  const token = storedPlace(tokenOf(holder));
   const size = globalThis.canvas?.grid?.size ?? 100;
-  return token ? { i: Math.round((token.y ?? 0) / size), j: Math.round((token.x ?? 0) / size) } : { i: 0, j: 0 };
+  return { i: Math.round((token.y ?? 0) / size), j: Math.round((token.x ?? 0) / size) };
 }
 
 /**

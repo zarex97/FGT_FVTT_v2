@@ -218,6 +218,15 @@ describe("the authored catalogue", () => {
     "cs-teleport-servant",
   ];
 
+  it("offers Halve Noble Phantasm against a Noble Phantasm, never a Normal Attack (live)", () => {
+    // "−50% Total Damage from an enemy Noble Phantasm": it was on the card of
+    // the Gigantic Horror's Normal Attack, for 2 Command Spells.
+    const halve = commands.find((c) => c.id === "cs-halve-noble-phantasm");
+    const against = (attack) => canSpend(halve, { master: master(), servant: servant(), window: WINDOWS.beforeDamage, attack });
+    expect(against({ abilityId: null, kind: "normal" })).toMatchObject({ ok: false, reason: "attackIsNP" });
+    expect(against({ abilityId: "np", kind: "np", isNP: true }).ok).toBe(true);
+  });
+
   it("ships the whole reference set", () => {
     // Ch. 33: nine at cost 1, seven at cost 2, one at cost 3.
     const ids = new Set(commands.map((c) => c.id));

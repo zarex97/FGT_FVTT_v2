@@ -12,7 +12,7 @@
  * no rules at all.
  */
 
-import { rowsFor, slotFor, portraitBlock, modeSlotVerdict } from "./present.mjs";
+import { rowsFor, slotFor, portraitBlock, modeSlotVerdict, slideClearOf } from "./present.mjs";
 import { ticksLabel } from "../actor-sheet/present.mjs";
 import { availableActions } from "../../rules/actions.mjs";
 import { ridingDestinations, ridingRefusal } from "../../rules/movement.mjs";
@@ -39,6 +39,7 @@ import { deactivatablePlatforms } from "../../rules/platforms.mjs";
 import { FACINGS } from "../../domain/enums.mjs";
 import { resourceLabel } from "../../domain/resources.mjs";
 import { turnContext, TURN_ACTIONS } from "./turn-panel.mjs";
+import { paintTurnLine, announceTurn } from "./turn-line.mjs";
 import { warRule, currentWar } from "../../engine/war.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -181,15 +182,22 @@ export class ActionBar extends HandlebarsApplicationMixin(ApplicationV2) {
       // An ARMED bar belongs to a Counter rung, not to the selection. Closing
       // it because the player clicked empty canvas would lose the prompt they
       // are being asked to answer.
+      announceTurn();
+      paintTurnLine(!bar.counter && !canvas.tokens?.controlled?.[0]?.actor?.isOwner);
       if (bar.counter) return bar.render({ force: true });
 
       const controlled = canvas.tokens?.controlled?.[0] ?? null;
       bar.token = controlled?.actor?.isOwner ? controlled : null;
       if (bar.token) bar.render({ force: true });
-      else if (bar.rendered) bar.close();
+      else {
+        bar.#shown = null;
+        if (bar.rendered) bar.close();
+      }
     }, 60);
 
     for (const hook of BAR_REFRESH_HOOKS) Hooks.on(hook, refresh);
+    // Foundry selects every token a player owns while the board is drawn, before this listens.
+    refresh();
 
     // The end-of-turn repaint window, raised by the scheduler once the owner
     // has accepted it (`engine/fields.mjs#offerReshape`). Opened here rather
@@ -243,6 +251,15 @@ export class ActionBar extends HandlebarsApplicationMixin(ApplicationV2) {
       }
     };
 
+    // An action the budget bills is taken on the Unit's own Turn. A Charm moves
+    // the Turn it acts on, as the movement gate reads it. Move stayed lit through
+    // the other side's Turn and the drag was refused.
+    const acting = combat?.started ? combat.actingFactionId ?? null : null;
+    const side = unit?.actingFactionId ?? unit?.factionId ?? null;
+    const offTurn = acting && side && acting !== side
+      ? { ok: false, reason: game.i18n.format("FGT.HUD.TheirTurn", { faction: faction(acting)?.name ?? acting }) }
+      : null;
+
     const actions = availableActions(snapshot, board).map((a) => {
       // Ch. 21. Armed, the actions row is the Normal Attack and nothing else:
       // it glows, and Move, Gather and the facing dial dim with a reason. The
@@ -252,7 +269,7 @@ export class ActionBar extends HandlebarsApplicationMixin(ApplicationV2) {
       // A Counter is free and is offered regardless of the budget — that is the
       // whole of "always offered as a Counter and always free" above — so the
       // budget is only consulted on the unit's own Turn.
-      const budgeted = counter === null ? afford(a.kind) : { ok: true, reason: null };
+      const budgeted = counter === null ? (a.kind && offTurn) || afford(a.kind) : { ok: true, reason: null };
       return {
         ...a,
         counter: counter === true,
@@ -768,6 +785,7 @@ export class ActionBar extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onRender(context, options);
     paintCircles(this.element);
     this.#animateGauges();
+    this.#showUnit();
 
     for (const el of this.element.querySelectorAll("[data-slot]")) {
       el.addEventListener("contextmenu", (event) => {
@@ -791,6 +809,32 @@ export class ActionBar extends HandlebarsApplicationMixin(ApplicationV2) {
     if (dial && FACINGS.includes(facing)) {
       dial.style.transform = `rotate(${FACINGS.indexOf(facing) * 45 - 45}deg)`;
     }
+  }
+
+  /** The token the board was last slid for: once per selection, so a player may pan back under the bar. */
+  #shown = null;
+
+  /**
+   * Slide the board up when the bar opens over the very Unit it is about. The bar takes the foot of the screen, and so
+   * does the Home Base of the side that starts there: its player pressed a Unit and saw it vanish.
+   */
+  #showUnit() {
+    const token = this.token;
+    if (!canvas.ready || !token || token.id === this.#shown) return;
+    // Never under a held button: the panel below the pointer would change, and a drag would land on another.
+    const mouse = canvas.currentMouseManager;
+    if (mouse && mouse.state > mouse.states.HOVER) {
+      window.addEventListener("pointerup", () => setTimeout(() => this.#showUnit(), 50), { once: true });
+      return;
+    }
+    this.#shown = token.id;
+    const { width, height } = token.document.getSize();
+    const from = canvas.clientCoordinatesFromCanvas(token.document);
+    const to = canvas.clientCoordinatesFromCanvas({ x: token.document.x + width, y: token.document.y + height });
+    const { scale } = canvas.stage;
+    const slide = slideClearOf({ left: from.x, right: to.x, bottom: to.y },
+      this.element.getBoundingClientRect(), canvas.grid.size * scale.y);
+    if (slide) canvas.animatePan({ x: canvas.stage.pivot.x, y: canvas.stage.pivot.y + (slide / scale.y), duration: 250 });
   }
 
   /**

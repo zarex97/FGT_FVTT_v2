@@ -131,6 +131,12 @@ export const WAR_RULES = Object.freeze([
     name: "FGT.Settings.ReactionTimeout",
   },
   {
+    // How long one question may wait for a player who is offline, in all, in a
+    // world whose `gmAnswerPolicy` is `clock` (`engine/player-wait.mjs`).
+    key: "offlinePauseCap", type: "number", initial: 300, range: { min: 0 },
+    name: "FGT.Settings.OfflinePauseCap", hint: "FGT.Settings.OfflinePauseCapHint",
+  },
+  {
     // Ch. 32's Conquest spares the Servants it claims (#27): a conquered
     // Servant is Contracted from the same instant, so it never becomes Free and
     // takes none of a Free Servant's costs. True is the rule as written.
@@ -285,6 +291,28 @@ export function coerceWarRule(key, value) {
     return value === null || value === undefined ? publishedValue(key) : String(value);
   }
   return Array.isArray(value) ? value : publishedValue(key);
+}
+
+/**
+ * What is wrong with a value somebody outside the setup window chose for a rule:
+ * a key that is no War Rule, a value outside its choices or its range. A closed
+ * word nobody checked would be coerced to a string and read by its executor's
+ * default branch.
+ *
+ * @param {string} key
+ * @param {unknown} value
+ * @returns {"unknown"|"value"|null}
+ */
+export function warRuleProblem(key, value) {
+  const spec = warRuleSpec(key);
+  if (!spec || spec.type === "roster") return "unknown";
+  if (value === null || value === "") return spec.nullable ? null : "value";
+  if (spec.type === "boolean") return typeof value === "boolean" ? null : "value";
+  if (spec.choices) return Object.hasOwn(spec.choices, String(value)) ? null : "value";
+  if (spec.type === "string") return typeof value === "string" ? null : "value";
+  if (!Number.isInteger(value)) return "value";
+  const { min = -Infinity, max = Infinity } = spec.range ?? {};
+  return value >= min && value <= max ? null : "value";
 }
 
 /**

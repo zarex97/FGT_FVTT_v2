@@ -124,6 +124,9 @@ export class AbilityEditor extends HandlebarsApplicationMixin(ItemSheetV2) {
   /** @type {Record<number, boolean>} phases whose raw JSON did not parse */
   #rawErrors = {};
 
+  /** @type {object|null} the sheet a non-GM reads in this one's place */
+  #readSheet = null;
+
   /** @type {string|null} the rail row the GM last jumped to */
   #current = null;
 
@@ -485,18 +488,20 @@ export class AbilityEditor extends HandlebarsApplicationMixin(ItemSheetV2) {
    * and a player who reorders a phase has changed the ability for the whole
    * table.
    *
+   * Decided before the first render and never inside one: a window awaits its
+   * `_onFirstRender`, and a close waits for the render that asked for it, so
+   * the close this used to make there never ended. The player was left with the
+   * editor, its Close button dead, and the read sheet never came.
+   *
    * @inheritdoc
    */
-  async _onFirstRender(context, options) {
-    await super._onFirstRender(context, options);
-    if (sheetFor(this.#item?.type, game.user) === "editor") return;
-
-    await this.close();
+  async render(options, _options) {
+    if (sheetFor(this.#item?.type, game.user) === "editor") return super.render(options, _options);
     // Found by class rather than imported: `apps/index.mjs` imports this
     // module, so importing it back would close the graph.
-    const entry = Object.values(CONFIG.Item.sheetClasses?.[this.#item.type] ?? {})
-      .find((e) => e.cls?.name === "FGTItemSheet");
-    if (entry) new entry.cls({ document: this.#item }).render(true);
+    this.#readSheet ??= Object.values(CONFIG.Item.sheetClasses?.[this.#item.type] ?? {})
+      .filter((e) => e.cls?.name === "FGTItemSheet").map((e) => new e.cls({ document: this.#item }))[0] ?? null;
+    return this.#readSheet?.render(options, _options);
   }
 
   /**

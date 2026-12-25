@@ -94,6 +94,20 @@ export async function markOpeningChoicesDue({ actorIds = null, ask = true } = {}
 }
 
 /**
+ * How a choice that must be made is asked (`engine/ask.mjs#AskOptions`): the
+ * Turn waits for it, so nothing can be taken in its place.
+ *
+ * @param {string} actorId
+ * @param {string} dueId
+ */
+function owedOptions(actorId, dueId) {
+  return {
+    owed: () => (unitActor(actorId)?.system?.openingChoices?.due ?? []).includes(dueId),
+    publicTitle: game.i18n.localize("FGT.Prompt.PublicOpeningChoice"),
+  };
+}
+
+/**
  * Ask this actor's player every opening choice it still owes, and apply each.
  *
  * A dismissed question stays owed: the End Turn warning names it, a press of
@@ -102,7 +116,24 @@ export async function markOpeningChoicesDue({ actorIds = null, ask = true } = {}
  * @param {string} actorId
  * @returns {Promise<boolean>} whether nothing is owed any more
  */
-export async function askOpeningChoices(actorId) {
+export function askOpeningChoices(actorId) {
+  // One round of questions at a time: a press of the mode while the first is
+  // still on somebody's screen asked a second time beside it.
+  const running = asking.get(actorId);
+  if (running) return running;
+  const run = askAll(actorId).finally(() => asking.delete(actorId));
+  asking.set(actorId, run);
+  return run;
+}
+
+/** The actors whose choices are being asked now. @type {Map<string, Promise<boolean>>} */
+const asking = new Map();
+
+/**
+ * @param {string} actorId
+ * @returns {Promise<boolean>}
+ */
+async function askAll(actorId) {
   const actor = unitActor(actorId);
   if (!actor) return true;
   for (const itemId of [...(actor.system?.openingChoices?.due ?? [])]) {
@@ -136,7 +167,7 @@ export async function askOpeningChoices(actorId) {
       count: 1,
       min: 1,
       options: [{ id: "off", name: labels.off }, { id: "on", name: labels.on }],
-    });
+    }, owedOptions(actorId, itemId));
     const pick = picked?.[0];
     if (pick !== "off" && pick !== "on") return false;
     await applyChoice(actor, item, pick === "on", labels[pick]);
@@ -167,7 +198,7 @@ async function placeField(actor, item) {
     kind: "pickPanels", panels, labels: [name],
     // fgt-name-ok: the Unit's own player's prompt or notice; its owner knows the name
     hint: game.i18n.format("FGT.OpeningChoice.PlaceField", { name: actor.name, field: name }),
-  });
+  }, owedOptions(actor.id, item.id));
   const at = answer?.panels?.[0] ?? null;
   if (!at || !panels.some((p) => p.i === at.i && p.j === at.j)) return false;
   const region = await placeChosenField(item, actor, at);
@@ -204,7 +235,7 @@ async function pickGrant(actor, specId) {
     count: owed.count,
     min: owed.count,
     options: owed.options.map((o) => ({ id: o.key, name: o.label })),
-  });
+  }, owedOptions(actor.id, `${GRANT}${specId}`));
   const keys = [...new Set((picked ?? []).filter((k) => owed.options.some((o) => o.key === k)))];
   if (keys.length !== owed.count) return false;
   const was = actor.system?.summonGranted?.[specId] ?? {};

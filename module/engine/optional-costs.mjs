@@ -28,6 +28,7 @@ import { applyWorldIntents } from "./applier.mjs";
 import { landEntry } from "./landing.mjs";
 import { entryOf } from "../rules/effect-flow.mjs";
 import * as I from "./intents.mjs";
+import { chooseFor } from "./ask.mjs";
 import { shownName } from "./public-identity.mjs";
 import { test as testPredicate } from "../rules/predicate.mjs";
 
@@ -188,8 +189,6 @@ function heldOf(unit, key) {
  */
 async function accepted(actor, unit, spec) {
   const held = heldOf(unit, spec.cost.resource);
-  const owner = game.users.find((u) => u.active && !u.isGM && actor.testUserPermission(u, "OWNER"))
-    ?? game.user;
   const chosen = isChosen(spec.cost);
   const resource = poolName(spec.cost.resource);
   // A scaling label names its `{total}` on the card; asked before anything is
@@ -198,43 +197,35 @@ async function accepted(actor, unit, spec) {
     ? game.i18n.format("FGT.OptionalCost.PerUnit", { effect: labelWith(spec, 1) })
     : (spec.label ?? spec.source);
 
-  try {
-    const { FGTSocket } = await import("../net/socket.mjs");
-    const picked = await FGTSocket.ask(owner.id, {
-      kind: "choose",
-      title: spec.source,
-      hint: game.i18n.format(chosen ? "FGT.OptionalCost.HintChosen" : "FGT.OptionalCost.Hint", {
-        // fgt-name-ok: the Unit's own player's prompt or notice; its owner knows the name
-        name: actor.name,
-        amount: chosen ? held : (spec.cost.amount ?? 1),
-        resource,
-        held,
-        effect,
-      }),
-      min: 0,
-      count: 1,
-      options: chosen
-        ? Array.from({ length: held }, (_, k) => ({
-          id: String(k + 1),
-          name: game.i18n.format("FGT.OptionalCost.SpendN", { amount: k + 1, resource }),
-          detail: `${held} available`,
-        }))
-        : [{
-          id: "spend",
-          name: game.i18n.localize("FGT.OptionalCost.Spend"),
-          detail: `${held} available`,
-        }],
-    });
-    const first = (picked ?? [])[0];
-    if (!first) return 0;
-    if (!chosen) return first === "spend" ? (spec.cost.amount ?? 1) : 0;
-    const n = Number(first);
-    return Number.isInteger(n) && n >= 1 && n <= held ? n : 0;
-  } catch (err) {
-    // fgt-name-ok: console text for the GM and the developer
-    console.warn(`FGT | ${actor.name}'s optional spend was not answered:`, err);
-    return 0;
-  }
+  const picked = await chooseFor(actor, {
+    title: spec.source,
+    hint: game.i18n.format(chosen ? "FGT.OptionalCost.HintChosen" : "FGT.OptionalCost.Hint", {
+      // fgt-name-ok: the Unit's own player's prompt or notice; its owner knows the name
+      name: actor.name,
+      amount: chosen ? held : (spec.cost.amount ?? 1),
+      resource,
+      held,
+      effect,
+    }),
+    min: 0,
+    count: 1,
+    options: chosen
+      ? Array.from({ length: held }, (_, k) => ({
+        id: String(k + 1),
+        name: game.i18n.format("FGT.OptionalCost.SpendN", { amount: k + 1, resource }),
+        detail: `${held} available`,
+      }))
+      : [{
+        id: "spend",
+        name: game.i18n.localize("FGT.OptionalCost.Spend"),
+        detail: `${held} available`,
+      }],
+  });
+  const first = (picked ?? [])[0];
+  if (!first) return 0;
+  if (!chosen) return first === "spend" ? (spec.cost.amount ?? 1) : 0;
+  const n = Number(first);
+  return Number.isInteger(n) && n >= 1 && n <= held ? n : 0;
 }
 
 /**

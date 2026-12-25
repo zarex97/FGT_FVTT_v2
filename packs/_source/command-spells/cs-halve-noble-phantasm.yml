@@ -8,6 +8,7 @@ cost: 2
 description: −50% Total Damage from an enemy Noble Phantasm.
 requirements:
   - { kind: servantInZon }
+  - { kind: attackIsNP }
 timing: { window: beforeDamage }
 effect:
   - kind: modifyDamage

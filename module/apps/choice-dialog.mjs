@@ -19,7 +19,8 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
  * `@UUID[Compendium.…]{Skill Seal}`: the attacker's window printed that raw
  * (#206, Uncrowned Arms). The labels and not live links, because the detail
  * sits inside the option's button, and a link in a button is two controls in
- * one.
+ * one. A compiled description is HTML and the template prints text, so
+ * `Range&lt;3` is read as `Range<3` too.
  *
  * @param {string|null|undefined} text
  * @returns {string}
@@ -28,7 +29,8 @@ export function plainLinks(text) {
   if (!text) return "";
   return String(text)
     .replace(/@\w+\[[^\]]*\]\{([^}]*)\}/g, "$1")
-    .replace(/@\w+\[([^\]]*)\]/g, "$1");
+    .replace(/@\w+\[([^\]]*)\]/g, "$1")
+    .replace(/&(lt|gt|quot|amp);/g, (_, name) => ({ lt: "<", gt: ">", quot: '"', amp: "&" })[name]);
 }
 
 

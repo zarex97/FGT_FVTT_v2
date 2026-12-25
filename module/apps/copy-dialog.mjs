@@ -10,18 +10,17 @@
  *
  * Collapsing them into one dialog would be simpler and wrong — the curation is
  * a GM judgement about what is thematic, and the pick is the player's. The
- * second stage travels over `FGTSocket.ask`, so the player is asked on their
- * own client and the GM waits for the answer.
+ * second stage is `engine/copy.mjs#askCopies`, so the player is asked on their
+ * own client and the GM waits for the answer. Where no GM sits at the screen the
+ * first stage is left out (`engine/copy.mjs`).
  *
  * The rank band is a **toggle**, not a filter: Ch. 17 says "preferably Rank B to
  * Rank A", and a war whose Servants sit outside that band must still offer
  * something.
  */
 
-import { offerCopies, grantCopies, copyGrantOf, copyGrantSpec } from "../engine/copy.mjs";
+import { offerCopies, askCopies, grantPicked, copyGrantOf, copyGrantSpec } from "../engine/copy.mjs";
 import { unitActor } from "../engine/board.mjs";
-import { publicRow } from "../engine/public-ability.mjs";
-import { shownName } from "../engine/public-identity.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -200,7 +199,7 @@ export class CopyDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const candidates = offerCopies({ copierId: this.#copierId }) ?? [];
     const offered = candidates.filter((c) => this.#offered.has(c.ability.id));
-    const picks = await askOwner(this.#copierId, offered, this.#slots, this.#grantName);
+    const picks = await askCopies({ copierId: this.#copierId, offered });
 
     // A declined or timed-out question leaves the dialog open, because the GM's
     // curation is still valid and re-doing it would be the real cost.
@@ -209,11 +208,7 @@ export class CopyDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    const chosen = offered
-      .filter((c) => picks.includes(c.ability.id))
-      .map((c) => ({ unitId: c.unitId, abilityId: c.ability.id }));
-
-    const result = await grantCopies({ copierId: this.#copierId, picks: chosen, grantedBy: this.#grantedBy });
+    const result = await grantPicked({ copierId: this.#copierId, offered, picks, grantedBy: this.#grantedBy });
     if (!result.ok) {
       ui.notifications.error(game.i18n.format("FGT.Copy.Failed", { reason: result.reason }));
       return;
@@ -222,58 +217,4 @@ export class CopyDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     ui.notifications.info(game.i18n.format("FGT.Copy.Granted", { count: result.created }));
     await this.close();
   }
-}
-
-/* -------------------------------------------------------------------------- */
-
-/**
- * Ask the copier's owner which to take.
- *
- * Falls back to asking the GM when the Servant has no connected owner — an
- * unassigned Servant, or a player who has not logged in yet. Refusing outright
- * would make the whole ability unusable in solo prep, which is when a GM is
- * most likely to be setting a war up.
- *
- * @param {string} copierId
- * @param {Array<object>} offered
- * @param {number} slots
- * @param {string} title the grant's name
- * @returns {Promise<string[]|null>}
- */
-async function askOwner(copierId, offered, slots, title) {
-  const spec = {
-    kind: "choose",
-    title,
-    hint: game.i18n.format("FGT.Copy.PickHint", { count: slots }),
-    count: slots,
-    // The player's list is public (#387 ruling 55): a tag, a Rank, Active or
-    // Passive, and the text with its bearer's names removed. The GM's stage,
-    // before this, keeps the truth.
-    options: offered.map((c) => {
-      const owner = unitActor(c.unitId);
-      const row = publicRow(c.ability, owner);
-      return { id: c.ability.id, name: row.tag, subtitle: `${row.rank} · ${row.activity} · ${shownName(owner)}`, detail: row.detail };
-    }),
-  };
-
-  const owner = ownerOf(copierId);
-  const { FGTSocket } = await import("../net/socket.mjs");
-
-  try {
-    return await FGTSocket.ask(owner?.id ?? game.user.id, spec);
-  } catch (err) {
-    console.warn("FGT | Copy prompt failed", err);
-    return null;
-  }
-}
-
-/**
- * The connected player who owns this actor, if there is one.
- * @param {string} actorId
- * @returns {object|null}
- */
-function ownerOf(actorId) {
-  const actor = game.actors.get(actorId);
-  if (!actor) return null;
-  return game.users.find((u) => !u.isGM && u.active && actor.testUserPermission(u, "OWNER")) ?? null;
 }

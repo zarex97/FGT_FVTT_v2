@@ -34,6 +34,15 @@ describe("pendingRowsFor", () => {
     expect(rows[0].kind).toBe("commandSpell");
   });
 
+  it("is a call to the viewer only for what they can answer now", () => {
+    const forYou = (over, who = viewer) => pendingRowsFor([entry(over)], who)[0].forYou;
+    expect(forYou({})).toBe(true);
+    expect(forYou({ offline: "Waiting for Eva (offline)" }), "a teammate's question").toBe(false);
+    expect(forYou({ owned: false, commandSpells: 1, offline: "Waiting for Eva (offline)" }), "a Command Spell").toBe(true);
+    expect(forYou({}, { id: "gm", isGM: true })).toBe(false);
+    expect(forYou({ gmAnswers: true }, { id: "gm", isGM: true }), "a Unit no player answers for").toBe(true);
+  });
+
   it("sorts the soonest clock first", () => {
     // A player with three prompts and one about to expire should not have to
     // find it.

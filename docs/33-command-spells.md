@@ -166,7 +166,7 @@ options drew over each other until the toggle grew to its text (§46.4-OP), and 
   Master's bar (**Master Essence**), refused unless an NP is cooling and the NP gate has opened.
 - **Increases add, cuts multiply** (`combat-process.mjs#damageFactorOf`): Damage Up and Noble Phantasm Max author
   `percent: 100`, Heaven's Feel `percent: 200`, ×4 together (reading 11). Noble Phantasm Max asks `attackIsNP`; it was
-  offered on every attack.
+  offered on every attack. So does Halve Noble Phantasm, found on a Normal Attack's card (2026-12-24).
 - **`beforeAttack` is the declaration window** (`engine/declaration-window.mjs`, ruled 2026-10-17, §46.4-PO). After
   targeting is confirmed and before any Combat Process exists, a card is whispered to the GM and the owners of the
   attacker's Masters, offering the boosts of the attack (`rules/command-spells.mjs#reachesDeclaration`: a `modifyDamage`

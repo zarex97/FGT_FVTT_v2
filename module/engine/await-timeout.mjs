@@ -21,9 +21,22 @@
 import { policyFor, expiryOutcome, formatCountdown, remainingMs } from "../rules/await-policy.mjs";
 import { pendingPrompt, deserialize, rungOptions } from "./combat-process.mjs";
 import { warRule } from "./war.mjs";
+import { unitActor } from "./board.mjs";
+import { answersByClock, awayCapMs, awayPlayerOf, playerOf, sayTakenFor } from "./player-wait.mjs";
 
 /** messageId → timer handle. */
 const timers = new Map();
+
+/** The prompts this client has seen the clock of, by their card and key. */
+const seen = new Set();
+
+/**
+ * @typedef {object} PromptClock what `flags.fgt.promptClock` stores
+ * @property {string} key the prompt it is for ({@link promptKey})
+ * @property {number} at when the prompt was reached
+ * @property {number} [awayMs] how long its player has been away since, not counting now
+ * @property {number|null} [awayAt] when its player went away, while they are
+ */
 
 /**
  * The policy for a Process's current prompt, with its deadline resolved.
@@ -34,9 +47,10 @@ const timers = new Map();
  * acting on.
  *
  * @param {object} message a chat message carrying a Process
+ * @param {PromptClock|null} [clock] the clock about to be written, before the server has said so
  * @returns {object|null}
  */
-export function policyForMessage(message) {
+export function policyForMessage(message, clock = message?.getFlag("fgt", "promptClock")) {
   const state = readProcessFlag(message?.getFlag("fgt", "process"));
   const prompt = state ? pendingPrompt(state) : null;
   if (!prompt) return null;
@@ -55,11 +69,45 @@ export function policyForMessage(message) {
   // windows had expired before it was drawn, and was declined unseen (#256,
   // live). A prompt not yet stamped has just been reached.
   const key = promptKey(state, prompt);
-  const clock = message.getFlag("fgt", "promptClock");
   const started = clock?.key === key;
   const startedAt = started ? clock.at : now();
 
-  return { ...policy, deadline: startedAt + policy.timeoutMs, prompt, key, started };
+  // While its player is away the clock stands, and another runs: how long the
+  // question may wait for them in all (`engine/player-wait.mjs`).
+  const unit = unitActor(prompt.unitId);
+  const awayMs = started ? clock.awayMs ?? 0 : 0;
+  const awayAt = started ? clock.awayAt ?? null : null;
+  const away = awayPlayerOf(unit) ?? (awayAt === null ? null : playerOf(unit));
+  const deadline = away
+    ? (awayAt ?? now()) + Math.max(0, awayCapMs() - awayMs)
+    : startedAt + awayMs + policy.timeoutMs;
+
+  return { ...policy, deadline, prompt, key, started, away, clock: { key, at: startedAt, awayMs, awayAt } };
+}
+
+/**
+ * The clock as it should now stand, or `null` when the stored one is right.
+ *
+ * Written when the prompt is reached, when its player goes away, and when they
+ * are back. And when the GM's client comes back under the `clock` policy: no
+ * answer could reach it while it was gone, so neither clock ran meanwhile, and a
+ * player who is there has the whole time again.
+ *
+ * @param {object} policy from {@link policyForMessage}
+ * @param {string} messageId two cards can ask one Unit the same rung
+ * @returns {PromptClock|null}
+ */
+function clockDue(policy, messageId) {
+  const { clock, started, away, key } = policy;
+  const mark = `${messageId}:${key}`;
+  const isNew = !seen.has(mark);
+  seen.add(mark);
+  const here = !away || away.active;
+  if (!started) return { ...clock, awayAt: here ? null : now() };
+  if (isNew && answersByClock()) return here ? { ...clock, at: now() - clock.awayMs, awayAt: null } : { ...clock, awayAt: now() };
+  if (here && clock.awayAt !== null) return { ...clock, awayMs: clock.awayMs + (now() - clock.awayAt), awayAt: null };
+  if (!here && clock.awayAt === null) return { ...clock, awayAt: now() };
+  return null;
 }
 
 /**
@@ -84,7 +132,7 @@ function now() {
  *
  * @param {object} message
  * @param {number} [now]
- * @returns {{label: string, expired: boolean, canDecideForThem: boolean}|null}
+ * @returns {{label: string, expired: boolean, offline: string|null, canDecideForThem: boolean}|null}
  */
 export function countdownFor(message, now = Date.now()) {
   const policy = policyForMessage(message);
@@ -94,6 +142,8 @@ export function countdownFor(message, now = Date.now()) {
   return {
     label: formatCountdown(left),
     expired: left === 0,
+    // Who is waited for, on every screen, while they are offline.
+    offline: policy.away ? game.i18n.format("FGT.Await.Offline", { name: policy.away.name }) : null,
     // Ch. 23's "decide for them" button. GM-only, and shown from the start
     // rather than after the timeout: a GM who can see the table knows before
     // the clock does that somebody has left.
@@ -109,27 +159,53 @@ export function countdownFor(message, now = Date.now()) {
 export function armTimeout(message) {
   if (!game.user.isGM) return;
 
-  const policy = policyForMessage(message);
+  let policy = policyForMessage(message);
   if (!policy) {
     disarmTimeout(message.id);
     return;
   }
   // `hold` decides nothing by design, so there is nothing to schedule.
   if (policy.onExpiry === "hold") return;
-  if (timers.has(message.id)) return;
+  if (timers.has(message.id) || answering.has(message.id)) return;
 
-  // Stamped once per prompt, on the first render that saw it, so re-rendering
-  // the card does not restart the clock and the next prompt starts its own.
-  if (!policy.started) {
-    message.setFlag("fgt", "promptClock", { key: policy.key, at: policy.deadline - policy.timeoutMs });
-  }
+  // The clock as it is about to be, not as it was: by the old one a card that had
+  // waited through a reload was over, and its default was taken before the new
+  // clock came back from the server.
+  const due = clockDue(policy, message.id);
+  if (due) policy = policyForMessage(message, due);
 
   const handle = setTimeout(() => {
     timers.delete(message.id);
-    void applyExpiry(message);
+    // A card deleted while its clock ran is owed no default.
+    if (!globalThis.game?.messages?.get(message.id)) return;
+    void expire(message, Boolean(policy.away));
   }, Math.max(0, remainingMs(policy, Date.now())));
 
   timers.set(message.id, handle);
+
+  // Stamped once per prompt, on the first render that saw it, so re-rendering
+  // the card does not restart the clock and the next prompt starts its own. After
+  // the timer is kept: the stamp's own update puts a new one in its place.
+  if (due) message.setFlag("fgt", "promptClock", due);
+}
+
+/** The cards whose default is being taken now: a redraw meanwhile starts no second one (seen live, M3). */
+const answering = new Set();
+
+/**
+ * Take a card's default once, then start the clock of whatever it asks next.
+ *
+ * @param {object} message
+ * @param {boolean} away
+ */
+async function expire(message, away) {
+  answering.add(message.id);
+  try {
+    await applyExpiry(message, { away });
+  } finally {
+    answering.delete(message.id);
+  }
+  armTimeout(message);
 }
 
 /** @param {string} messageId */
@@ -147,8 +223,9 @@ export function disarmTimeout(messageId) {
  * show a player declining something they never saw.
  *
  * @param {object} message
+ * @param {{away?: boolean}} [options] `away`: because its player stayed away
  */
-export async function applyExpiry(message) {
+export async function applyExpiry(message, { away = false } = {}) {
   const policy = policyForMessage(message);
   if (!policy) return;
 
@@ -168,6 +245,9 @@ export async function applyExpiry(message) {
     ? timeoutReaction(state, outcome.choice)
     : outcome.choice;
 
+  if (away) {
+    await sayTakenFor(unitActor(policy.prompt.unitId), policy.prompt.kind === "reaction" && choice === "nothing" ? "hit" : "declined");
+  }
   const { advanceAttack } = await import("./attack.mjs");
   await advanceAttack({
     messageId: message.id,
@@ -216,6 +296,27 @@ export function attachAwaitTimeouts() {
   });
 
   Hooks.on("deleteChatMessage", (message) => disarmTimeout(message.id));
+
+  // The log is drawn before this listens, so a card that waits was left without a
+  // clock by every load of the GM's page: its question stood at 0:00 and nothing
+  // took it (M3, live). Under `ask` an old card is not touched: its clock ran out
+  // while nobody was there, and would answer it at once.
+  if (answersByClock()) {
+    for (const message of game.messages.contents) {
+      if (!message.getFlag("fgt", "process")) continue;
+      if ((message.speaker?.scene ?? null) === (canvas.scene?.id ?? null)) armTimeout(message);
+    }
+  }
+
+  // A player went away or came back: every clock that is theirs stops or runs on.
+  Hooks.on("userConnected", () => {
+    if (!answersByClock()) return;
+    for (const id of [...timers.keys()]) {
+      const message = game.messages.get(id);
+      disarmTimeout(id);
+      if (message) armTimeout(message);
+    }
+  });
 }
 
 /**

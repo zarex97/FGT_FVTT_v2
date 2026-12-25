@@ -3,6 +3,7 @@ import { hasGranted, GRANTS } from "./granted.mjs";
 import { unitWeight } from "./linked-group.mjs";
 import { EffectRegistry } from "./registry.mjs";
 import { shownNameOf } from "./identity.mjs";
+import { gmControlled } from "./control.mjs";
 
 /**
  * @file The turn budget: four pools, per-unit limits, prevention and compulsion.
@@ -578,7 +579,10 @@ export function consume(budget, unit, action, { alsoCountsAsAttackFor = null, bo
  * @returns {Array<{unitId: string, unitName: string, effect: string, message: string}>}
  */
 export function unmetCompulsions(units, board = null) {
-  const mine = units ?? [];
+  // A Unit the GM drives, and every summon of it, is a side of its own: the
+  // Faction it came from cannot make it Attack, so it owes that Faction's Turn
+  // nothing (#422).
+  const mine = (units ?? []).filter((u) => !gmControlled(u, board));
   const attackers = mine.filter((u) => u.turnState?.attacked);
   const anyoneAttacked = attackers.length > 0;
   /** @type {Array<{unitId: string, unitName: string, effect: string, message: string}>} */

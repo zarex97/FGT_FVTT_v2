@@ -49,6 +49,14 @@ describe("a rung held for a Command Spell", () => {
       }
       expect(seen.state, "the card still showed the rung that was answered").not.toBe("react");
       expect(seen.history.map((h) => `${h.state}→${h.event}`)).toContain("react→nothing");
+
+      // Whoever is waited for has it on the pending panel, with its clock, until they pass.
+      const { PendingPanel } = await import("../../module/apps/hud/pending-panel.mjs");
+      const { rungKey } = await import("../../module/engine/combat-process.mjs");
+      const rows = () => new PendingPanel().rows().filter((r) => r.messageId === id);
+      expect(rows()).toMatchObject([{ label: "FGT.Prompt.commandSpell", countdown: { label: expect.stringMatching(/^0:0[1-5]$/) } }]);
+      await w.messages.get(id).setFlag("fgt", "csPasses", { rung: rungKey(seen), masterIds: [MD] });
+      expect(rows()).toEqual([]);
       await answered;
     }, {
       tokens: true, combat: { round: 6, started: true, system: { globalTurn: 18 }, actingFactionId: "A" },

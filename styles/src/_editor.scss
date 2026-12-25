@@ -59,7 +59,7 @@
     align-items: center;
     padding: 0.25rem 0.35rem;
     border: 0;
-    border-radius: 3px;
+    border-radius: 0;
     background: transparent;
     font-size: 0.82em;
     text-align: left;
@@ -91,7 +91,7 @@
   &__railcount {
     flex: 0 0 auto;
     padding: 0 0.25rem;
-    border-radius: 6px;
+    border-radius: 0;
     background: rgba(255, 255, 255, 0.12);
     font-size: 0.85em;
   }
@@ -111,7 +111,7 @@
     margin-bottom: 0.35rem;
     padding: 0.35rem;
     border: 1px solid var(--color-border-light-tertiary, #7a7971);
-    border-radius: 4px;
+    border-radius: 0;
 
     // A key no descriptor knows -- probably a module's. Marked, because the
     // raw pane is a fallback rather than the intended way to edit.
@@ -171,7 +171,7 @@
 
   &__section {
     border: var(--fgt-border);
-    border-radius: var(--fgt-radius);
+    border-radius: 0;
     background: var(--fgt-bg-raised);
     padding: 0.6rem;
   }
@@ -201,7 +201,7 @@
     height: 48px;
     object-fit: cover;
     border: var(--fgt-border);
-    border-radius: var(--fgt-radius);
+    border-radius: 0;
     cursor: pointer;
     justify-self: start;
     align-self: center;
@@ -274,7 +274,7 @@
     min-height: 0;
     line-height: 1.15;
     border: 1px solid var(--fgt-line);
-    border-radius: var(--fgt-radius);
+    border-radius: 0;
     background: var(--fgt-bg-sunken);
     color: var(--fgt-ink);
     cursor: pointer;
@@ -323,7 +323,7 @@
   &__phase {
     border: var(--fgt-border);
     border-left: 3px solid var(--fgt-gold);
-    border-radius: var(--fgt-radius);
+    border-radius: 0;
     background: var(--fgt-bg-sunken);
     padding: 0.45rem;
     margin-bottom: 0.4rem;
@@ -392,7 +392,7 @@
     padding: 0.4rem 1.2rem;
     font-weight: 700;
     border: 1px solid var(--fgt-gold);
-    border-radius: var(--fgt-radius);
+    border-radius: 0;
     background: var(--fgt-bg-raised);
     color: var(--fgt-gold);
     cursor: pointer;

@@ -26,6 +26,7 @@ import { unitActor } from "./board.mjs";
 import { applyWorldIntents } from "./applier.mjs";
 import { dispatch } from "./scheduler.mjs";
 import * as I from "./intents.mjs";
+import { chooseFor } from "./ask.mjs";
 import { shownName } from "./public-identity.mjs";
 
 /**
@@ -70,11 +71,7 @@ async function offerOne(unit, inst, def, spec, board, ctx) {
 
   const holder = unitActor(unit.id);
   const masterDoc = unitActor(master.id);
-  const user = game.users.find((u) => u.active && !u.isGM && masterDoc?.testUserPermission(u, "OWNER"))
-    ?? game.users.find((u) => u.active && u.isGM) ?? game.user;
-  const { FGTSocket } = await import("../net/socket.mjs");
-  const picked = await FGTSocket.ask(user.id, {
-    kind: "choose",
+  const picked = await chooseFor(masterDoc, {
     title: game.i18n.format("FGT.EffectExtension.Title", { effect: def.name ?? inst.defId }),
     hint: game.i18n.format("FGT.EffectExtension.Hint", {
       // fgt-name-ok: the Master's own player's prompt, about their own Servant
@@ -83,7 +80,7 @@ async function offerOne(unit, inst, def, spec, board, ctx) {
     min: 0,
     count: 1,
     options: [{ id: "extend", name: game.i18n.localize("FGT.EffectExtension.Extend") }],
-  }).catch(() => null);
+  });
   if (!(picked ?? []).includes("extend")) {
     await say("FGT.EffectExtension.Passed", { holder, board, def, master: masterDoc, amount });
     return false;

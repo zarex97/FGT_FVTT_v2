@@ -14,6 +14,19 @@ import { ticks } from "../../domain/tick.mjs";
 // One reader of "no face", the sheet's; re-exported for the bar's callers.
 export { isBlankPortrait };
 
+/**
+ * How far the board must slide up for a Unit to stand clear of the bar, with one panel of the board below it to spare.
+ *
+ * @param {{left: number, right: number, bottom: number}} unit the Unit's footprint on the screen, in pixels
+ * @param {{left: number, right: number, top: number}} bar the bar's place on the screen
+ * @param {number} panel one panel's side on the screen
+ * @returns {number} pixels, 0 when the bar does not reach it
+ */
+export function slideClearOf(unit, bar, panel) {
+  if (unit.right <= bar.left || unit.left >= bar.right || unit.bottom <= bar.top) return 0;
+  return unit.bottom + panel - bar.top;
+}
+
 /** The rows, in the order they are shown. */
 const ROW_ORDER = Object.freeze(["pinned", "actions", "skills", "np", "modes", "fields", "effects"]);
 

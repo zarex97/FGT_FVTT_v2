@@ -219,6 +219,7 @@ describe("Uncrowned Arms Mastership (#206 readings 3, 4)", () => {
       const shown = plainLinks(raw);
       expect(shown).toMatch(/negated by Skill Seal/);
       expect(shown).not.toMatch(/@\w+\[/);
+      expect(plainLinks("Range&lt;3 &amp; Range&gt;2")).toBe("Range<3 & Range>2");
     });
   });
 

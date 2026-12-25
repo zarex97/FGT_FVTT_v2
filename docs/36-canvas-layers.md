@@ -8,7 +8,7 @@ The **targeting flow** is a loop that separates aiming from resolution: a player
 
 The **overlay layer** is always-on, rendering persistent board context. It draws ZON rings (green when in zone, red when outside), threat ranges, Master protection radii, platform footprints with level badges, the Grail's position and contest state, and Decoy arrows (`module/apps/canvas/overlay-layer.mjs:5-9`, `module/apps/canvas/overlay-layer.mjs:117-134`). Like the targeting layer, it reads from pure rules and draws without deciding.
 
-**Tokens** on the canvas carry three pieces of behaviour: level-aware clicking (only the level being viewed is interactive), visibility gated by concealment, and a chevron facing marker that tracks `system.facing` (`module/apps/canvas/token.mjs:1-26`). Token rotation is locked so artwork cannot be spun independently from the facing field (`module/engine/token-rotation.mjs:9-16`), and platform footprints are kept in sync with their token size (`module/engine/token-footprint.mjs:2-27`).
+**Tokens** on the canvas carry three pieces of behaviour: level-aware clicking (only the level being viewed is interactive), visibility gated by concealment, a chevron facing marker that tracks `system.facing` (`module/apps/canvas/token.mjs:1-26`), and a frame in the colour of its Faction (`refreshSide`), because both sides may field the same Servant with the same picture. A Disguise shows the copied Unit's side. Token rotation is locked so artwork cannot be spun independently from the facing field (`module/engine/token-rotation.mjs:9-16`), and platform footprints are kept in sync with their token size (`module/engine/token-footprint.mjs:2-27`).
 
 ## Where it lives
 
@@ -19,6 +19,7 @@ The **overlay layer** is always-on, rendering persistent board context. It draws
 | `module/apps/canvas/target-region.mjs` | Creating, discarding, and sweeping transient targeting regions |
 | `module/apps/canvas/target-review.mjs` | Confirmation dialog: deselect caught units, re-aim, or cancel |
 | `module/apps/canvas/overlay-layer.mjs` | Persistent overlays: ZON rings, threat ranges, Master protection, platform footprints, Grail, Decoy arrows |
+| `module/apps/canvas/rival-hand.mjs` | Whose hand over the board is a rival's, and the five ways in it is kept out of |
 | `module/apps/canvas/token.mjs` | Token placeable: level-aware clicking, visibility by concealment, facing chevron |
 | `module/engine/token-rotation.mjs` | Locking artwork rotation on new and existing tokens |
 | `module/engine/token-sync.mjs` | Finding live token documents across all scenes |
@@ -36,6 +37,8 @@ The targeting session dispatches to one of five interactions (and a sixth, mode 
 **Mode B — free placement** (`module/apps/canvas/targeting-layer.mjs:354-411`). The target area moves with the pointer inside a dimmed range overlay that shows where legal placements are reachable. Hover a panel to see if it is legal, Enter to confirm. Used when the anchor is `withinRange`. A legal-but-catastrophic placement (a Grail in the area) requires a second click to confirm (`module/apps/canvas/targeting-layer.mjs:394-407`).
 
 **Mode C — unit picker** (`module/apps/canvas/targeting-layer.mjs:413-461`). Every unit in `options` is dimly highlighted on the board, the legal ones cycle with Tab, and clicking or Enter selects. Used when the anchor is `targetUnit` or `fieldEdge`, the two that name a Unit. `fieldEdge` (Doomsday Come's drag) used to fall to mode D, which offered one empty placement; the resolver answered *"Choose a target."* and the session closed at once with *"No legal targets"*, so the drag could not be aimed from the interface (#180). `legalPlacements` now offers every Unit for it, as for `targetUnit`, and the resolver's own distance to the area decides which are legal. An area that covers no panels is refused with a reason instead of throwing. The area's own isolation does not apply to an anchor measured from its edge: the drag pulls enemies in from outside, and `resolveTargets` step 4c skips the field a `fieldEdge` anchor names (Ch. 20).
+
+When nothing is legal the session closes with one notice (`reportNothingLegal`): the reasons of the nearest rivals first and of the caster's own side last (`nearestFirst`), three at most. It replaces the last such notice and goes away by itself; five presses used to leave five of them over the board.
 
 **Mode D — auto-resolve** (`module/apps/canvas/targeting-layer.mjs:300-304`). No user interaction. Used for anchors that resolve to exactly one placement (e.g. `self`).
 
@@ -66,14 +69,22 @@ The overlay layer redraws when a token is selected, hovered, or when an `fgt.inv
 - **Threat ranges** (`module/apps/canvas/overlay-layer.mjs:280-290`): drawn around a hovered unit's panel, showing every panel it can reach with an attack (`module/apps/canvas/overlay-layer.mjs:289`).
 - **Master protection** (`module/apps/canvas/overlay-layer.mjs:307-313`): drawn around a selected or hovered Master, showing the radius in which their Servants gain protection.
 - **Platform footprints** (`module/apps/canvas/overlay-layer.mjs:147-161`): drawn with a level badge, always visible. Two platforms at different levels overlap on screen but do not interact.
-- **Grail** (`module/apps/canvas/overlay-layer.mjs:173-180`): drawn when materialized, red if contested, gold if uncontested.
+- **Grail** (`module/apps/canvas/overlay-layer.mjs#cup`): a gold cup on its panel once it is there, inside the outline of its Area, red if contested and gold if not. Only the outline was drawn before 2026-12-25, and no player could tell which panel held the Grail.
 - **Decoy arrows** (`module/apps/canvas/overlay-layer.mjs:192-207`): drawn from a Decoy'd unit toward its source, making an otherwise invisible constraint visible.
+
+**A rival's hand is not drawn (2026-12-25).** Foundry sends every player's cursor, ruler, pings, targets and the path of a token being
+dragged to every board, so in a closed-information War each side read what the other was weighing, in the dark too.
+`rival-hand.mjs#isRivalHand` asks both Factions and the War Rule, and the controls layer, the token layer and the User refuse a
+rival's. An ally's hand, the GM's board, a Watcher's, and a War with the information open are as they were. It hides what is drawn:
+the activity still reaches the client.
 
 ### Token behaviours
 
 **Level-aware clicking** (`module/apps/canvas/token.mjs:63-86`). A platform is a 9×9 token, and its hit area covers eighty other panels. The rule is: you interact with the floor you are looking at. Only tokens on the currently viewed level accept clicks; tokens on other levels are visually distinguished but not interactive (`module/apps/canvas/token.mjs:6-26`).
 
 **Visibility by concealment** (`module/apps/canvas/token.mjs:113-128`). A unit with Presence Concealment is invisible to its enemies on the canvas. The visibility decision is made once per token per frame in the getter `isVisible`, reading the unit's faction and held effects (`module/apps/canvas/token.mjs:113-128`).
+
+**A Watcher sees the whole board** (`module/documents/index.mjs#FGTScene`). A User with `flags.fgt.watcher` holds no Unit, so Foundry gave them no sight: a black board and no token (seen live, 2026-12-24). On their client alone the Scene reads as one without token vision. What the rules hide stays hidden: `isVisible` still asks `hiddenFromViewer`, whose viewer with no Faction sees no concealed Unit and no feigned defeat.
 
 **Facing chevron** (`module/apps/canvas/token.mjs:134-219`). Every unit carries `system.facing` — one of eight compass points. A chevron is drawn on the token at the facing direction, updated whenever the actor changes or the token is redrawn. The facing field is read when an attack lands to decide whether it came from behind (`module/apps/canvas/token.mjs:135-141`).
 
@@ -97,7 +108,7 @@ The overlay layer redraws when a token is selected, hovered, or when an `fgt.inv
 
 7. **Concealment is invisible to render until checked.** Presence Concealment is not a status or an effect badge; it is a getter checked on every visibility test. An enemy seeing a concealed unit sees it off-level or out of vision, never marked as concealed (`module/apps/canvas/token.mjs:113-128`).
 
-8. **A targeting session hands the canvas back.** `activate()` deactivates every other layer, so a session that only activates the TargetingLayer leaves the canvas there: no token can be controlled and the action bar closes until the player switches control groups and back. Every session that takes the layer (`pick`, `paintPanels`) does so through `#takeCanvas`, which remembers the layer that was active, and returns it in its `finally` through `#handCanvasBack` (the token layer when none was) (`module/apps/canvas/targeting-layer.mjs`, #165). `test/unit/targeting-layer-callsites.test.mjs` fails on any `activate()` without that pairing.
+8. **A targeting session hands the canvas back.** `activate()` deactivates every other layer, so a session that only activates the TargetingLayer leaves the canvas there: no token can be controlled and the action bar closes until the player switches control groups and back. Every session that takes the layer (`pick`, `paintPanels`) does so through `#takeCanvas`, which remembers the layer that was active, and returns it in its `finally` through `#handCanvasBack` (the token layer when none was) (`module/apps/canvas/targeting-layer.mjs`, #165). Leaving the token layer also releases every selected token, so the session selects them again: after each Attack the action bar and its End Turn were gone until a token was clicked (2026-12-24). `test/unit/targeting-layer-callsites.test.mjs` fails on any `activate()` without that pairing. Its keys (Escape, Enter, Space, Tab, the arrows) stop at the session (`apps/canvas/session-keys.mjs#sessionKey`): Foundry's own Escape opened the main menu over the board. None is taken while the player types.
 
 **Watching a field no actor has.** Token vision re-synced when `changes.system.effects` or `changes.system.suppressions` changed on an `updateActor`, and no actor has either field, so neither condition could fire (#104). An effect that moves Detect is an ActiveEffect: the create, update and delete hooks on ActiveEffect now re-sync the bearer's vision.
 

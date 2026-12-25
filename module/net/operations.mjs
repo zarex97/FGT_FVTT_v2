@@ -11,6 +11,8 @@
 import { validate as validateIntents } from "../engine/intents.mjs";
 import { unitActor } from "../engine/board.mjs";
 import { factionOfUser } from "../engine/intel-store.mjs";
+import { awayPlayerOf } from "../engine/player-wait.mjs";
+import { confirmEndTurn, mayEndTurn } from "../engine/end-turn.mjs";
 
 /**
  * Which intents a user may ask the GM to apply.
@@ -53,6 +55,20 @@ export function authorizeIntents(intents, userId, world = undefined) {
     }
   }
   return { allowed: true, reason: null };
+}
+
+/**
+ * Under the `clock` policy a question waits for its own player, and a teammate
+ * who owns the Unit too does not answer it (`engine/player-wait.mjs`).
+ *
+ * @param {object} unit an Actor
+ * @param {string} userId
+ * @returns {{allowed: false, reason: string}|null}
+ */
+function refusedForAway(unit, userId) {
+  const away = awayPlayerOf(unit);
+  if (!away || away.id === userId) return null;
+  return { allowed: false, reason: game.i18n.format("FGT.Await.OfflineRefused", { name: away.name }) };
 }
 
 /**
@@ -488,7 +504,7 @@ export const OPERATIONS = Object.freeze({
       if (!unit?.testUserPermission(user, "OWNER")) {
         return { allowed: false, reason: "Not your decision to make." };
       }
-      return { allowed: true, reason: null };
+      return refusedForAway(unit, userId) ?? { allowed: true, reason: null };
     },
     execute: async (payload) => {
       const { advanceAttack } = await import("../engine/attack.mjs");
@@ -524,7 +540,7 @@ export const OPERATIONS = Object.freeze({
       if (state?.state !== "counter") {
         return { allowed: false, reason: "That Process is not offering a Counter." };
       }
-      return { allowed: true, reason: null };
+      return refusedForAway(unit, userId) ?? { allowed: true, reason: null };
     },
     execute: async (payload) => {
       const { advanceAttack } = await import("../engine/attack.mjs");
@@ -588,6 +604,17 @@ export const OPERATIONS = Object.freeze({
    * declaration about the next Round and the document decides that, not the
    * caller.
    */
+  /** A player's word that their Faction's Turn may end (`engine/end-turn.mjs`). */
+  endTurn: {
+    authorize: (payload, userId) => {
+      const user = game.users.get(userId);
+      return mayEndTurn(game.combats.get(payload.combatId), user)
+        ? { allowed: true, reason: null }
+        : { allowed: false, reason: game.i18n.localize("FGT.EndTurn.NotYours") };
+    },
+    execute: async (payload, userId) => confirmEndTurn(game.combats.get(payload.combatId), userId),
+  },
+
   delayTurn: {
     authorize: (payload, userId) => {
       const user = game.users.get(userId);
@@ -736,7 +763,7 @@ export const OPERATIONS = Object.freeze({
     authorize: (_payload, userId) =>
       (game.users.get(userId)?.isGM
         ? { allowed: true, reason: null }
-        : { allowed: false, reason: "Only a GM may prompt another user." }),
+        : { allowed: false, reason: "Only the Overseer may prompt another user." }),
     execute: async (payload) => {
       const { FGTSocket } = await import("./socket.mjs");
       return FGTSocket.ask(payload.userId, payload.spec);

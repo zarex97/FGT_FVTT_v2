@@ -80,7 +80,7 @@ describe("explainDamage", () => {
 
   it("summarizes the headline the reader needs first", () => {
     expect(summary.total).toBe(409);
-    expect(summary.injury).toBe(true);
+    expect(summary.injury).toEqual({ rolled: null, lost: null });
     expect(summary.negatedBy).toBeNull();
   });
 
@@ -167,12 +167,12 @@ describe("a hit the barrier absorbs", () => {
   const absorbed = { total: 0, flags: { exceededInjuryThreshold: true, shieldAbsorbed: 176 } };
 
   it("reads the Injury decision, not the pipeline's pre-barrier flag", () => {
-    expect(explainDamage({ ...absorbed, injury: { roll: false, reason: "noDamage" } }).summary.injury).toBe(false);
-    expect(explainDamage({ ...absorbed, total: 150, injury: { roll: true, reason: "ok" } }).summary.injury).toBe(true);
+    expect(explainDamage({ ...absorbed, injury: { roll: false, reason: "noDamage" } }).summary.injury).toBeNull();
+    expect(explainDamage({ ...absorbed, total: 150, injury: { roll: true, reason: "ok", amount: 3, lost: 1 } }).summary.injury).toEqual({ rolled: 3, lost: 1 });
   });
 
   it("claims no Injury Roll for a hit that dealt nothing, before the decision lands", () => {
-    expect(explainDamage(absorbed).summary.injury).toBe(false);
+    expect(explainDamage(absorbed).summary.injury).toBeNull();
   });
 });
 
