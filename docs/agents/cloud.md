@@ -8,7 +8,7 @@ survives the session.
 |---|---|
 | Repo | `/home/user/FGT_FVTT_v2`, symlinked as `/opt/fvtt/workshop/Data/systems/fgt` |
 | Foundry | Grail Tactics' Workshop, built from `/home/user/grail-tactics` (14.371) on Node 26 (`/opt/node26`), port 30200, no Docker |
-| Data | `/opt/fvtt/workshop`, log in `/opt/fvtt/foundry.log` |
+| Data | `/opt/fvtt/workshop`, log in `/opt/fvtt/workshop.log` |
 | Foundry source for tests | `../grail-tactics/upstream`, 14.371 |
 | Browser | Playwright's headless Chromium, WebGL2 in SwiftShader |
 
@@ -17,7 +17,12 @@ survives the session.
 The environment's setup script is `tools/cloud/setup.sh`. Paste the whole file into the environment's
 settings (cloud environment menu in the session's title bar -> Edit -> Setup script); new sessions run it.
 It installs Node 26 at `/opt/node26` and three commands. `zarex97/grail-tactics` must be among the session's
-repositories: it is private and holds the server. Not yet run in a session (2026-12-25).
+repositories: it is private and holds the server. On 2026-12-25 it ran in
+a throwaway Ubuntu: set up twice, `fgt2026` pulled, started, stopped and pushed. Not yet run in a real session.
+
+An environment holds one script, and this one is shared with PF2e: paste this file followed by `build/cloud/setup-pf.sh`
+of `isaacsHBPF2e`. The two do not touch. PF2e keeps the licensed Foundry 14.364 on port 30000 with Node 24, its data in
+`/opt/fvtt/data` and its log in `/opt/fvtt/foundry.log`, so it still needs `foundryVTT_copy` and `foundry_license`.
 
 - `fvtt-up [world]` runs `npm run build`, builds Grail Tactics, links the system and starts the Workshop on that
   world (default `fgt2026`). Exit 2: the clone or the world is missing, or another

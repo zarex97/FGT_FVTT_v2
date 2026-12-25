@@ -47,7 +47,7 @@ REPO="${FGT_REPO:-/home/user/FGT_FVTT_v2}"
 GRAIL="${GRAIL_TACTICS_REPO:-/home/user/grail-tactics}"
 export GRAIL_HOME=/opt/fvtt
 DATA="$GRAIL_HOME/workshop"
-LOG=/opt/fvtt/foundry.log
+LOG=/opt/fvtt/workshop.log
 URL=http://localhost:30200
 
 if curl -s -o /dev/null "$URL/"; then
