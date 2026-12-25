@@ -12,12 +12,9 @@ wrong, what it does. The user chooses what to fix. A line leaves when its fix la
 - `module/config.mjs` : "The published fixed-operator fraction table" stands over nothing; the table is gone.
 - `module/data/misc.mjs`, `module/settings.mjs`, `module/engine/war.mjs` : name `rules/war-rules.mjs`, which is in `domain/`.
 
-## A player's console can act as the GM
+## Who asks, on the socket
 
-- `module/net/socket.mjs`, `#handleRequest` : takes who asks from the message (`msg.userId`). Foundry's server gives the true
-  sender beside it, and `#onReceive` drops it. A player who writes the GM's id in the message passes every authorizer.
-- `module/net/operations.mjs`, `createTargetRegion` : the authorizer asks only for the flag and grid shapes, and the GM then
-  creates the Region as it was sent, `behaviors` and all. A behaviour that runs a script would run as the GM made it.
+- `module/net/socket.mjs`, `module/net/operations.mjs` : issue #432.
 
 ## Settings and switches that do nothing
 
@@ -27,3 +24,30 @@ wrong, what it does. The user chooses what to fix. A line leaves when its fix la
   and `dice` say "Populated at `setup`" and never are. `gates` and `budgets` are read by nothing.
 - `module/engine/budget.mjs`, `maxima` : reads the setting `budgetMaxima`, which nothing registers, so it is always empty.
 - `module/net/operations.mjs`, `discoverRoll` : requested by nothing. Its test lists it as known dead.
+
+## Built, and called by nothing in `module/`
+
+Found by name over every file of `module/`, comments left out. Most have tests, so they pass and do nothing in play.
+
+- `module/rules/environment.mjs`, `civiliansNeeded` : Lunatic's own rule, two Civilians always on the board.
+  `module/rules/difficulty.mjs` says that it works.
+- `module/rules/summon-variant.mjs` : the whole file. `module/engine/summon.mjs` picks the form by lines of its own.
+- `module/rules/terrain.mjs` `terrainOnEntry`; `module/rules/effect-flow.mjs` `confusedAction`, `canSeeEffect`, `canUndo`;
+  `module/rules/environment.mjs` `grailState`, `territoryCreationAmplified`; `module/rules/relationships.mjs`
+  `sustainabilityCostOf`; `module/rules/counter.mjs` `counterOffer`; `module/rules/reactions.mjs` `reactionOptions`;
+  `module/rules/movement.mjs` `planMovement`, `occupantAt`; `module/rules/platforms.mjs` `attackRangeOf`;
+  `module/rules/war-setup.mjs` `drawPlan`; `module/rules/miss.mjs` `chanceFromDistance`; `module/rules/windows.mjs`
+  `isAbilityWindow`; `module/rules/control.mjs` `isCharmed`, `unitsControlledBy`; `module/rules/compulsion.mjs`
+  `compelledTargetsOf`; `module/rules/legality.mjs` `isBlocked`; `module/rules/explain.mjs` `explainRankComparison`,
+  `explainNotApplied`; `module/rules/effects/families.mjs` `unitHasFamily`; `module/rules/master-rank.mjs` `isRankless`.
+- `module/engine/` : `applier.mjs` `riderOptions`; `attack.mjs` `counterfactualAttack`; `combat-process.mjs` `beginCounter`;
+  `intel.mjs` `notebookState`, `openMarks`.
+- With no test either: `module/rules/bounded-fields.mjs` `interiorContributions`; `module/rules/ability-use.mjs`
+  `blockedThisRound`; `module/rules/untouchable.mjs` `feignsDefeat`; `module/engine/contract.mjs` `conquestIntents`;
+  `module/engine/intel-store.mjs` `dossierOf`; `module/engine/invalidation-hooks.mjs` `canvasAuraIndex`;
+  `module/engine/summoning.mjs` `scaledCooldown`; and in `module/domain/enums.mjs` `LUCK_CHECKS`, `COMBAT_STEPS`,
+  `SCHEDULER_PHASES`, `NP_TAG_ORDINAL`, `CONTRACT_STATES`, `PARAMETER_SET`, `UNIT_KIND_SET`, `COMPONENT_SET`.
+
+## Written out twice
+
+- `NP_TAG_SCALE` stands in `module/domain/enums.mjs` and in `module/rules/np-scale.mjs`. A File Clause now holds them equal.

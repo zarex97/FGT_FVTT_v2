@@ -5,7 +5,7 @@ import { parse } from "acorn";
 
 const JS = [".mjs", ".js", ".cjs"];
 /** Bundles of other people's code, or of files that stand here themselves. They are described, never parsed. */
-const BIG = 300_000;
+const BIG = 1_000_000;
 
 /** The fingerprint a doc carries. Line ends do not count: git writes them its own way on each system. */
 export const fingerprint = (bytes) => createHash("sha256").update(bytes.includes(0) ? bytes : bytes.toString("utf8").replace(/\r\n/g, "\n")).digest("hex").slice(0, 16);

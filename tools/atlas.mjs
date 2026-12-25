@@ -150,6 +150,7 @@ async function main([ask, ...paths]) {
   for (const w of wrong) console.error(w);
   const clauses = atlas.pairs.flatMap((p) => p.twin.clauses);
   const open = pendingText(atlas).split("\n").length - 2;
+  for (const s of atlas.sources.values()) if (s.bundle) console.log(`not read for links, a bundle: ${s.path}`);
   console.log(`${atlas.files.length} files, ${atlas.links.length} links, ${atlas.pairs.length} docs, ${clauses.length} File Clauses, ${clauses.filter((c) => c.checks.every((k) => k.kind === "read")).length} for a reader only, ${open} pending lines, ${wrong.length} problems`);
   if (wrong.length) process.exitCode = 1;
 }

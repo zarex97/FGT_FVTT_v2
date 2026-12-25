@@ -1722,7 +1722,7 @@ F	module/net/operations.mjs	system	782	b82e4de58b3c01ec	module/net/operations.mj
 F	module/net/socket.mjs	system	369	ae86acf2f4eb51be	module/net/socket.mjs.md	`FGTSocket`: asks the GM to do something, asks one user a question, and tells everybody an event, over Foundry's socket.
 F	module/rules/ability-use.mjs	system	803	c15cfdedeba9d630	-	-
 F	module/rules/actions.mjs	system	458	caa890cbd81b84c9	-	-
-F	module/rules/aura-grants.mjs	system	65	e188069e7a69322f	-	-
+F	module/rules/aura-grants.mjs	system	65	e188069e7a69322f	module/rules/aura-grants.mjs.md	Which Units should hold an effect because an aura gives it, and which should lose one.
 F	module/rules/aura-index.mjs	system	157	ce4e5e976619e141	-	-
 F	module/rules/auras.mjs	system	492	3a9151e62de9a204	-	-
 F	module/rules/authoring/ability.mjs	system	206	756c53886989ea23	-	-
@@ -1734,79 +1734,79 @@ F	module/rules/authoring/phases.mjs	system	348	aff45bc24eddfb3b	-	-
 F	module/rules/authoring/predicates.mjs	system	131	2b45e461c58ca6f3	-	-
 F	module/rules/authoring/requirements.mjs	system	227	7b23753c4e443fbe	-	-
 F	module/rules/authoring/timing.mjs	system	115	d64425bf1ae70328	-	-
-F	module/rules/await-policy.mjs	system	110	83f5c6a62ac86d47	-	-
+F	module/rules/await-policy.mjs	system	110	83f5c6a62ac86d47	module/rules/await-policy.mjs.md	What is decided for a player who does not answer: always the choice that spends nothing.
 F	module/rules/bloodmarks.mjs	system	136	98d07aa746a9c776	-	-
-F	module/rules/bonds.mjs	system	62	a94ac45616630e09	-	-
+F	module/rules/bonds.mjs	system	62	a94ac45616630e09	module/rules/bonds.mjs.md	What the board knows of an Item another Unit bound to its holder, such as Avalon inside a Master.
 F	module/rules/bounded-fields.mjs	system	1671	3a8094d16df010f2	-	-
 F	module/rules/budget.mjs	system	777	b2b5722869c52f8e	-	-
-F	module/rules/bug-space.mjs	system	115	7f8d90d183e438c0	-	-
+F	module/rules/bug-space.mjs	system	115	7f8d90d183e438c0	module/rules/bug-space.mjs.md	Kazuradrop's Bug Space: who is held off the board, how many fit, and where they land when forced out.
 F	module/rules/card-visibility.mjs	system	283	bde69595f0036b69	-	-
 F	module/rules/checks.mjs	system	522	679e74384b26f5bf	-	-
-F	module/rules/checks/branches.mjs	system	56	d06f55b80321a3f8	-	-
+F	module/rules/checks/branches.mjs	system	56	d06f55b80321a3f8	module/rules/checks/branches.mjs.md	Picks the branch of a check phase by what the target is, and says whether a branch holds another check.
 F	module/rules/command-spells.mjs	system	615	80d78b544f448573	-	-
 F	module/rules/compulsion.mjs	system	366	e063738152897d44	-	-
 F	module/rules/concealment.mjs	system	399	424d8038d97b0e01	-	-
 F	module/rules/contract.mjs	system	312	95ab545edb37101d	-	-
 F	module/rules/control.mjs	system	218	178707f04101e4cf	-	-
-F	module/rules/cooldown-riders.mjs	system	41	a0102137a706d6f7	-	-
+F	module/rules/cooldown-riders.mjs	system	41	a0102137a706d6f7	module/rules/cooldown-riders.mjs.md	Splits a cooldown phase on an attack: changes on the target run for each defender, changes on the caster once.
 F	module/rules/copy.mjs	system	171	2b3adf94207ef86c	-	-
 F	module/rules/costs.mjs	system	973	5bf0ddf549ff8b60	-	-
 F	module/rules/count.mjs	system	586	399d25ea2660ee12	-	-
 F	module/rules/counter.mjs	system	240	767e821afd9789c8	-	-
 F	module/rules/cover.mjs	system	182	78019d622d70114b	-	-
-F	module/rules/cs-namespacing.mjs	system	109	1e514842dd1b686a	-	-
-F	module/rules/cs-registry.mjs	system	64	f2ab971d18b635df	-	-
+F	module/rules/cs-namespacing.mjs	system	109	1e514842dd1b686a	module/rules/cs-namespacing.mjs.md	Command Spells by relationship: a Master's own, for any Servant, and those granted for one Servant only.
+F	module/rules/cs-registry.mjs	system	64	f2ab971d18b635df	module/rules/cs-registry.mjs.md	The Command Spells there are, by content id. Open by design: a module's pack may add more.
 F	module/rules/damage/dice-count.mjs	system	114	7d8ba9cc589e0b1a	-	-
 F	module/rules/damage/instances.mjs	system	152	2b93be7c1a1e3d55	-	-
 F	module/rules/damage/pipeline.mjs	system	2099	588082acd0364fe8	-	-
 F	module/rules/damage/riders.mjs	system	113	13570d3ba93f9240	-	-
-F	module/rules/delivery.mjs	system	95	53c221fbf89d183e	-	-
+F	module/rules/delivery.mjs	system	95	53c221fbf89d183e	module/rules/delivery.mjs.md	Whether an Attack is Ranged, Melee or Special: what its sheet states, else what its Range measures.
 F	module/rules/derived.mjs	system	312	ffe8aa5b049c14cc	-	-
-F	module/rules/desync.mjs	system	89	7fd6f5f6cb7f1808	-	-
-F	module/rules/difficulty.mjs	system	44	637a7d19da7c26e0	-	-
-F	module/rules/disguise.mjs	system	51	3f973840b1eb6915	-	-
-F	module/rules/effect-duration.mjs	system	46	596415b39390da58	-	-
+F	module/rules/desync.mjs	system	89	7fd6f5f6cb7f1808	module/rules/desync.mjs.md	A checksum of the board that every client must agree on, compared at each Round.
+F	module/rules/difficulty.mjs	system	44	637a7d19da7c26e0	module/rules/difficulty.mjs.md	What the War's difficulty takes out: damage modifiers at Beginner, the Luck Check at Beginner and Intermediate.
+F	module/rules/disguise.mjs	system	51	3f973840b1eb6915	module/rules/disguise.mjs.md	A Disguise: a Unit that looks like another to everybody but its owner and the GM. No rule reads it.
+F	module/rules/effect-duration.mjs	system	46	596415b39390da58	module/rules/effect-duration.mjs.md	Sets or lengthens the time left on named effects a Unit holds.
 F	module/rules/effect-flow.mjs	system	634	87650fdec053392a	-	-
 F	module/rules/effect-instance.mjs	system	160	67a116d4a198921c	-	-
-F	module/rules/effects/families.mjs	system	108	8ea0f899f32ec29b	-	-
+F	module/rules/effects/families.mjs	system	108	8ea0f899f32ec29b	module/rules/effects/families.mjs.md	Umbrella names for effects, such as Bind, declared by each member itself.
 F	module/rules/elements.mjs	system	3105	5cbc206dbac822f3	-	-
 F	module/rules/environment.mjs	system	800	774e11c3e29618d4	-	-
 F	module/rules/explain.mjs	system	328	5156df7ff2d3909a	-	-
 F	module/rules/facets.mjs	system	904	1a97086e1e4332d8	-	-
 F	module/rules/factions.mjs	system	160	865b4fe1b2bd4dc8	-	-
-F	module/rules/fields/pool.mjs	system	70	3536883a0b1cb3f1	-	-
-F	module/rules/form.mjs	system	108	97fd3a326527f2bc	-	-
+F	module/rules/fields/pool.mjs	system	70	3536883a0b1cb3f1	module/rules/fields/pool.mjs.md	Divides the Health a field drained between those it heals, never more than was drained.
+F	module/rules/form.mjs	system	108	97fd3a326527f2bc	module/rules/form.mjs.md	The form a Unit has taken: which abilities it keeps, who it then is, and which stats are replaced.
 F	module/rules/game-log.mjs	system	245	a66e9bcb863238a3	-	-
-F	module/rules/gather.mjs	system	73	4526fe0177e0b450	-	-
-F	module/rules/glass-game.mjs	system	91	8ac96c7141f437e1	-	-
+F	module/rules/gather.mjs	system	73	4526fe0177e0b450	module/rules/gather.mjs.md	Who may Gather for whose pool, and how much. The bar's offer and the press both ask here.
+F	module/rules/glass-game.mjs	system	91	8ac96c7141f437e1	module/rules/glass-game.mjs.md	The clock of Nursery Rhyme's Queen's Glass Game, and whom its rewind reaches.
 F	module/rules/granted.mjs	system	152	167915af51313727	-	-
 F	module/rules/history.mjs	system	167	56ff369bb31f70d7	-	-
-F	module/rules/home-base.mjs	system	134	bebb761f98172b34	-	-
+F	module/rules/home-base.mjs	system	134	bebb761f98172b34	module/rules/home-base.mjs.md	The panels of each Faction's Home Base when a War is set up.
 F	module/rules/identity.mjs	system	412	7fa2c777aff09185	-	-
-F	module/rules/injury.mjs	system	97	b188a5d28034db78	-	-
+F	module/rules/injury.mjs	system	97	b188a5d28034db78	module/rules/injury.mjs.md	Whether a hit calls for an Injury Roll, and the total when several hits share one.
 F	module/rules/intel.mjs	system	350	d435606d5a90673a	-	-
-F	module/rules/invalidation.mjs	system	131	395c258e74220017	-	-
+F	module/rules/invalidation.mjs	system	131	395c258e74220017	module/rules/invalidation.mjs.md	Which cached answers a change makes stale.
 F	module/rules/items.mjs	system	834	262e999fdd97ecf7	-	-
 F	module/rules/legality.mjs	system	139	37f27e26857504f7	-	-
 F	module/rules/linked-group.mjs	system	291	cc98e1ef4c999ed9	-	-
-F	module/rules/listed-abilities.mjs	system	109	99833e853cb10b85	-	-
-F	module/rules/mag-seal.mjs	system	64	091e6ad1bee23dbe	-	-
-F	module/rules/master-essence.mjs	system	102	a2b18f6baabe0bf6	-	-
+F	module/rules/listed-abilities.mjs	system	109	99833e853cb10b85	module/rules/listed-abilities.mjs.md	Enuma Elish's lists: fields it ends, abilities it seals on whoever it hits, and effects those abilities caused.
+F	module/rules/mag-seal.mjs	system	64	091e6ad1bee23dbe	module/rules/mag-seal.mjs.md	Mythos's MAG seal: attacks made of BA(MAG) alone are refused, and a combined one keeps only its STR part.
+F	module/rules/master-essence.mjs	system	102	a2b18f6baabe0bf6	module/rules/master-essence.mjs.md	How many Master Essences of each Rank a Faction may take, and why a draft is refused.
 F	module/rules/master-guard.mjs	system	145	a1256e2ccdf04e4a	-	-
-F	module/rules/master-rank.mjs	system	95	f7125d9296dea810	-	-
+F	module/rules/master-rank.mjs	system	95	f7125d9296dea810	module/rules/master-rank.mjs.md	A Master's tier, High, Low or Rankless, and what it buys.
 F	module/rules/miss.mjs	system	170	a7a492a1a886cbdf	-	-
 F	module/rules/modes.mjs	system	530	8f7a676f85d6a84a	-	-
 F	module/rules/movement.mjs	system	1490	1407949fc14c6682	-	-
-F	module/rules/named-units.mjs	system	65	09ed29aa3ee3eb03	-	-
+F	module/rules/named-units.mjs	system	65	09ed29aa3ee3eb03	module/rules/named-units.mjs.md	Who a Unit is by True Name, and which allies stand on its board, how far, and with what Attributes.
 F	module/rules/nameless-forest.mjs	system	135	93c3eb8abfce0fd1	-	-
 F	module/rules/normal-attack.mjs	system	164	42c7e211ff7dff3e	-	-
 F	module/rules/np-gate.mjs	system	158	cc3b28073bf30659	-	-
-F	module/rules/np-scale.mjs	system	84	49b86c9a1f241a32	-	-
+F	module/rules/np-scale.mjs	system	84	49b86c9a1f241a32	module/rules/np-scale.mjs.md	The rising scale of Noble Phantasm tags, and whether one reaches a threshold.
 F	module/rules/np-strength.mjs	system	244	b10de5e6aa197caf	-	-
 F	module/rules/options.mjs	system	908	890ed1393fa97d5b	-	-
-F	module/rules/ordering.mjs	system	121	6a4a7583df24e37a	-	-
-F	module/rules/periodic.mjs	system	76	9cfbcccaac86b740	-	-
-F	module/rules/phase-chance.mjs	system	38	5c865081d7c38dfb	-	-
+F	module/rules/ordering.mjs	system	121	6a4a7583df24e37a	module/rules/ordering.mjs.md	In which order rule elements apply, so that every client counts the same number.
+F	module/rules/periodic.mjs	system	76	9cfbcccaac86b740	module/rules/periodic.mjs.md	The damage an effect does over time, read from its own definition, and whether it is due at this Turn's end.
+F	module/rules/phase-chance.mjs	system	38	5c865081d7c38dfb	module/rules/phase-chance.mjs.md	The percent chance that a Skill's phase happens, which may grow with each earlier use or change with a condition.
 F	module/rules/platforms.mjs	system	1831	50aaa8919d38e3eb	-	-
 F	module/rules/predicate.mjs	system	279	f5a2c2a457436e42	-	-
 F	module/rules/preview.mjs	system	164	e2f1ab4c84fe2db5	-	-
@@ -1820,26 +1820,26 @@ F	module/rules/removal.mjs	system	234	a5b2cba0c899a500	-	-
 F	module/rules/revival.mjs	system	394	64df0d911e130295	-	-
 F	module/rules/roll-log.mjs	system	227	904b82f86127bc0f	-	-
 F	module/rules/roll-table.mjs	system	186	3da7ca37ca7f33da	-	-
-F	module/rules/schedule-claim.mjs	system	79	bfb68db596120625	-	-
+F	module/rules/schedule-claim.mjs	system	79	bfb68db596120625	module/rules/schedule-claim.mjs.md	The name of a Turn's or Round's boundary, and whether some connection has claimed it already.
 F	module/rules/setup-rolls-normal.mjs	system	181	d7c5cd35ee6955ef	-	-
 F	module/rules/setup-rolls.mjs	system	450	4f02878cca69e5df	-	-
-F	module/rules/skill-theft.mjs	system	104	e5771566dbbbb0ce	-	-
+F	module/rules/skill-theft.mjs	system	104	e5771566dbbbb0ce	module/rules/skill-theft.mjs.md	Insect Eater: the chance to take a Skill, which Skills can be taken, and which of two alike stands down.
 F	module/rules/snapshot.mjs	system	2895	d9d3b74cc3859884	-	-
 F	module/rules/stance.mjs	system	157	947df0209d65d358	-	-
 F	module/rules/summon-grants.mjs	system	161	ed3e7a43d7a59bba	-	-
-F	module/rules/summon-variant.mjs	system	47	8908b1e25174c9af	-	-
-F	module/rules/summons.mjs	system	48	0ab0b9ad6a653d31	-	-
-F	module/rules/swap.mjs	system	70	fecef416f44081b5	-	-
-F	module/rules/targeting/facing.mjs	system	113	56bb1dcc2d883042	-	-
-F	module/rules/targeting/orthogonal.mjs	system	94	9740bf7fb8a1e6c7	-	-
+F	module/rules/summon-variant.mjs	system	47	8908b1e25174c9af	module/rules/summon-variant.mjs.md	Which form a coin at the summon gives a Servant: 1 is heads.
+F	module/rules/summons.mjs	system	48	0ab0b9ad6a653d31	module/rules/summons.mjs.md	Which summons have reached the end of their time on the board.
+F	module/rules/swap.mjs	system	70	fecef416f44081b5	module/rules/swap.mjs.md	Where two Units who trade places land, also when one of them is large.
+F	module/rules/targeting/facing.mjs	system	113	56bb1dcc2d883042	module/rules/targeting/facing.mjs.md	Two questions few abilities ask, where the caster looks and what stands between, and from which side an attack comes.
+F	module/rules/targeting/orthogonal.mjs	system	94	9740bf7fb8a1e6c7	module/rules/targeting/orthogonal.mjs.md	The panels in front of a Unit, behind it, and to its left and right, by its facing.
 F	module/rules/targeting/resolve.mjs	system	1682	5eacaa426f683052	-	-
 F	module/rules/targeting/shapes.mjs	system	330	08f7bd35c2be71e1	-	-
 F	module/rules/targeting/vocabulary.mjs	system	210	81a2a0960b463b42	-	-
 F	module/rules/terrain.mjs	system	596	65bdd1a746b9a21a	-	-
 F	module/rules/tiers.mjs	system	191	9a86c7f1b4c2a573	-	-
-F	module/rules/unit-groups.mjs	system	34	b5b504e4e93f6ce7	-	-
-F	module/rules/untouchable.mjs	system	88	451cff217f31db31	-	-
-F	module/rules/use-failure.mjs	system	47	bb7cc458d2c5d48b	-	-
+F	module/rules/unit-groups.mjs	system	34	b5b504e4e93f6ce7	module/rules/unit-groups.mjs.md	The groups of Servants a sheet names without an Attribute for them: BB, and the Sakura Five.
+F	module/rules/untouchable.mjs	system	88	451cff217f31db31	module/rules/untouchable.mjs.md	Danzō's ghost: a Unit with Feigned Defeat that nothing but its own abilities reaches.
+F	module/rules/use-failure.mjs	system	47	bb7cc458d2c5d48b	module/rules/use-failure.mjs.md	Which chance to fail a use rolls against, and what a failure does afterwards.
 F	module/rules/use-record.mjs	system	171	06389beb72dab60c	-	-
 F	module/rules/war-setup.mjs	system	320	82f72e33c03ab73a	-	-
 F	module/rules/weak-point.mjs	system	215	2f57ec0c8d6dd674	-	-
@@ -3370,7 +3370,7 @@ F	test/unit/yan-qing-253-rulings.test.mjs	system	237	2ced053099d12a7b	-	-
 F	test/unit/zero-damage-riders.test.mjs	system	66	d289988557eaee6a	-	-
 F	test/unit/zon-penalty.test.mjs	system	92	6e5f630462efb3a8	-	-
 F	test/unit/zon.test.mjs	system	247	5810f686296c95a2	-	-
-F	tools/atlas.mjs	system	159	cd488da1090f4349	-	-
+F	tools/atlas.mjs	system	160	54db777948b7b687	-	-
 F	tools/build-lobby-manifest.mjs	system	22	1fca7d684b646978	-	-
 F	tools/build-packs.mjs	system	76	f6ebbdee56429e6b	-	-
 F	tools/capability.mjs	system	89	fc73d6c714b11e0a	-	-
@@ -3394,7 +3394,7 @@ F	tools/fgt-world.mjs	system	524	41c9bc5c1209960c	-	-
 F	tools/lib/atlas/docs.mjs	system	145	39c11c7674f5d565	-	-
 F	tools/lib/atlas/links.mjs	system	271	696ae07d3cf6e14e	-	-
 F	tools/lib/atlas/repo.mjs	system	10	e965ee3dee058db0	-	-
-F	tools/lib/atlas/source.mjs	system	152	a0a45dbea0240248	-	-
+F	tools/lib/atlas/source.mjs	system	152	0630d4d93dd1b480	-	-
 F	tools/lib/capabilities.mjs	system	644	3d47a3df558b7a4c	-	-
 F	tools/lib/cdp.mjs	system	84	eef6892acd00aa55	-	-
 F	tools/lib/clause-names.json	system	69	8e8bec14b4ec4b2d	-	-
@@ -4088,6 +4088,136 @@ L	module/engine/attack-riders.mjs	import	module/rules/predicate.mjs	39	test
 L	module/engine/attack-riders.mjs	late-import	module/engine/skill-use.mjs	149	-
 L	module/engine/attack-riders.mjs	say	lang/en.json	117,118,122,123,154,155,158,184,185,208,290	-
 L	module/engine/attack-riders.mjs	use	@foundry foundry.utils.escapeHTML	158,212,290	-
+L	module/engine/attack.mjs	flag	@flag collapse	1846,10317	setFlag
+L	module/engine/attack.mjs	flag	@flag counter	4953	setFlag
+L	module/engine/attack.mjs	flag	@flag cover	3201,3341	setFlag getFlag
+L	module/engine/attack.mjs	flag	@flag csPasses	5539	getFlag
+L	module/engine/attack.mjs	flag	@flag damage	4716,4804,4810,4903	setFlag
+L	module/engine/attack.mjs	flag	@flag defenderId	1490,2264	setFlag
+L	module/engine/attack.mjs	flag	@flag deferredAttack	10319,10338,10343	setFlag getFlag unsetFlag
+L	module/engine/attack.mjs	flag	@flag effects	4106,4427,4588,4717,4719,4811,4812,4907,4909,4991,5614	setFlag getFlag
+L	module/engine/attack.mjs	flag	@flag effectsBeforeDamage	4907,4908	getFlag setFlag
+L	module/engine/attack.mjs	flag	@flag injury	5866,5871,5900,5913,5944	setFlag getFlag
+L	module/engine/attack.mjs	flag	@flag kind	2575	getFlag
+L	module/engine/attack.mjs	flag	@flag log	3650,3710,3792,8059	getFlag
+L	module/engine/attack.mjs	flag	@flag names	1491	setFlag getFlag
+L	module/engine/attack.mjs	flag	@flag phaseEnded	4206,4207	getFlag setFlag
+L	module/engine/attack.mjs	flag	@flag process	1497,1506,1845,2036,2041,2085,2100,2223,2265,2296,2319,2512,2514,2543,2545,2576,2581,2606,2622,2625,2716,3248,3270,3293,3311,3330,4075,4109,4168,4199,4213,4217,4227,4250,4321,4374,4470,4501,4537,5221,5232,5549,5551,5570,5573,5645,5933,5960,8962,10316	getFlag setFlag
+L	module/engine/attack.mjs	flag	@flag result	4248,4377,4550,4574,4609,5646,5838,5969,6881,6910,6947	getFlag setFlag
+L	module/engine/attack.mjs	flag	@flag rungHeld	5557	setFlag
+L	module/engine/attack.mjs	flag	@flag windowPicks	9693,9709,9710	getFlag setFlag
+L	module/engine/attack.mjs	import	module/apps/chat/cards.mjs	70	renderAttackCard updateAttackCard
+L	module/engine/attack.mjs	import	module/domain/geometry.mjs	43	inAttackRangeBetween chebyshev chebyshevBetween occupiedPanels
+L	module/engine/attack.mjs	import	module/domain/health.mjs	61	currentHealth isUndamageable maxHealth
+L	module/engine/attack.mjs	import	module/domain/rank.mjs	41	Rank
+L	module/engine/attack.mjs	import	module/domain/tables.mjs	42	lookup
+L	module/engine/attack.mjs	import	module/engine/applier.mjs	64	applyIntents
+L	module/engine/attack.mjs	import	module/engine/ask.mjs	21	askOwner chooseFor
+L	module/engine/attack.mjs	import	module/engine/attack-preflight.mjs	86	attackPreflight abilityKind
+L	module/engine/attack.mjs	import	module/engine/board.mjs	25	currentBoard currentMoment unitFrom unitOf roundRecordOf unitActor
+L	module/engine/attack.mjs	import	module/engine/budget.mjs	79	*
+L	module/engine/attack.mjs	import	module/engine/combat-process.mjs	62	*
+L	module/engine/attack.mjs	import	module/engine/cooldown.mjs	33	cooldownFor alsoTriggered sharedAcrossGroup settleDelta
+L	module/engine/attack.mjs	import	module/engine/fields.mjs	106	regionSizedTargeting
+L	module/engine/attack.mjs	import	module/engine/intents.mjs	63	*
+L	module/engine/attack.mjs	import	module/engine/io.mjs	20,65	displaceToken worldIO
+L	module/engine/attack.mjs	import	module/engine/landing.mjs	71	landEffect landEntry
+L	module/engine/attack.mjs	import	module/engine/overpower-save.mjs	22	offerOverpowerSave saveOnCard
+L	module/engine/attack.mjs	import	module/engine/press-gate.mjs	87	pressGate offerable pressesAsAttack
+L	module/engine/attack.mjs	import	module/engine/public-ability.mjs	114	shownAbility shownAbilityRank
+L	module/engine/attack.mjs	import	module/engine/public-identity.mjs	103,109	publicSpeakerFor publicIdentityOf shownName shownNameById
+L	module/engine/attack.mjs	import	module/engine/scheduler.mjs	80	resolveDefeat pendingRolls fireEvent
+L	module/engine/attack.mjs	import	module/engine/shield.mjs	56	absorb refreshShield landBarrier ridersHeldBy
+L	module/engine/attack.mjs	import	module/engine/skill-use.mjs	34	cooldownChanges statChangeLine checkLine rollConcealmentBreak commandSpellCostIntents postCostCards
+L	module/engine/attack.mjs	import	module/engine/state-history.mjs	110	historyOf
+L	module/engine/attack.mjs	import	module/engine/terrain.mjs	82	paintTerrain removeTerrainType
+L	module/engine/attack.mjs	import	module/engine/war.mjs	113	warRule currentWar isWarGM warOfScene
+L	module/engine/attack.mjs	import	module/engine/weak-point.mjs	66	offerWeakPoint resolveWeakPoint weakPointIntents resolveObjectAim
+L	module/engine/attack.mjs	import	module/rules/ability-use.mjs	36	classifyAbility targetSpecFor dealsNoDamage effectSpecsOf windowUseKind reactionPlacement hasChannelPhase interruptedByDeclaration
+L	module/engine/attack.mjs	import	module/rules/bounded-fields.mjs	67	luckChecksBlocked
+L	module/engine/attack.mjs	import	module/rules/checks.mjs	27	evade luckCheck chance checkPlan critChance mergePlans pendingCheckRolls resolveCheck agilityTableAgainst
+L	module/engine/attack.mjs	import	module/rules/checks/branches.mjs	102	selectBranch isNestedCheck MAX_CHECK_DEPTH
+L	module/engine/attack.mjs	import	module/rules/concealment.mjs	99	reactionsRefused reactionRefusedByAgility aoeOutcome isConcealed concealmentProfile veiledFromAttacks CONCEALMENT_EFFECTS
+L	module/engine/attack.mjs	import	module/rules/cooldown-riders.mjs	35	splitCooldownRider
+L	module/engine/attack.mjs	import	module/rules/copy.mjs	32	effectivePhases
+L	module/engine/attack.mjs	import	module/rules/costs.mjs	85	resolveCosts additionalCostsFor
+L	module/engine/attack.mjs	import	module/rules/count.mjs	75,104	unitDistance criteriaMet declarationCriteria multiplierOf
+L	module/engine/attack.mjs	import	module/rules/counter.mjs	40	counterRedirect counterMustCatchAttacker counterRefusal
+L	module/engine/attack.mjs	import	module/rules/cover.mjs	55	coveringServantsFor coverFactor shoveDestination isCovering
+L	module/engine/attack.mjs	import	module/rules/damage/dice-count.mjs	48	thresholdFor damageFromDice thresholdModifiers
+L	module/engine/attack.mjs	import	module/rules/damage/instances.mjs	19	expandInstances damageBaseOf breakMultipliers
+L	module/engine/attack.mjs	import	module/rules/damage/pipeline.mjs	15	computeDamage computeDamageHits isNPAttack modifierSourceUnits usesBaseOptions injuryThresholdOf
+L	module/engine/attack.mjs	import	module/rules/damage/riders.mjs	18	inflictedEffectIds ridersFire successfullyAttacked
+L	module/engine/attack.mjs	import	module/rules/delivery.mjs	24	deliveryOf isDelivery
+L	module/engine/attack.mjs	import	module/rules/difficulty.mjs	69	luckChecksApply
+L	module/engine/attack.mjs	import	module/rules/effect-flow.mjs	72	entryOf
+L	module/engine/attack.mjs	import	module/rules/effect-instance.mjs	78	polarityOf
+L	module/engine/attack.mjs	import	module/rules/effects/families.mjs	77	spentFirstOf holdsFamily
+L	module/engine/attack.mjs	import	module/rules/elements.mjs	46	collectContributions
+L	module/engine/attack.mjs	import	module/rules/environment.mjs	97	mayAttackCivilian civilianKill inOwnHomeBase grailStrike atHomeAgainst
+L	module/engine/attack.mjs	import	module/rules/granted.mjs	54	GRANTS hasGranted
+L	module/engine/attack.mjs	import	module/rules/injury.mjs	83	injuryCheck injuryTotalsOf INJURY_STAT
+L	module/engine/attack.mjs	import	module/rules/items.mjs	84	meetsRequirement
+L	module/engine/attack.mjs	import	module/rules/listed-abilities.mjs	112	fieldsEndedBy struckAbilities causedBy
+L	module/engine/attack.mjs	import	module/rules/mag-seal.mjs	50	strPartUnderSeal
+L	module/engine/attack.mjs	import	module/rules/miss.mjs	44	missChance missSourceOf nullifiedBy PLAIN_MISS
+L	module/engine/attack.mjs	import	module/rules/normal-attack.mjs	49	normalAttackAt
+L	module/engine/attack.mjs	import	module/rules/np-strength.mjs	60	isStrongestNP isDamagingNP harmlessToSelf EXPECTED_ATTACK_ROLL
+L	module/engine/attack.mjs	import	module/rules/options.mjs	45	rollOptionsFor ownerOptionsOf
+L	module/engine/attack.mjs	import	module/rules/platforms.mjs	51	actionSourceFor turnPartnersOf attackSourceOf platformFactorsOf platformTierModifiers
+L	module/engine/attack.mjs	import	module/rules/predicate.mjs	47	test explain
+L	module/engine/attack.mjs	import	module/rules/preview.mjs	26	damageRange negationBounds
+L	module/engine/attack.mjs	import	module/rules/reactions.mjs	95	reactionAbilities allyReactions abilityFromOption abilitiesAtWindow windowSubject
+L	module/engine/attack.mjs	import	module/rules/registry.mjs	76	EffectRegistry
+L	module/engine/attack.mjs	import	module/rules/relations.mjs	74	relationOf
+L	module/engine/attack.mjs	import	module/rules/relationships.mjs	98	overpowerCheck resolveOverpower resolveUnderpower
+L	module/engine/attack.mjs	import	module/rules/removal.mjs	59	removalPlan pendingRemovalRolls selectorMatches removalCandidatesOf removalTargets
+L	module/engine/attack.mjs	import	module/rules/revival.mjs	57	identityOfProcess recordedAttack
+L	module/engine/attack.mjs	import	module/rules/roll-log.mjs	31	*
+L	module/engine/attack.mjs	import	module/rules/roll-table.mjs	73	tableFor rollsTable entriesFor rollFaces
+L	module/engine/attack.mjs	import	module/rules/snapshot.mjs	58	abilityRecordOf
+L	module/engine/attack.mjs	import	module/rules/targeting/facing.mjs	68	attackCone directionalEvade
+L	module/engine/attack.mjs	import	module/rules/targeting/resolve.mjs	23	resolveTargets pendingChoiceErrors measuredReach
+L	module/engine/attack.mjs	import	module/rules/terrain.mjs	81	terrainConversions
+L	module/engine/attack.mjs	import	module/rules/tiers.mjs	111	chosenTierView
+L	module/engine/attack.mjs	import	module/rules/use-record.mjs	105	emptyUseRecord noteFact useFacts declarationRecord
+L	module/engine/attack.mjs	import	module/rules/windows.mjs	91	NP_DECLARATION_WINDOW DAMAGE_STEP_WINDOW ALLY_DAMAGE_STEP_WINDOW COMBAT_PHASE_START_WINDOW DEFENDING_PHASE_START_WINDOW PROCESS_END_WINDOW windowsOf
+L	module/engine/attack.mjs	late-import	module/domain/geometry.mjs	8356	-
+L	module/engine/attack.mjs	late-import	module/engine/attack-riders.mjs	519,2655	-
+L	module/engine/attack.mjs	late-import	module/engine/auto-counter.mjs	2689,2707	-
+L	module/engine/attack.mjs	late-import	module/engine/bug-space.mjs	229,4881,7550,7840,9485	-
+L	module/engine/attack.mjs	late-import	module/engine/channel.mjs	600,721	-
+L	module/engine/attack.mjs	late-import	module/engine/command-spells.mjs	5529	-
+L	module/engine/attack.mjs	late-import	module/engine/concealment.mjs	4010,4019,6831	-
+L	module/engine/attack.mjs	late-import	module/engine/declaration-window.mjs	1721	-
+L	module/engine/attack.mjs	late-import	module/engine/defeat-card.mjs	463	-
+L	module/engine/attack.mjs	late-import	module/engine/dimension.mjs	6248	-
+L	module/engine/attack.mjs	late-import	module/engine/disguise.mjs	4798	-
+L	module/engine/attack.mjs	late-import	module/engine/feigned-defeat.mjs	246,6878	-
+L	module/engine/attack.mjs	late-import	module/engine/fields.mjs	2633,3923,4415,7063	-
+L	module/engine/attack.mjs	late-import	module/engine/follow-up.mjs	2652	-
+L	module/engine/attack.mjs	late-import	module/engine/form-range.mjs	1989	-
+L	module/engine/attack.mjs	late-import	module/engine/held-object.mjs	4705	-
+L	module/engine/attack.mjs	late-import	module/engine/intel.mjs	2408,2428,3400,9873	-
+L	module/engine/attack.mjs	late-import	module/engine/legion.mjs	4477	-
+L	module/engine/attack.mjs	late-import	module/engine/master-guard.mjs	1604	-
+L	module/engine/attack.mjs	late-import	module/engine/movement-hooks.mjs	1472	-
+L	module/engine/attack.mjs	late-import	module/engine/optional-costs.mjs	1708,4302,4776	-
+L	module/engine/attack.mjs	late-import	module/engine/platforms.mjs	3016	-
+L	module/engine/attack.mjs	late-import	module/engine/public-identity.mjs	1487	-
+L	module/engine/attack.mjs	late-import	module/engine/schedule.mjs	341	-
+L	module/engine/attack.mjs	late-import	module/engine/skill-use.mjs	330,809,824,1567,1951,1980,2166,2471,3531,4148,5803,7520,9619,9624,10493	-
+L	module/engine/attack.mjs	late-import	module/engine/stance.mjs	366	-
+L	module/engine/attack.mjs	late-import	module/engine/stolen-skills.mjs	4875	-
+L	module/engine/attack.mjs	late-import	module/engine/substitution.mjs	2261	-
+L	module/engine/attack.mjs	late-import	module/engine/teaching.mjs	2639	-
+L	module/engine/attack.mjs	late-import	module/rules/bounded-fields.mjs	1621,3922,7062	-
+L	module/engine/attack.mjs	late-import	module/rules/concealment.mjs	4011,4020,6832	-
+L	module/engine/attack.mjs	late-import	module/rules/np-scale.mjs	3014	-
+L	module/engine/attack.mjs	late-import	module/rules/swap.mjs	1464	-
+L	module/engine/attack.mjs	say	lang/en.json	171,425,1511,1723,1920,1921,2341,2364,2402,2479,2508,2517,3156,3161,3487,3491,3524,4130,4344,5129,5131,5136,5440,5441,5611,6143,6152,6261,6321,6324,7014,7294,7412,7427,7491,7572,7707,7752,7787,7814,8215,9459,9460,9489,9537,9539,9747,9767,9770,9932,9933,10178,10181,10186,10266,10268,10269,10272,10363,10435,10440,10529,10530,10550,10743,10758,10759,10765,10766,10815,10831,10858	-
+L	module/engine/attack.mjs	use	@foundry foundry.utils.escapeHTML	425,1512,1513,1921,4345,5135,10262,10743	-
+L	module/engine/attack.mjs	use	@foundry foundry.utils.randomID	1731,10754	-
 L	module/engine/aura-grants.mjs	hear	@hook combatStart	114	-
 L	module/engine/aura-grants.mjs	hear	@hook createItem	128	-
 L	module/engine/aura-grants.mjs	hear	@hook createToken	118	-
