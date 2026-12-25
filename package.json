@@ -13,7 +13,7 @@
     "test:watch": "vitest",
     "test:unit": "vitest run test/unit",
     "test:golden": "vitest run test/golden",
-    "lint": "eslint module tools test && node tools/check-layers.mjs && node tools/check-writes.mjs && node tools/check-public-names.mjs && node tools/check-offers.mjs && node tools/check-doc-refs.mjs",
+    "lint": "eslint module tools test && node tools/check-layers.mjs && node tools/check-writes.mjs && node tools/check-public-names.mjs && node tools/check-offers.mjs && node tools/check-doc-refs.mjs && node tools/atlas.mjs",
     "typecheck": "tsc -p jsconfig.json",
     "stage:yaml": "node tools/stage-to-yaml.mjs",
     "validate:content": "node tools/validate-content.mjs",
@@ -32,6 +32,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@foundryvtt/foundryvtt-cli": "^3.0.4",
+    "acorn": "^8.18.0",
     "eslint": "^9.15.0",
     "peggy": "^5.1.0",
     "sass": "^1.102.0",

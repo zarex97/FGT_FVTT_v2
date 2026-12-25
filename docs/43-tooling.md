@@ -182,3 +182,14 @@ one pointing into the archive.
   60 s ceiling are read off the source. Whether 60 s is generous or tight depends on world size and
   machine, and the only way to know is to run the smoke test against the largest world available and
   watch where `game.ready` actually lands.
+
+## The Atlas
+
+`docs/files/` holds a doc and a Twin of File Clauses for each file, and `MAP.tsv`, every file and every link between them:
+imports, templates, hooks, socket operations, flags, settings. `node tools/atlas.mjs` checks all of it and runs in
+`npm run lint`. It fails when a file changed and its doc was not read again, when a File Clause no longer holds, and when
+the map is not what the code shows. `node tools/atlas.mjs show <path>` prints one file's links both ways.
+
+It is being written folder by folder; `docs/files/PENDING.txt` lists what has no doc yet. How to read and keep it:
+`docs/files/README.md`. The five scripts under `tools/atlas.mjs` and `tools/lib/atlas/` are the same as in
+`zarex97/grail-tactics`, but for `repo.mjs`.
