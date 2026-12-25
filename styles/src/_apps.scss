@@ -1158,6 +1158,14 @@
 // `#ui-bottom` centres its children, which shrank the bar to its contents.
 #fgt-action-bar { align-self: stretch; }
 
+// The bar takes the middle 60% of the window, and core's chat box reaches into
+// that with the sidebar open, or on a narrow window: it lay over End Turn.
+// There it sits above the bar.
+body:has(.fgt-actionbar) {
+  &:has(#sidebar-content.expanded) #chat-notifications { margin-bottom: 16rem; }
+  @media (max-width: 1860px) { #chat-notifications { margin-bottom: 16rem; } }
+}
+
 .fgt-actionbar {
   @include plate(16px);
 
