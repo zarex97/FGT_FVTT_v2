@@ -1616,99 +1616,99 @@ F	module/engine/ask.mjs	system	194	ba4bfb204f202e10	-	-
 F	module/engine/attack-preflight.mjs	system	254	8f599f8da6fbfb99	-	-
 F	module/engine/attack-riders.mjs	system	306	6fade526c621d4f5	-	-
 F	module/engine/attack.mjs	system	10862	e7468d131c912eda	-	-
-F	module/engine/aura-grants.mjs	system	131	b7315fb1b7d4085b	-	-
-F	module/engine/auto-counter.mjs	system	171	af14bc062f81963b	-	-
+F	module/engine/aura-grants.mjs	system	131	b7315fb1b7d4085b	module/engine/aura-grants.mjs.md	Keeps an effect that an aura grants on the Units it reaches, and takes it from the rest.
+F	module/engine/auto-counter.mjs	system	171	af14bc062f81963b	module/engine/auto-counter.mjs.md	A queue of Counters that happen by themselves, such as Fragarach.
 F	module/engine/await-timeout.mjs	system	343	592982f2d630cd10	-	-
 F	module/engine/board.mjs	system	782	da72328eb0c55249	-	-
 F	module/engine/budget.mjs	system	296	b0a7f927e8d33536	-	-
 F	module/engine/bug-space.mjs	system	302	d77c81993e10755f	-	-
-F	module/engine/channel.mjs	system	172	3186597fe9de2630	-	-
+F	module/engine/channel.mjs	system	172	3186597fe9de2630	module/engine/channel.mjs.md	An ability that takes several Turns before it happens, such as raising the Hanging Gardens.
 F	module/engine/combat-process.mjs	system	857	c17674be26e6aa03	-	-
 F	module/engine/command-spells.mjs	system	689	73b089319047aff5	-	-
 F	module/engine/concealment.mjs	system	418	a0b445c07b3a1054	-	-
-F	module/engine/contract.mjs	system	167	ee1c533ad13a958f	-	-
+F	module/engine/contract.mjs	system	167	ee1c533ad13a958f	module/engine/contract.mjs.md	Tries a Contract: rolls what the rules ask, writes the outcome, and lists who could be contracted.
 F	module/engine/cooldown.mjs	system	440	d0b01b5992e2f24b	-	-
 F	module/engine/copy.mjs	system	442	d69504c40d801687	-	-
-F	module/engine/declaration-window.mjs	system	154	afd7009857f38f8b	-	-
-F	module/engine/defeat-card.mjs	system	106	f698a77dd3c1643c	-	-
+F	module/engine/declaration-window.mjs	system	154	afd7009857f38f8b	module/engine/declaration-window.mjs.md	The card before an attack begins, where the attacker's Master may buy more damage for all its targets.
+F	module/engine/defeat-card.mjs	system	106	f698a77dd3c1643c	module/engine/defeat-card.mjs.md	The cards of a defeat: who fell and by whom, what it paid, and which summons left.
 F	module/engine/dimension.mjs	system	871	432a1e21925d7a7f	-	-
-F	module/engine/disguise.mjs	system	64	25a003e1da733a27	-	-
+F	module/engine/disguise.mjs	system	64	25a003e1da733a27	module/engine/disguise.mjs.md	Ends a Disguise when one Attack takes 10% of its bearer's Max Health.
 F	module/engine/effect-applier.mjs	system	921	2a49a92e1d2c8910	-	-
-F	module/engine/effect-extension.mjs	system	145	a0972a63742e40ef	-	-
-F	module/engine/end-turn.mjs	system	127	19513fa30390c248	-	-
-F	module/engine/engine-ready.mjs	system	32	e5750f71a47348ad	-	-
+F	module/engine/effect-extension.mjs	system	145	a0972a63742e40ef	module/engine/effect-extension.mjs.md	Offers to pay for more time when an effect is about to end, such as the Shisarot Form for a Command Spell.
+F	module/engine/end-turn.mjs	system	127	19513fa30390c248	module/engine/end-turn.mjs.md	A Turn ends when every player of its side who is connected has said so.
+F	module/engine/engine-ready.mjs	system	32	e5750f71a47348ad	module/engine/engine-ready.mjs.md	A promise that resolves once all listeners of the engine are bound.
 F	module/engine/escape.mjs	system	173	7ad67a10bbf89b64	-	-
-F	module/engine/faction-ownership.mjs	system	118	1e432a86954be20f	-	-
+F	module/engine/faction-ownership.mjs	system	118	1e432a86954be20f	module/engine/faction-ownership.mjs.md	Gives the players of a Faction Foundry's ownership of its Units, and takes it from the others.
 F	module/engine/feigned-defeat.mjs	system	277	f183299aa5f8388c	-	-
 F	module/engine/field-report.mjs	system	199	e3e753a67ab63792	-	-
 F	module/engine/fields.mjs	system	2476	689f1e64e62ed272	-	-
 F	module/engine/follow-up.mjs	system	204	00bc06af69f4d25b	-	-
-F	module/engine/form-range.mjs	system	115	5d3364afac53f1c4	-	-
+F	module/engine/form-range.mjs	system	115	5d3364afac53f1c4	module/engine/form-range.mjs.md	The Gigantic Horror's Range, which grows while nobody is in reach, and the card of the Attack it owes.
 F	module/engine/game-log.mjs	system	230	533d7834da1c85f2	-	-
-F	module/engine/gather.mjs	system	123	bcc6c8642fc8e5de	-	-
-F	module/engine/glass-game.mjs	system	141	94cb3eac16f05251	-	-
-F	module/engine/gm-slot.mjs	system	133	efd9d630e3eba434	-	-
-F	module/engine/held-object.mjs	system	78	107bd2d961e189f7	-	-
+F	module/engine/gather.mjs	system	123	bcc6c8642fc8e5de	module/engine/gather.mjs.md	Gather: a Unit gives its Move and Attack to raise a pool of its own side, such as the Hanging Gardens' Construction.
+F	module/engine/glass-game.mjs	system	141	94cb3eac16f05251	module/engine/glass-game.mjs.md	Nursery Rhyme's rewind: gives Units back the state of some Turns ago.
+F	module/engine/gm-slot.mjs	system	133	efd9d630e3eba434	module/engine/gm-slot.mjs.md	Plays the last Turn of a Round, the GM's, when the table lets the clock answer for the GM.
+F	module/engine/held-object.mjs	system	78	107bd2d961e189f7	module/engine/held-object.mjs.md	Destroys an object a Unit holds, such as Prelati's Spellbook, and runs what follows.
 F	module/engine/hgob.mjs	system	467	77e05ac9b5a6fdc7	-	-
 F	module/engine/intel-store.mjs	system	218	58bdf7eee933d181	-	-
 F	module/engine/intel.mjs	system	824	c34284984915dbb7	-	-
 F	module/engine/intents.mjs	system	943	2b09870a238a2498	-	-
 F	module/engine/invalidation-hooks.mjs	system	196	1f1cd832fe998218	-	-
 F	module/engine/io.mjs	system	2485	85ebb101de4dd111	-	-
-F	module/engine/item-report.mjs	system	48	b9f7fab852bd6883	-	-
+F	module/engine/item-report.mjs	system	48	b9f7fab852bd6883	module/engine/item-report.mjs.md	Says on a card that an Item was picked up, or refused.
 F	module/engine/items.mjs	system	206	ad56fd223aa9273d	-	-
 F	module/engine/landing.mjs	system	795	39ab146b1e8d814a	-	-
 F	module/engine/legion.mjs	system	518	f9c59e5a7acb8f31	-	-
-F	module/engine/level-exit.mjs	system	84	ac57a9cebaf8492b	-	-
+F	module/engine/level-exit.mjs	system	84	ac57a9cebaf8492b	module/engine/level-exit.mjs.md	Moves a client to another Level when the one it looks at is deleted.
 F	module/engine/listeners.mjs	system	148	67ea07644a965070	-	-
 F	module/engine/marks.mjs	system	306	3eb27fb83a525002	-	-
 F	module/engine/master-essence.mjs	system	257	976947ac08b3e791	-	-
-F	module/engine/master-guard.mjs	system	110	0ecf379cb110de1e	-	-
+F	module/engine/master-guard.mjs	system	110	0ecf379cb110de1e	module/engine/master-guard.mjs.md	When an Attack is aimed at a guarded Master, a Servant may take it.
 F	module/engine/modes.mjs	system	250	c563f169a5ac1254	-	-
 F	module/engine/movement-hooks.mjs	system	1229	dafd032ad5320e0c	-	-
 F	module/engine/nameless-forest.mjs	system	184	5a80ec2dd0a87280	-	-
-F	module/engine/notebook.mjs	system	86	483addd0f346ef30	-	-
+F	module/engine/notebook.mjs	system	86	483addd0f346ef30	module/engine/notebook.mjs.md	Writes one page for each thing a player has learned.
 F	module/engine/opening-choice.mjs	system	324	7bd4cf36d2104076	-	-
 F	module/engine/optional-costs.mjs	system	279	e1fdd12055d64b01	-	-
-F	module/engine/overpower-save.mjs	system	74	a900aabd44875071	-	-
-F	module/engine/passenger-seat.mjs	system	103	cb9aacaa2c9389b7	-	-
+F	module/engine/overpower-save.mjs	system	74	a900aabd44875071	module/engine/overpower-save.mjs.md	Offers a Master a Luck Check before the coin that could defeat it.
+F	module/engine/passenger-seat.mjs	system	103	cb9aacaa2c9389b7	module/engine/passenger-seat.mjs.md	Carries a Master along when its Servant has moved, by a drag or a ride.
 F	module/engine/platforms.mjs	system	1009	f75b11f488b5dbda	-	-
 F	module/engine/player-wait.mjs	system	259	a5e8d84624e77c71	-	-
-F	module/engine/press-gate.mjs	system	144	cc3a69ec57f5a02a	-	-
+F	module/engine/press-gate.mjs	system	144	cc3a69ec57f5a02a	module/engine/press-gate.mjs.md	Would a press of this ability be let through now? The press and every offer ask this one function.
 F	module/engine/public-ability.mjs	system	224	4df6ac3f49533da5	-	-
-F	module/engine/public-identity.mjs	system	129	460d96d51f0b72c3	-	-
-F	module/engine/queued-ends.mjs	system	116	89d60d23f5b1891a	-	-
-F	module/engine/revival-report.mjs	system	102	455c809d2879dc4e	-	-
+F	module/engine/public-identity.mjs	system	129	460d96d51f0b72c3	module/engine/public-identity.mjs.md	What everybody sees of a Unit: its public name and picture.
+F	module/engine/queued-ends.mjs	system	116	89d60d23f5b1891a	module/engine/queued-ends.mjs.md	Holds an End pressed in another's Turn until that Turn is over.
+F	module/engine/revival-report.mjs	system	102	455c809d2879dc4e	module/engine/revival-report.mjs.md	Says on a card that a Unit came back, or why it did not.
 F	module/engine/riding.mjs	system	210	daf1a92871d9884d	-	-
-F	module/engine/roll-adjust.mjs	system	60	8aa7dca737afbfd9	-	-
-F	module/engine/round-phase.mjs	system	80	8e303f494d0493d7	-	-
+F	module/engine/roll-adjust.mjs	system	60	8aa7dca737afbfd9	module/engine/roll-adjust.mjs.md	Lets a player move a roll their Unit has just made outside combat, by a granted amount (Hundred-Faced Hassan, up to 3).
+F	module/engine/round-phase.mjs	system	80	8e303f494d0493d7	module/engine/round-phase.mjs.md	Turns the Round to Day or Night, and tells every Unit that listens.
 F	module/engine/scene-levels.mjs	system	456	61e6774c8629330d	-	-
 F	module/engine/schedule.mjs	system	360	f9056fac4b764979	-	-
 F	module/engine/scheduler-hooks.mjs	system	947	d65e30f351c11391	-	-
 F	module/engine/scheduler.mjs	system	3123	7c862265d089db3a	-	-
-F	module/engine/scripts.mjs	system	67	1481c4450b44d651	-	-
-F	module/engine/seal-ends.mjs	system	141	ef91c75fdf2b0e27	-	-
+F	module/engine/scripts.mjs	system	67	1481c4450b44d651	module/engine/scripts.mjs.md	The closed list of scripts a sheet may name. Content can never bring code of its own.
+F	module/engine/seal-ends.mjs	system	141	ef91c75fdf2b0e27	module/engine/seal-ends.mjs.md	Ends the Skills that a Skill Seal ends at once, under the Revised text.
 F	module/engine/shield.mjs	system	248	a019b35d4eeec7cb	-	-
 F	module/engine/skill-use.mjs	system	3721	563f0f46b63314d3	-	-
-F	module/engine/stance.mjs	system	53	b0f8f77d0386a439	-	-
+F	module/engine/stance.mjs	system	53	b0f8f77d0386a439	module/engine/stance.mjs.md	Offers a Unit's owner a change of stance at a moment of an attack, such as Achilles getting off.
 F	module/engine/state-history.mjs	system	277	c2f0b4721ace5fa6	-	-
 F	module/engine/stolen-skills.mjs	system	252	049aa4a09050c6bf	-	-
-F	module/engine/substitution.mjs	system	139	7482df10f8d34224	-	-
+F	module/engine/substitution.mjs	system	139	7482df10f8d34224	module/engine/substitution.mjs.md	Gilles steps out of an Attack: pays a cooldown, moves up to 4, and leaves Horrors, one of which is hit instead.
 F	module/engine/summon.mjs	system	805	ee46a8a8a3b136eb	-	-
 F	module/engine/summoning.mjs	system	812	7812672c0caf230b	-	-
 F	module/engine/teaching.mjs	system	255	6ca5f4817b5db103	-	-
 F	module/engine/terrain.mjs	system	383	fc21a3d68b8d4d50	-	-
 F	module/engine/token-footprint.mjs	system	397	d3caeaeed5e5057f	-	-
-F	module/engine/token-image.mjs	system	104	7c76864ab5817a02	-	-
-F	module/engine/token-rotation.mjs	system	77	87722bff7855fbd0	-	-
-F	module/engine/token-sync.mjs	system	36	77092932f88be760	-	-
+F	module/engine/token-image.mjs	system	104	7c76864ab5817a02	module/engine/token-image.mjs.md	Puts the public picture of a Unit on its token and on every one already placed.
+F	module/engine/token-rotation.mjs	system	77	87722bff7855fbd0	module/engine/token-rotation.mjs.md	Keeps the picture of every token upright, since facing is a field of ours and Foundry's turning would show another way.
+F	module/engine/token-sync.mjs	system	36	77092932f88be760	module/engine/token-sync.mjs.md	Every live token of an actor, on every scene.
 F	module/engine/token-vision.mjs	system	222	3ae4ab56d26b09a7	-	-
 F	module/engine/transform.mjs	system	265	bbd8d7f569e8b628	-	-
 F	module/engine/true-name.mjs	system	199	46babcbd635fd692	-	-
-F	module/engine/turn-opening.mjs	system	31	ffc2935a59d31038	-	-
+F	module/engine/turn-opening.mjs	system	31	ffc2935a59d31038	module/engine/turn-opening.mjs.md	Opens a Turn for play: fills its side's pools, then takes off the mark that says it is not ready.
 F	module/engine/turn-order.mjs	system	186	70fc8996c01177d2	-	-
 F	module/engine/turn-report.mjs	system	330	a266c26afb5fcce1	-	-
-F	module/engine/vision.mjs	system	90	d6b2240cfe04c5d0	-	-
+F	module/engine/vision.mjs	system	90	d6b2240cfe04c5d0	module/engine/vision.mjs.md	Notes the first time one Unit sees another, and fires `unitFirstSeen`.
 F	module/engine/war-draft.mjs	system	201	16b691d1f63846ed	-	-
 F	module/engine/war-setup.mjs	system	637	b7c70798eae2d275	-	-
 F	module/engine/war.mjs	system	316	4d459923463ce65b	-	-

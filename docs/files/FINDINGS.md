@@ -113,3 +113,13 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 
 - `module/rules/targeting/resolve.mjs` : *"This Counter must include …"* says the attacker's board name, so a player who
   Counters a hidden Servant and misses it reads its True Name. Every other line there asks `shownNameOf`.
+- `module/engine/public-identity.mjs`, `shownNameById` : asks `game.actors`, not `unitActor`. For a summon, whose token holds an
+  actor of its own, it reads the world's copy: a name or a reveal changed on the token is not seen.
+
+## Two GMs at once
+
+- `module/engine/seal-ends.mjs` and `module/engine/vision.mjs` ask `game.user.isGM`, so with an assistant GM connected both
+  clients run them. A Skill Seal then posts two cards and starts a clock twice, and a first sighting fires twice.
+  `isWarGM` in `module/engine/war.mjs` is the question the other files ask.
+- `module/engine/vision.mjs` : the pairs it has claimed stay for as long as the page is open, so a new War with the same
+  actors, begun without a reload, would not fire their first sighting again.
