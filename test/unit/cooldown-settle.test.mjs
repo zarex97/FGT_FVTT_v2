@@ -18,6 +18,11 @@ import { withSubjects, prepareSubjects } from "../helpers/subject.mjs";
 beforeAll(async () => {
   globalThis.game ??= { settings: { get: () => 3 } };
   await prepareSubjects();
+  // The engine is loaded here too: the first test to need it paid for it out of its own five seconds.
+  // Inside a world, for its windows are built on Foundry's own classes.
+  await withSubjects([{ from: "medusa", id: "settleWarmUp0001" }], async () => {
+    await Promise.all([import("../helpers/process.mjs"), import("../../module/engine/attack.mjs")]);
+  });
 }, 120_000);
 
 const ability = (cooldown) => ({ id: "a", name: "A", system: { cooldown } });

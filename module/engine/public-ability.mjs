@@ -13,6 +13,7 @@ import { viewerKnowsIdentity } from "./intel.mjs";
 import { PUBLIC_TAG, publicTagOf, scrubbedText } from "../rules/public-ability.mjs";
 import { isIdentityRevealed } from "../rules/identity.mjs";
 import { currentWar, warRule } from "./war.mjs";
+import { unitActor } from "./board.mjs";
 
 /**
  * May the table read this Unit's abilities by name? Only a Servant has an identity
@@ -48,6 +49,31 @@ export function shownAbility(item) {
   // An ability on no Unit, or on a Unit with nothing to conceal.
   if (!item.parent || revealed(item.parent)) return item.name; // fgt-name-ok: the public name's own fallback
   return abilityTag(item);
+}
+
+/**
+ * What a line the whole table reads calls a rule's source, which the engine keeps as
+ * the name of the ability, or of the Unit, whose rule it is. The Round's end printed
+ * a hidden Servant's True Name: *"Assassin: Construction 24 → 30 (Semiramis)"*.
+ *
+ * The Unit the line is about is read first, then every other one: an aura's source is
+ * its bearer's. A source that names neither, an effect or a rule's own words, stays.
+ *
+ * @param {string} source
+ * @param {string} unitId the Unit the line is about
+ * @param {(actor: object) => string} nameOf a Unit's public name
+ * @returns {string}
+ */
+export function shownSource(source, unitId, nameOf) {
+  const all = [...(game.actors ?? [])];
+  const own = unitActor(unitId);
+  for (const actor of [own, ...all.filter((a) => a !== own && !revealed(a))]) {
+    if (!actor) continue;
+    const item = [...(actor.items ?? [])].find((i) => i.name === source); // fgt-name-ok: matched, and said by its tag
+    if (item) return shownAbility(item);
+    if (actor.name === source || actor.system?.trueName === source) return nameOf(actor); // fgt-name-ok: matched, never printed
+  }
+  return source;
 }
 
 /**
