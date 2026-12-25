@@ -115,6 +115,8 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
   Counters a hidden Servant and misses it reads its True Name. Every other line there asks `shownNameOf`.
 - `module/engine/public-identity.mjs`, `shownNameById` : asks `game.actors`, not `unitActor`. For a summon, whose token holds an
   actor of its own, it reads the world's copy: a name or a reveal changed on the token is not seen.
+- `module/engine/optional-costs.mjs`, `spend`, and `module/engine/follow-up.mjs` : a card the whole table reads prints the
+  ability's real name (`spec.source`), where every other line asks `shownAbility`. A concealed Servant is known by it.
 
 ## Two GMs at once
 
@@ -123,3 +125,11 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
   `isWarGM` in `module/engine/war.mjs` is the question the other files ask.
 - `module/engine/vision.mjs` : the pairs it has claimed stay for as long as the page is open, so a new War with the same
   actors, begun without a reload, would not fire their first sighting again.
+- `module/engine/modes.mjs`, `reconcileForcedModes` : asks `game.user.isGM` too, so a Mode that is forced on is said twice.
+  And a change that comes while it runs is not looked at again, as the check-then-act lesson asks.
+
+## Words written in the code, not in `lang/`
+
+- `module/engine/optional-costs.mjs` : *"… spends 1 × …"* and *"… available"*. `module/engine/modes.mjs`, `announce` :
+  *"… activated on … — a compulsion"*. `module/rules/budget.mjs`, `module/rules/movement.mjs` and
+  `module/rules/targeting/resolve.mjs` : every refusal they give.
