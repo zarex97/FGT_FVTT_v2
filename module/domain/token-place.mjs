@@ -1,6 +1,6 @@
 /**
  * @file Where a token stands, as stored.
- * @see docs/17-movement-engine.md
+ * @see docs/05-board-geometry.md
  *
  * Layer 1. A `TokenDocument`'s own `x`, `y`, `elevation`, `width` and `height`
  * follow its picture: while a token walks, Foundry writes every frame's place
