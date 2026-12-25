@@ -26,8 +26,8 @@ repositories: it is private and holds the server. Not yet run in a session (2026
 - `fvtt-world pull|push [world]` moves a world (default `fgt2026`) through the private repo
   `zarex97/fgt-worlds`. See *Moving the world* below.
 
-No licence key is used. Drive it with `FGT_PORT=30200` among the environment's variables. A world opened here moves
-to 14.371 and never goes back: paste this script only once the PC's true `fgt2026` is on Grail Tactics.
+No licence key is used, and the tools' default port is the Workshop's. The PC's true `fgt2026` has been on Grail
+Tactics since 2026-12-25, so the script may be pasted. The archive in `fgt-worlds` is older: push the PC's world first.
 
 ## No credit in a session's commits
 
@@ -75,16 +75,16 @@ In a session, `zarex97/fgt-worlds` must be among the session's repositories:
 Both refuse while the world is running (`/api/status` names it): `fvtt-down` first.
 `FGT_WORLDS`, `FGT_WORLDS_URL` and `FGT_WORLD_MODULES` override the clone, its remote and the modules.
 
-On the PC, from Git Bash in a clone of `fgt-worlds`, with Foundry closed:
+On the PC, from Git Bash in a clone of `fgt-worlds`, with the Workshop closed:
 
 ```bash
 # PC -> session
-tar -czf fgt2026.tgz -C "$LOCALAPPDATA/FoundryVTT/Data" worlds/fgt2026 modules/restored-keep-levels
+tar -czf fgt2026.tgz -C "$LOCALAPPDATA/GrailTactics/workshop/Data" worlds/fgt2026 modules/restored-keep-levels
 git add fgt2026.tgz && git commit -m "fgt2026 from the PC" && git push
 
 # session -> PC
-git pull && rm -rf "$LOCALAPPDATA/FoundryVTT/Data/worlds/fgt2026" \
-  && tar -xzf fgt2026.tgz -C "$LOCALAPPDATA/FoundryVTT/Data"
+git pull && rm -rf "$LOCALAPPDATA/GrailTactics/workshop/Data/worlds/fgt2026" \
+  && tar -xzf fgt2026.tgz -C "$LOCALAPPDATA/GrailTactics/workshop/Data"
 ```
 
 ## Things that bite

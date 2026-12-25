@@ -1,7 +1,7 @@
 /**
  * @file Where the live tools find their server, and how the Edition's Workshop is started and stopped.
  *
- * The one reader of the port. 30200 is Grail Tactics' Workshop (`zarex97/grail-tactics`, docs/plan/12-workshop.md): it
+ * The one reader of the port. 30200, the default since the switch of 2026-12-25, is Grail Tactics' Workshop (`zarex97/grail-tactics`, docs/plan/12-workshop.md): it
  * opens its one world by itself, has no setup screen, and is stopped by a POST with a key. Any other port is an
  * ordinary Foundry, started and shut down as before.
  */
@@ -12,7 +12,6 @@ import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const EDITION_PORT = 30200;
-const ORDINARY_PORT = 30000;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -21,7 +20,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  * @returns {{port: number, edition: boolean, base: string, workshop: string, isPage: Function, isGmPage: Function}}
  */
 export function hostFrom(env) {
-  const port = Number(env.FGT_PORT || ORDINARY_PORT);
+  const port = Number(env.FGT_PORT || EDITION_PORT);
   if (!Number.isInteger(port) || port < 1) throw new Error(`FGT_PORT must be a port number, not "${env.FGT_PORT}".`);
   const home = env.GRAIL_HOME
     ?? (process.platform === "win32" ? join(env.LOCALAPPDATA ?? "", "GrailTactics") : join(homedir(), "grail"));

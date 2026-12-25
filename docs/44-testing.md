@@ -242,7 +242,7 @@ Smoke tests load a real world in real Foundry using Chrome DevTools Protocol, op
 
 The test is invoked like so: `npm run check:smoke -- --world=fgt2026 --user=Gamemaster`. It needs two things the CI runners cannot provide (`tools/smoke-world.mjs:23-27`):
 
-1. Foundry running and serving the world (default `http://localhost:30000`, or the port in `FGT_PORT`).
+1. Foundry running and serving the world (default `http://localhost:30200`, or the port in `FGT_PORT`).
 2. Chrome started with a debugging port: `chrome.exe --remote-debugging-port=9222`.
 
 Smoke tests run locally before release, alongside `npm run check:release`. An uncaught exception anywhere in the launch sequence fails the run and prints its stack. This is the entire contract: **did the world come up?**

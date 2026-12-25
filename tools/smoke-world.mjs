@@ -26,7 +26,7 @@
  * GitHub's runners have no Foundry to point it at. It is a *local* gate, to be
  * run before tagging, alongside `npm run check:release`.
  *
- * 1. Foundry running and serving the world (default `http://localhost:30000`).
+ * 1. Foundry running and serving the world (default `http://localhost:30200`, Grail Tactics' Workshop).
  * 2. Chrome started with a debugging port:
  *
  *        chrome.exe --remote-debugging-port=9222 --user-data-dir=%TEMP%\chrome-foundry-debug
@@ -60,7 +60,7 @@ if (args.help || !args.world) {
   --world=<id>        REQUIRED. The world to launch, by id (its folder name).
   --user=<name>       The user to join as. Default: the first one available.
   --password=<pw>     That user's password, if it has one.
-  --url=<origin>      Where Foundry is. Default: http://localhost:$FGT_PORT, else 30000
+  --url=<origin>      Where Foundry is. Default: http://localhost:$FGT_PORT, else 30200
   --port=<n>          Chrome's remote debugging port. Default: 9222
   --timeout=<s>       How long to wait for a ready world. Default: 120
   --strict            Also fail if the system logs a console error.

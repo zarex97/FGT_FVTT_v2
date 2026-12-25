@@ -28,9 +28,10 @@
  *   node tools/fgt-world.mjs chrome:start        # the CDP-enabled browser
  *   node tools/fgt-world.mjs up [worldId]        # chrome + app + launch
  *
- * With `FGT_PORT=30200` it drives Grail Tactics' Workshop instead (`lib/foundry-host.mjs`): that server opens its world
- * by itself and has no setup screen, so `app:start` and `launch` wait for the world, `shutdown` and `app:stop` end the
- * process, and `rebuild` needs no browser. `join` is the same.
+ * By default it drives Grail Tactics' Workshop (`lib/foundry-host.mjs`), and all of the above is for an ordinary Foundry,
+ * named by `FGT_PORT=30000`. The Workshop opens its world by itself and has no setup screen, so `app:start` and
+ * `launch` wait for the world, `shutdown` and `app:stop` end the process, and `rebuild` needs no browser. `join` is the
+ * same.
  *
  * On Linux this is the VPS (docs/agents/vps.md): Foundry is the Node build
  * under the systemd unit `foundry`, and the debug Chrome is headless. Its

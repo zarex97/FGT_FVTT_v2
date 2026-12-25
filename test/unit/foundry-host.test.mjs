@@ -8,9 +8,9 @@ import { hostFrom, startWorkshop, stopWorkshop, waitForWorld } from "../../tools
 const page = (url) => ({ type: "page", url });
 
 describe("which server the live tools talk to", () => {
-  it("is ordinary Foundry until FGT_PORT names the Workshop", () => {
-    expect(hostFrom({})).toMatchObject({ port: 30000, edition: false, base: "http://localhost:30000" });
-    expect(hostFrom({ FGT_PORT: "30200" })).toMatchObject({ port: 30200, edition: true, base: "http://localhost:30200" });
+  it("is the Workshop unless FGT_PORT names an ordinary Foundry", () => {
+    expect(hostFrom({})).toMatchObject({ port: 30200, edition: true, base: "http://localhost:30200" });
+    expect(hostFrom({ FGT_PORT: "30000" })).toMatchObject({ port: 30000, edition: false, base: "http://localhost:30000" });
     expect(() => hostFrom({ FGT_PORT: "grail" })).toThrow(/FGT_PORT must be a port number/);
   });
 
