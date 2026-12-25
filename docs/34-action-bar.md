@@ -78,7 +78,8 @@ A row appears when: the viewer owns the unit being asked (most Reactions, Counte
 Two kinds of row come from no card: a question on the GM's own screen, for the GM, and *"Waiting for Ana (offline)"* for
 everybody, while a question that is on no card waits for an absent player ([Ch. 23](23-reactions.md)). They jump nowhere.
 The panel is titled *Awaiting you* only when a row is the viewer's to answer, else *Waiting*: a GM's list is the whole
-table's, and a teammate's question waits for its own player. A jump opens the chat tab first.
+table's, and is theirs only for a Unit no player answers for (`player-wait.mjs#playerAnswersFor`). A teammate's
+question waits for its own player. A jump opens the chat tab first.
 
 Rows are sorted by soonest deadline first, so a player with three prompts and one expiring in 4 seconds finds it immediately. Each row links to the chat card; clicking it jumps and flashes the card. The buttons and their refusal reasons live on the card, not here — a second set of buttons would be a second place to keep in step, and the first thing to fall out of step is the reason a button is disabled (`module/apps/hud/pending-panel.mjs:218-229`).
 
@@ -95,7 +96,7 @@ usable, its Master pays 20 Health"*. A Switch ON of a free NP mode asks the same
 
 2. **Master cost defaults dangerously.** `canUseAbility` defaults `master` to `null`, which reads as a Master with 0 Health and refuses every Master-cost ability. The bar must resolve it from the board, not trust the default (`module/apps/hud/action-bar.mjs:173-175`).
 
-3. **A Counter arms for a player, not a rung.** The bar is armed FOR the player so they need not wait to select the token — the bar opens, the abilities that could answer glow. Once armed, closing the bar on a canvas click would lose the prompt they are being asked to answer (`module/apps/hud/action-bar.mjs:88-90`).
+3. **A Counter arms for a player, not a rung.** The bar is armed FOR the player so they need not wait to select the token — the bar opens, the abilities that could answer glow. Once armed, closing the bar on a canvas click would lose the prompt they are being asked to answer (`module/apps/hud/action-bar.mjs:88-90`). A GM's bar arms only for a Unit no player answers for: arming it for every Counter selected each asked Unit in the GM Window (`module/apps/chat/cards.mjs#armCounterRung`).
 
 4. **The pending panel shows only what this viewer can answer.** Ownership, GM status, and Command Spell access are the three gates. A row visible means this viewer has business with it — either they own it or they can spend into it (`module/apps/hud/pending-present.mjs:42-69`).
 

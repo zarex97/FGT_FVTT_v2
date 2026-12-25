@@ -72,6 +72,19 @@ export function awayPlayerOf(actor) {
   return user && !user.active ? user : null;
 }
 
+/**
+ * Whether a player answers for this Unit, so the GM's own screen is not turned
+ * to it: its player under `clock`, there or not, else any owner who is here.
+ *
+ * @param {object|null} actor
+ * @returns {boolean}
+ */
+export function playerAnswersFor(actor) {
+  if (!actor) return false;
+  if (answersByClock()) return playerOf(actor) !== null;
+  return game.users.some((u) => u.active && !u.isGM && actor.testUserPermission(u, "OWNER"));
+}
+
 /** How long one question may wait for an absent player in all, in milliseconds. */
 export function awayCapMs() {
   return Math.max(0, Number(warRule("offlinePauseCap")) || 0) * 1000;

@@ -87,6 +87,19 @@ describe("the GM's slot", () => {
   }, 15_000);
 });
 
+describe("the Gigantic Horror's swing (live)", () => {
+  it("hits every Unit in its 3x3, not the nearest alone", async () => {
+    const beside = { ...foe(3), id: "beside", panel: { i: 3, j: 4 } };
+    const outside = { ...foe(5), id: "outside" };
+    await withSubjects([horror, foe(3), beside, outside], async ({ world: w }) => {
+      void w.combat.passTurn({ to: "gm" });
+      await expect.poll(() => attacks(w).length, { timeout: 4000 }).toBe(2);
+      expect(attacks(w).map((m) => m.getFlag("fgt", "defenderId")).sort()).toEqual(["beside", "foe"]);
+      await w.combat.passTurn({ to: "A" });
+    }, opts("clock"));
+  }, 15_000);
+});
+
 describe("a Unit the GM drives (#422)", () => {
   it("owes its old Faction's Turn no Attack", async () => {
     const ally = {

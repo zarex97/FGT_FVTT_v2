@@ -14,6 +14,7 @@ import { cardFor, skillEffectsFor, redactBreakdown, effectLine } from "../../rul
 import { countdownFor } from "../../engine/await-timeout.mjs";
 import { pendingPrompt, didHit, isComplete, PROMPTS, windowFor, rungOptions } from "../../engine/combat-process.mjs";
 import * as process from "../../engine/combat-process.mjs";
+import { playerAnswersFor } from "../../engine/player-wait.mjs";
 import { mastersAsked, processOffers, teleportDestinations } from "../../engine/command-spells.mjs";
 import { publicIdentityOf, publicSpeakerFor } from "../../engine/public-identity.mjs";
 import { currentBoard, luckOf, unitActor } from "../../engine/board.mjs";
@@ -707,7 +708,10 @@ function armCounterRung(message) {
   const onRung = state.state === "counter" && prompt?.kind === "counter";
   const actor = state.defenderId ? game.actors.get(state.defenderId) : null;
 
-  if (!onRung || !actor?.isOwner) {
+  // A GM owns every Unit. Each Counter offered to a player also selected that
+  // Unit on the GM's client, and left the GM looking through its eyes (M3, live).
+  const mine = actor?.isOwner && !(game.user.isGM && playerAnswersFor(actor));
+  if (!onRung || !mine) {
     // Only OUR rung disarms the bar. A card for somebody else's exchange
     // rendering behind us must not cancel the prompt we are answering.
     if (ActionBar.instance?.counter?.messageId === message.id) ActionBar.disarmCounter();

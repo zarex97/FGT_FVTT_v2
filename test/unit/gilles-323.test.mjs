@@ -812,8 +812,9 @@ describe("the Gigantic Horror's GM (GH.ctrl to GH.near, reading 12)", () => {
       expect(ids(resolveTargets(gaze, g, board, { unitId: GI, panel: g.panel, direction: "n", reach: "skill" })))
         .toContain("gillesCFoe000005");
       const swing = targetSpecFor(null, g.range, null, g);
-      expect(ids(resolveTargets(swing, g, board, { unitId: HORROR })))
-        .toEqual(expect.arrayContaining([HORROR, OTHER]));
+      const hit = ids(resolveTargets(swing, g, board, { unitId: HORROR }));
+      expect(hit).toEqual(expect.arrayContaining([HORROR, OTHER]));
+      expect(hit, "but himself (11g)").not.toContain(GI);
     }, WAR);
   });
 

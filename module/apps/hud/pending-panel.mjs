@@ -14,7 +14,7 @@
  */
 
 import { pendingRowsFor, noteRowsFor, soonestFirst } from "./pending-present.mjs";
-import { absencesWaited, gmQuestions } from "../../engine/player-wait.mjs";
+import { absencesWaited, gmQuestions, playerAnswersFor } from "../../engine/player-wait.mjs";
 import { pendingPrompt, deserialize, rungKey, windowFor } from "../../engine/combat-process.mjs";
 import { countdownFor } from "../../engine/await-timeout.mjs";
 import { mastersAsked } from "../../engine/command-spells.mjs";
@@ -131,6 +131,7 @@ export class PendingPanel extends HandlebarsApplicationMixin(ApplicationV2) {
         unitImg: identity.img,
         kind: prompt.kind,
         owned: Boolean(asked) && actor.isOwner,
+        gmAnswers: Boolean(asked) && !playerAnswersFor(actor),
         countdown: asked ? this.#countdown(message) : { ms: until - Date.now(), label: formatCountdown(until - Date.now()) },
         offline: countdownFor(message)?.offline ?? null,
         commandSpells: masters,

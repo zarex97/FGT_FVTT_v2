@@ -71,8 +71,10 @@ async function swing(id) {
   if (!unit || unit.turnState?.attacked || !inReach(unit, board)) return;
   const target = nearestTo(unit, board);
   const { resolveAttack } = await import("./attack.mjs");
+  // `chosenIds` spares whoever it leaves out: the Horror's 3x3 hit the nearest alone (M3, live).
+  const placement = unit.normalAttack?.shape ? { unitId: target } : { unitId: target, chosenIds: [target] };
   try {
-    await resolveAttack({ attackerId: id, abilityId: null, placement: { unitId: target, chosenIds: [target] } });
+    await resolveAttack({ attackerId: id, abilityId: null, placement });
   } catch (err) {
     const doc = unitActor(id);
     await ChatMessage.create({

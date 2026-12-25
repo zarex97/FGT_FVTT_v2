@@ -63,8 +63,9 @@ export function pendingRowsFor(entries, viewer) {
       offline: e.offline ?? null,
       countdown: e.countdown ?? null,
       expired: (e.countdown?.ms ?? null) === 0,
-      // Whether this viewer is the one waited for.
-      forYou: !viewer?.isGM && !(mine && e.offline),
+      // Whether this viewer is the one waited for. A GM reads the whole table's
+      // questions and is waited for on those of a Unit no player answers for.
+      forYou: viewer?.isGM ? Boolean(e.gmAnswers) : !(mine && e.offline),
       isCounter: kind === "counter",
       commandSpells: spells,
     });
@@ -88,7 +89,7 @@ export function noteRowsFor({ questions, waits }, now) {
     const ms = until === null ? null : Math.max(0, until - now);
     return { text, countdown: ms === null ? null : { ms, label: formatCountdown(ms) }, expired: ms === 0 };
   };
-  return [...questions.map((q) => row(q.title, q.until)), ...waits.map((w) => row(w.text, w.until))];
+  return [...questions.map((q) => ({ ...row(q.title, q.until), forYou: true })), ...waits.map((w) => row(w.text, w.until))];
 }
 
 /**

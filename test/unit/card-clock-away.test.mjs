@@ -3,6 +3,7 @@
  * the cap.
  * @see module/engine/await-timeout.mjs, module/engine/player-wait.mjs, docs/23-reactions.md
  */
+import { readFileSync } from "node:fs";
 import { describe, it, expect, beforeAll } from "vitest";
 import { withSubjects, prepareSubjects } from "../helpers/subject.mjs";
 import { attachAwaitTimeouts, countdownFor } from "../../module/engine/await-timeout.mjs";
@@ -30,6 +31,30 @@ const attack = async (w) => {
   return { card, state: () => JSON.parse(card.getFlag("fgt", "process")).state };
 };
 const lines = (w) => [...w.messages.values()].map((m) => m.content ?? "").join("\n");
+
+describe("whose screen a Counter turns to its Unit", () => {
+  it("is not the GM's while a player answers for the Unit", async () => {
+    const { playerAnswersFor } = await import("../../module/engine/player-wait.mjs");
+    await withSubjects(field, async ({ world: w }) => {
+      expect(playerAnswersFor(w.actor("foe"))).toBe(true);
+      presence("p1", false);
+      expect(playerAnswersFor(w.actor("foe")), "waited for while away").toBe(true);
+      expect(playerAnswersFor(w.actor("drake")), "a Unit no player owns").toBe(false);
+      expect(playerAnswersFor(null)).toBe(false);
+    }, opts(300));
+    await withSubjects(field, async ({ world: w }) => {
+      expect(playerAnswersFor(w.actor("foe"))).toBe(true);
+      presence("p1", false);
+      expect(playerAnswersFor(w.actor("foe")), "under `ask` the GM answers for them").toBe(false);
+    }, opts(300, "ask"));
+  });
+
+  it("is asked before the bar is armed", () => {
+    const src = readFileSync("module/apps/chat/cards.mjs", "utf8");
+    const arm = src.slice(src.indexOf("function armCounterRung("), src.indexOf("ActionBar.armForCounter("));
+    expect(arm).toContain("!(game.user.isGM && playerAnswersFor(actor))");
+  });
+});
 
 describe("a Reaction whose player went away", () => {
   it("stands, names them, refuses a teammate, and runs on when they are back", async () => {

@@ -40,6 +40,7 @@ describe("pendingRowsFor", () => {
     expect(forYou({ offline: "Waiting for Eva (offline)" }), "a teammate's question").toBe(false);
     expect(forYou({ owned: false, commandSpells: 1, offline: "Waiting for Eva (offline)" }), "a Command Spell").toBe(true);
     expect(forYou({}, { id: "gm", isGM: true })).toBe(false);
+    expect(forYou({ gmAnswers: true }, { id: "gm", isGM: true }), "a Unit no player answers for").toBe(true);
   });
 
   it("sorts the soonest clock first", () => {
