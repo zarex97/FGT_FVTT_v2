@@ -6,7 +6,7 @@
  * the same split `apps/actor-sheet/present.mjs` already uses.
  */
 import { describe, it, expect } from "vitest";
-import { portraitBlock, slotFor, rowsFor, modeSlotVerdict, GROUP_GLYPH, cooldownPct, isBlankPortrait } from "../../module/apps/hud/present.mjs";
+import { portraitBlock, slotFor, rowsFor, modeSlotVerdict, GROUP_GLYPH, cooldownPct, isBlankPortrait, slideClearOf } from "../../module/apps/hud/present.mjs";
 
 const ability = (over = {}) => ({
   id: "a1", name: "Mystic Eyes", img: "art.webp", isNP: false,
@@ -256,5 +256,20 @@ describe("the medal's face", () => {
     });
     expect(out).toMatchObject({ img: "systems/fgt/assets/classes/assassin.webp", name: "Gray" });
     expect(isBlankPortrait("art.webp")).toBe(false);
+  });
+});
+
+describe("slideClearOf", () => {
+  // Ana's board, 2026-12-25: 57px panels, a bar from 384 to 1536 with its top at 599.
+  const bar = { left: 384, right: 1536, top: 599 };
+
+  it("lifts a Unit the bar opened over, with one panel to spare below it", () => {
+    expect(slideClearOf({ left: 1159, right: 1216, bottom: 684 }, bar, 57)).toBe(142);
+  });
+
+  it("leaves the board where it is when the bar does not reach the Unit", () => {
+    expect(slideClearOf({ left: 1159, right: 1216, bottom: 599 }, bar, 57)).toBe(0);
+    expect(slideClearOf({ left: 300, right: 384, bottom: 700 }, bar, 57)).toBe(0);
+    expect(slideClearOf({ left: 1536, right: 1593, bottom: 700 }, bar, 57)).toBe(0);
   });
 });

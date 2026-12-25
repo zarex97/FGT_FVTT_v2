@@ -301,3 +301,16 @@ export async function setWorldDefaults(patch) {
   }
   return written;
 }
+
+/** The flag a War carries from the update that moves its Turn until the Turn can be played. */
+export const OPENING = "turnOpening";
+
+/**
+ * Is the Turn on the board still being opened? See `engine/turn-opening.mjs`.
+ *
+ * @param {object|null} war
+ * @returns {boolean}
+ */
+export function isTurnOpening(war) {
+  return Boolean(war?.started && war.getFlag?.("fgt", OPENING));
+}

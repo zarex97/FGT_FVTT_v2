@@ -16,7 +16,7 @@ const body = SRC.slice(SRC.indexOf("async function advanceGrail"), SRC.indexOf('
 describe("the victory card", () => {
   it("is posted once per War: a flag on the War remembers it", () => {
     expect(body).toMatch(/if \(combat\.getFlag\?\.\("fgt", "victory"\)\) return;/);
-    expect(body.indexOf('setFlag?.("fgt", "victory"')).toBeLessThan(body.indexOf("ChatMessage.create({\n    content: `<h2>"));
+    expect(body.indexOf('setFlag?.("fgt", "victory"')).toBeLessThan(body.indexOf("ChatMessage.create({\n    content: `<div class=\"fgt-card fgt-card--victory\">"));
   });
 
   it("names the winner by the faction's name, not its id", () => {

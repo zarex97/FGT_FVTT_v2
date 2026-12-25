@@ -36,6 +36,7 @@ import {
 import { repaintFollowing, dropLeftTerrainEffects } from "./terrain.mjs";
 import { displaceToken } from "./io.mjs";
 import { warRule, currentWar, isWarGM, gmForWar, warOfScene } from "./war.mjs";
+import { storedPlace } from "../domain/token-place.mjs";
 
 export const Movement = {
   /** Register the hooks. */
@@ -245,8 +246,8 @@ async function sightingsAfter(combat) {
  * @returns {number|null}
  */
 export function levelOfToken(document) {
-  const offsets = document?.getOccupiedGridSpaceOffsets?.();
-  return offsets?.[0]?.k ?? document?.elevation ?? null;
+  const offsets = document?.getOccupiedGridSpaceOffsets?.(storedPlace(document));
+  return offsets?.[0]?.k ?? storedPlace(document).elevation ?? null;
 }
 
 /**
@@ -275,7 +276,7 @@ async function onMove(document, movement, operation) {
     // connected client, a player's client is refused the Region writes, and two
     // GM-role clients would race to delete and re-create the same area (#130).
     if (document.actor && canvas?.grid && isWarGM(combat)) {
-      const here = canvas.grid.getOffset({ x: document.x, y: document.y });
+      const here = canvas.grid.getOffset(storedPlace(document));
       const landed = { i: here.i, j: here.j, k: levelOfToken(document) };
       await dropLeftTerrainEffects(document.actor, landed, currentBoard());
       await repaintFollowing(document.actor.id, landed);
@@ -472,12 +473,12 @@ async function onMove(document, movement, operation) {
   // through, so a future trade or reward inherits it. Refused, the pass returns
   // nothing and the sword stays where it lies.
   //
-  // WHERE it stopped is the DOCUMENT's, not the board's: `currentBoard()` reads
-  // the canvas placeables, which lag the document while the token animates, so
-  // the pass asked about the panel the Unit had just LEFT. Live, Pale Rider
+  // WHERE it stopped is the STORED place (`domain/token-place.mjs`): the drawn one
+  // lags it while the token animates, so the pass asked about the panel the Unit
+  // had just LEFT. Live, Pale Rider
   // walked onto two dropped Poisons with his Master two away and nobody picked
   // them up (#180).
-  const stopped = canvas?.grid ? canvas.grid.getOffset({ x: document.x, y: document.y }) : null;
+  const stopped = canvas?.grid ? canvas.grid.getOffset(storedPlace(document)) : null;
   await pickUpItemHere(actor.id, combat, stopped);
 
   // Familiar: Doves (Ch. 45): "whenever Semiramis sees a Unit for the first
@@ -545,7 +546,7 @@ export async function displacePlan(plan, { by = null } = {}) {
   for (const { unitId, landing } of plan) {
     const token = canvas.tokens?.placeables?.find((t) => t.actor?.id === unitId);
     if (!token) continue;
-    const from = canvas.grid.getOffset({ x: token.document.x, y: token.document.y });
+    const from = canvas.grid.getOffset(storedPlace(token.document));
     const point = canvas.grid.getTopLeftPoint(landing.panel);
     await displaceToken(token.document, { x: point.x, y: point.y });
     const panels = Math.max(Math.abs(landing.panel.i - from.i), Math.abs(landing.panel.j - from.j));

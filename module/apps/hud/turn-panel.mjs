@@ -18,9 +18,9 @@
 
 import * as budget from "../../engine/budget.mjs";
 import { remainingMovement, effectiveMov, segmentCheck } from "../../rules/movement.mjs";
-import { currentBoard, faction as factionById } from "../../engine/board.mjs";
+import { currentBoard, currentMoment, faction as factionById } from "../../engine/board.mjs";
 import { shownName } from "../../engine/public-identity.mjs";
-import { warRule, currentWar } from "../../engine/war.mjs";
+import { warRule, currentWar, isTurnOpening } from "../../engine/war.mjs";
 import { endTurnVoices, mayEndTurn, unmetFor } from "../../engine/end-turn.mjs";
 
 /**
@@ -90,6 +90,25 @@ export async function turnContext() {
     // stop there rather than offering a number with no effect.
     delayChoices: delayChoices(combat, factionId),
   };
+}
+
+/**
+ * One line for whose Turn it is, and whether it is this viewer's to end.
+ *
+ * @param {object|null} combat
+ * @returns {{text: string, mine: boolean}|null} `null` while no War runs
+ */
+export function turnLineOf(combat) {
+  if (!combat?.started) return null;
+  if (isTurnOpening(combat)) return { text: game.i18n.localize("FGT.HUD.TurnOpening"), mine: false };
+  const mine = !game.user.isGM && mayEndTurn(combat, game.user);
+  const clock = game.i18n.format("FGT.HUD.TurnOfRound", {
+    turn: combat.turnPosition?.position ?? 0, turnsThisRound: combat.turnPosition?.total ?? 0, round: currentMoment().round ?? 1,
+  });
+  const whose = mine
+    ? game.i18n.localize("FGT.HUD.YourTurn")
+    : game.i18n.format("FGT.HUD.TheirTurn", { faction: factionLabel(combat, actingFaction(combat)) });
+  return { text: `${whose} ${clock}`, mine };
 }
 
 /**

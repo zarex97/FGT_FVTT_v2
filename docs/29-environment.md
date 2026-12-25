@@ -70,6 +70,12 @@ The Grail's destruction is probabilistic: *"The chance is X%, where X = the amou
 
 The board projection carries the grail object with `threshold, defeatedCount, materialized, destroyed, position, contest` fields, read from the combat's MatchData (`module/engine/board.mjs:358-365`). At round end, `advanceGrail` rolls for a position if needed, advances the contest, and checks for victory (`module/engine/scheduler-hooks.mjs:466-502`).
 
+**Whose the Grail is about to be is a line** (2026-12-25). A Faction wins at the second Round's end it stands by the Grail, and
+nothing said the first. `grailHeldBy` compares the contest before and after a Round's end, and `advanceGrail` posts *"Red Faction
+stands by the Holy Grail…"* or *"… no longer stands by"* when the Faction changes. The contest names each Unit's Faction, so the line
+holds after the Unit has left the board, and a Unit that left the Grail is deleted from the stored contest: an update merges an
+object, so it stayed there with its count.
+
 ### Difficulty levels
 
 Beginner removes both damage modifiers (the `5d10` Attack+/Attack−) and Luck Checks. Intermediate removes only Luck Checks. Expert removes nothing. Lunatic removes nothing but grants a 2-Civilian spawn invariant (`module/rules/difficulty.mjs:22-26`). An unknown level reads as **Expert**, not Beginner, so a corrupt setting fails towards the full rules rather than silently switching two of them off (`module/rules/difficulty.mjs:12-14`). A Combat Process's Luck rungs read it through `engine/attack.mjs#closedLuckRung`, so the card never offers a Luck Check the level removed, and says so (#252, Ch. 21). A Luck Check an ability imposes is the ability's and is rolled on every level (#339 ruling 34): *"Luck Check removed"* names the rulebook's own, the Contest, Lucky Evasion and Prevention.

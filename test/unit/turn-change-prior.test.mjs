@@ -21,7 +21,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 
 const hooks = readFileSync("module/engine/scheduler-hooks.mjs", "utf8");
-const body = hooks.slice(hooks.indexOf("async function onTurnChange"), hooks.indexOf("async function onRoundChange"));
+const body = hooks.slice(hooks.indexOf("async function runBoundary"), hooks.indexOf("async function onRoundChange"));
 
 describe("onTurnChange reads the turn it ended", () => {
   it("copies the prior combatant before its first await", () => {

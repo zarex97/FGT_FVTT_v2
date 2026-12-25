@@ -298,8 +298,11 @@ Hooks.once("ready", async () => {
   // `system.facing` lives on the Actor, and no Foundry render flag fires for
   // it — so the chevron the placeable draws has to be told by hand.
   Hooks.on("updateActor", (actor, changes) => {
-    if (!(changes.system && "facing" in changes.system)) return;
-    for (const token of actor.getActiveTokens()) token.refreshFacing?.();
+    if (!(changes.system && ("facing" in changes.system || "factionId" in changes.system))) return;
+    for (const token of actor.getActiveTokens()) {
+      token.refreshFacing?.();
+      token.refreshSide?.();
+    }
   });
   // ZON rings, threat ranges and Master protection, drawn from selection and
   // hover. Context, never a control.

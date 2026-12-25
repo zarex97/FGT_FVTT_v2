@@ -125,13 +125,26 @@ export function summarize(result) {
     // message as `flags.fgt.injury`) when it has been made. The pipeline's
     // threshold flag is set before the barrier, so a hit a barrier absorbed
     // whole read "Injury Roll required" (#110). Until the decision lands, a
-    // hit that dealt nothing claims no roll.
-    injury: result.injury ? Boolean(result.injury.roll)
-      : Boolean(flags.exceededInjuryThreshold) && (result.total ?? 0) > 0,
+    // hit that dealt nothing claims no roll. The engine throws the die, so once
+    // it has, the card says what it showed and what it took: "required" read as
+    // a roll somebody still owed.
+    injury: injuryOf(result.injury, Boolean(flags.exceededInjuryThreshold) && (result.total ?? 0) > 0),
     defeatedOutright: Boolean(flags.defeatedOutright),
     overpower: overpowerText(flags.overpower),
     underpower: underpowerText(flags.underpower),
   };
+}
+
+/**
+ * An Injury Roll as the card says it.
+ *
+ * @param {{roll: boolean, amount?: number, lost?: number}|null} verdict
+ * @param {boolean} due whether the hit alone would call for one
+ * @returns {{rolled: number|null, lost: number|null}|null}
+ */
+function injuryOf(verdict, due) {
+  if (verdict ? !verdict.roll : !due) return null;
+  return { rolled: verdict?.amount ?? null, lost: verdict?.lost ?? verdict?.amount ?? null };
 }
 
 /**

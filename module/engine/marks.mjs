@@ -25,6 +25,7 @@ import * as I from "./intents.mjs";
 import { applyWorldIntents } from "./applier.mjs";
 import { currentWar } from "./war.mjs";
 import { PLATFORM_SORT } from "./platforms.mjs";
+import { storedPlace } from "../domain/token-place.mjs";
 
 /** The Structure content every Bloodmark is made from. */
 const MARK_CONTENT_ID = "bloodmark";
@@ -221,7 +222,8 @@ function panelOfActor(actor) {
     ?? null;
   if (!token) return null;
   const size = canvas?.scene?.grid?.size ?? 100;
-  return { i: Math.round(token.y / size), j: Math.round(token.x / size) };
+  const at = storedPlace(token);
+  return { i: Math.round(at.y / size), j: Math.round(at.x / size) };
 }
 
 /**
@@ -239,7 +241,8 @@ function panelOf(mark) {
   const token = mark.getActiveTokens?.()[0]?.document ?? null;
   if (!token) return null;
   const size = canvas?.scene?.grid?.size ?? 100;
-  return { i: Math.round(token.y / size), j: Math.round(token.x / size) };
+  const at = storedPlace(token);
+  return { i: Math.round(at.y / size), j: Math.round(at.x / size) };
 }
 
 /**

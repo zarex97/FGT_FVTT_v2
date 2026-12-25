@@ -176,6 +176,8 @@ export function armTimeout(message) {
 
   const handle = setTimeout(() => {
     timers.delete(message.id);
+    // A card deleted while its clock ran is owed no default.
+    if (!globalThis.game?.messages?.get(message.id)) return;
     void expire(message, Boolean(policy.away));
   }, Math.max(0, remainingMs(policy, Date.now())));
 

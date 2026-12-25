@@ -32,6 +32,20 @@ describe("markSystemCard", () => {
     expect(html.classes.has("fgt-message")).toBe(false);
   });
 
+  // The Grail's coming, and thirty lines more the engine posts as plain paragraphs.
+  it("makes a card of a line the engine wrote, and not of what a player typed", () => {
+    const html = (body) => ({ ...message(false), querySelector: (s) => (s === ".message-content" ? body : null) });
+    const marked = (msg) => {
+      const added = [];
+      const did = markSystemCard(html({ classList: { add: (c) => added.push(c) } }), { message: msg });
+      return did && added.includes("fgt-card");
+    };
+    expect(marked({ style: 0, content: "<p>The Holy Grail has appeared.</p>" })).toBe(true);
+    expect(marked({ style: 1, content: "<p>hello</p>" }), "typed, out of character").toBe(false);
+    expect(marked({ style: 0, content: "a whisper" }), "typed, whispered").toBe(false);
+    expect(marked({ style: 0, isRoll: true, content: "<p>12</p>" }), "a roll").toBe(false);
+  });
+
   it("ignores a hook call with no element", () => {
     expect(markSystemCard(null)).toBe(false);
   });

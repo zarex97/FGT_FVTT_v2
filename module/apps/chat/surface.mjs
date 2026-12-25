@@ -12,22 +12,43 @@
  * the chat log light. `fgt` carries the `--fgt-*` tokens; `themed theme-dark`
  * turns core's own variables dark inside the card, so its buttons and links
  * agree with the plate; `fgt-message` is what the stylesheet keys the
- * message's frame on. A message with no card (a player's chat line) is left
- * on core's parchment.
+ * message's frame on. A line the engine posts as plain paragraphs is a card
+ * too: the Grail's coming stood on white parchment among dark cards
+ * (2026-12-25). A player's chat line is left on core's parchment.
  *
  * The Classic look (`night: false`, `apps/ui-style.mjs`) keeps #366's card:
  * no forced night, so it follows the interface's theme as it did then.
  *
  * @param {HTMLElement} html the `li.chat-message` from `renderChatMessageHTML`
  * @param {object} [options]
+ * @param {object|null} [options.message] the ChatMessage, to know the engine's own lines by
  * @param {boolean} [options.night] Nocturne's night palette; on by default
  * @returns {boolean} whether it was marked
  */
-export function markSystemCard(html, { night = true } = {}) {
-  if (!html?.querySelector?.(".fgt-card")) return false;
+export function markSystemCard(html, { night = true, message = null } = {}) {
+  if (!html?.querySelector?.(".fgt-card")) {
+    const body = isEngineLine(message) ? html?.querySelector?.(".message-content") : null;
+    if (!body) return false;
+    body.classList.add("fgt-card");
+  }
   html.classList.add("fgt", "fgt-message");
   if (night) html.classList.add("themed", "theme-dark");
   return true;
+}
+
+/** Core's style for a message nobody typed: a typed line is out of character, in character or an emote. */
+const STYLE_OTHER = 0;
+
+/**
+ * Is this a line the engine wrote? It has core's plain style, no dice, and opens
+ * with a block of its own; a typed whisper has the same style and is bare text.
+ *
+ * @param {object|null} message
+ * @returns {boolean}
+ */
+function isEngineLine(message) {
+  return Boolean(message) && (message.style ?? STYLE_OTHER) === STYLE_OTHER && !message.isRoll
+    && /^\s*<(p|h\d|ul|ol|div)\b/i.test(message.content ?? "");
 }
 
 /**

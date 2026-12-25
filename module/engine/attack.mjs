@@ -5901,6 +5901,8 @@ async function applyInjury(state, message) {
   if (!verdict.roll) return;
 
   const roll = await new Roll("1d4").evaluate();
+  // What the roll can take: Agility stops at 0.
+  const lost = Math.min(roll.total, Math.max(0, defenderDoc.system?.agility?.value ?? roll.total));
   await applyBatch(
     [
       I.statDelta(state.defenderId, INJURY_STAT, -roll.total),
@@ -5908,7 +5910,7 @@ async function applyInjury(state, message) {
     ],
     "injury",
   );
-  await message.setFlag("fgt", "injury", { ...verdict, amount: roll.total });
+  await message.setFlag("fgt", "injury", { ...verdict, amount: roll.total, lost });
 }
 
 /**
@@ -8994,7 +8996,14 @@ export function previewContext({ caster: given, defender, ability, board, isNP, 
       targetCount: (targets ?? (defender ? [defender] : [])).filter((u) => u?.id !== caster?.id).length,
     },
   };
-  const { facts, options, block, attack } = describeAttack({ state, attacker: caster, defender, board, ability });
+  const { facts, options, block, identity, attack } = describeAttack({ state, attacker: caster, defender, board, ability });
+  const base = declaredBase(ability, options) ?? normalAttackBase(caster, board, facts.range);
+  // Whether it can Crit, by the reader the coin itself is flipped against.
+  const { automatic, blocked } = critChance(caster, defender, {
+    options: new Set([...options, ...usesBaseOptions(base)]),
+    isNP: isNPAttack({ ...facts, ...identity }),
+    alsoFrom: modifierSourceUnits(attack, namedUnits(caster, board), caster).map((s) => s.unit),
+  });
 
   return {
     attacker: caster, defender, board,
@@ -9004,8 +9013,7 @@ export function previewContext({ caster: given, defender, ability, board, isNP, 
     // component. Without it every such Noble Phantasm was previewed from the
     // caster's Normal Attack -- Brahmastra as BA(STR), a physical number the card
     // never deals.
-    base: declaredBase(ability, options)
-      ?? normalAttackBase(caster, board, facts.range),
+    base,
     // The named units the base may refer to -- `mount`, for a rider whose
     // platform replaces her Normal Attack. Without it stage 1 read `unit:
     // "mount"` as the attacker and the range was her 125 again (#167).
@@ -9023,7 +9031,7 @@ export function previewContext({ caster: given, defender, ability, board, isNP, 
       { targets: targets ?? (defender ? [defender] : []), self: caster, board }).met }, chaldea: onChaldeaFaction(caster) }),
     flatBonus: block?.flatBonus ?? 0,
     conditionalMultipliers: [...(block?.conditionalMultipliers ?? facts.conditionalMultipliers ?? []), ...breakMultipliers(block)],
-    crit: { isCrit: false, chanceUsed: 0 },
+    crit: { isCrit: false, chanceUsed: 0, automatic, blocked },
     reaction: { kind: "none" },
     luckChecks: {},
     options,

@@ -14,7 +14,7 @@
 
 import * as budget from "./budget.mjs";
 import { currentBoard, faction, factionOfUser, turnKeyOf } from "./board.mjs";
-import { isWarGM } from "./war.mjs";
+import { isWarGM, isTurnOpening } from "./war.mjs";
 import { shownNameById } from "./public-identity.mjs";
 
 /** The flag on the Combat: who has said the Turn may end, and which Turn. */
@@ -83,6 +83,8 @@ export function confirmEndTurn(combat, userId) {
   return inTurn(async () => {
     // The Turn they meant has ended while this waited.
     if (turnKeyOf(combat) !== key) return { ended: false, unmet: [] };
+    // Two boundaries never run at once: this Turn ends once it has opened.
+    if (isTurnOpening(combat)) return { ended: false, unmet: [{ message: game.i18n.localize("FGT.EndTurn.Opening") }] };
     const verdict = budget.endTurnVerdict(combat, combat.actingFactionId, currentBoard().units ?? []);
     if (!verdict.ok) return { ended: false, unmet: verdict.unmet };
     const said = combat.getFlag("fgt", FLAG);

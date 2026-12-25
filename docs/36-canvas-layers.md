@@ -8,7 +8,7 @@ The **targeting flow** is a loop that separates aiming from resolution: a player
 
 The **overlay layer** is always-on, rendering persistent board context. It draws ZON rings (green when in zone, red when outside), threat ranges, Master protection radii, platform footprints with level badges, the Grail's position and contest state, and Decoy arrows (`module/apps/canvas/overlay-layer.mjs:5-9`, `module/apps/canvas/overlay-layer.mjs:117-134`). Like the targeting layer, it reads from pure rules and draws without deciding.
 
-**Tokens** on the canvas carry three pieces of behaviour: level-aware clicking (only the level being viewed is interactive), visibility gated by concealment, and a chevron facing marker that tracks `system.facing` (`module/apps/canvas/token.mjs:1-26`). Token rotation is locked so artwork cannot be spun independently from the facing field (`module/engine/token-rotation.mjs:9-16`), and platform footprints are kept in sync with their token size (`module/engine/token-footprint.mjs:2-27`).
+**Tokens** on the canvas carry three pieces of behaviour: level-aware clicking (only the level being viewed is interactive), visibility gated by concealment, a chevron facing marker that tracks `system.facing` (`module/apps/canvas/token.mjs:1-26`), and a frame in the colour of its Faction (`refreshSide`), because both sides may field the same Servant with the same picture. A Disguise shows the copied Unit's side. Token rotation is locked so artwork cannot be spun independently from the facing field (`module/engine/token-rotation.mjs:9-16`), and platform footprints are kept in sync with their token size (`module/engine/token-footprint.mjs:2-27`).
 
 ## Where it lives
 
@@ -66,7 +66,7 @@ The overlay layer redraws when a token is selected, hovered, or when an `fgt.inv
 - **Threat ranges** (`module/apps/canvas/overlay-layer.mjs:280-290`): drawn around a hovered unit's panel, showing every panel it can reach with an attack (`module/apps/canvas/overlay-layer.mjs:289`).
 - **Master protection** (`module/apps/canvas/overlay-layer.mjs:307-313`): drawn around a selected or hovered Master, showing the radius in which their Servants gain protection.
 - **Platform footprints** (`module/apps/canvas/overlay-layer.mjs:147-161`): drawn with a level badge, always visible. Two platforms at different levels overlap on screen but do not interact.
-- **Grail** (`module/apps/canvas/overlay-layer.mjs:173-180`): drawn when materialized, red if contested, gold if uncontested.
+- **Grail** (`module/apps/canvas/overlay-layer.mjs#cup`): a gold cup on its panel once it is there, inside the outline of its Area, red if contested and gold if not. Only the outline was drawn before 2026-12-25, and no player could tell which panel held the Grail.
 - **Decoy arrows** (`module/apps/canvas/overlay-layer.mjs:192-207`): drawn from a Decoy'd unit toward its source, making an otherwise invisible constraint visible.
 
 ### Token behaviours

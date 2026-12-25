@@ -178,6 +178,38 @@ export class OverlayLayer extends foundry.canvas.layers.CanvasLayer {
     const contested = (grail.contest?.claimants ?? []).length > 1;
     this.#graphics.lineStyle(3, contested ? 0xcc4444 : 0xd4af37, 0.9);
     this.#ring(grail.position, 2, contested ? 0xcc4444 : 0xd4af37, 0.08, board.bounds ?? null);
+    this.#cup(grail.position);
+  }
+
+  /**
+   * The Grail itself, on its panel. The War is won by standing next to it, and the ring alone named an area with nothing
+   * in the middle.
+   *
+   * @param {object} panel
+   */
+  #cup(panel) {
+    const { x, y } = this.#panelToPoint(panel);
+    const s = canvas.grid.size;
+    const at = (u, v) => [x + (u * s), y + (v * s)];
+    const g = this.#graphics;
+    g.lineStyle(Math.max(2, s * 0.03), 0x3a2a08, 0.9);
+    g.beginFill(0xf2cf66, 0.95);
+    // The bowl, the stem and the foot, as one outline.
+    g.moveTo(...at(0.24, 0.2));
+    g.lineTo(...at(0.76, 0.2));
+    g.bezierCurveTo(...at(0.76, 0.46), ...at(0.64, 0.56), ...at(0.545, 0.58));
+    g.lineTo(...at(0.545, 0.72));
+    g.lineTo(...at(0.68, 0.82));
+    g.lineTo(...at(0.32, 0.82));
+    g.lineTo(...at(0.455, 0.72));
+    g.lineTo(...at(0.455, 0.58));
+    g.bezierCurveTo(...at(0.36, 0.56), ...at(0.24, 0.46), ...at(0.24, 0.2));
+    g.closePath();
+    g.endFill();
+    // The mouth, dark, so it reads as a cup from far out.
+    g.beginFill(0x5a4210, 0.95);
+    g.drawEllipse(...at(0.5, 0.2), s * 0.26, s * 0.06);
+    g.endFill();
   }
 
   /**

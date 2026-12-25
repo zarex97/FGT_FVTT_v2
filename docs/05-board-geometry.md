@@ -11,6 +11,7 @@ The rulebook speaks of panels — grid squares, addressed as `{i, j}` offsets (r
 | File | Role |
 |---|---|
 | `module/domain/geometry.mjs` | The three metrics, shape generation, reachability, and facing |
+| `module/domain/token-place.mjs` | Where a token stands as saved. The document's own `x` and `y` follow its picture while it walks, and stop with it in a window nobody looks at |
 | `module/rules/targeting/shapes.mjs` | Anchor → panel set expansion for ability targeting |
 | `module/rules/targeting/orthogonal.mjs` | Orthogonal panel placement relative to a unit's facing |
 | `module/rules/targeting/facing.mjs` | Facing-based targeting prerequisites (cone checks, line of sight) |

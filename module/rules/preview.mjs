@@ -64,6 +64,8 @@ export function damageRange(ctx, { negation = [] } = {}) {
     min: Math.min(low, high),
     max: Math.max(low, high),
     crit: { min: Math.min(critLow, critHigh), max: Math.max(critLow, critHigh) },
+    // Whether the coin can fall that way at all (`checks.mjs#critChance`).
+    critical: ctx.crit?.automatic ? "always" : (ctx.crit?.blocked ? "never" : "maybe"),
     certain: low === high,
   };
 }
@@ -144,10 +146,19 @@ export function negationBounds(defender, isNP = false) {
 /**
  * Format a range for the preview HUD.
  *
+ * With the Crit's own range beside the plain one: half the Attacks in the game
+ * are Crits, and *"Expected damage: 25 – 115"* stood over a hit that dealt 133
+ * (2026-12-25). Left out where a Crit cannot fall or changes nothing.
+ *
  * @param {{min: number, max: number, certain: boolean}} range
  * @returns {string}
  */
 export function formatRange(range) {
-  if (range.certain || range.min === range.max) return String(range.min);
-  return `${range.min} – ${range.max}`;
+  const crit = range.critical === "never" ? null : range.crit ?? null;
+  const same = !crit || (crit.min === range.min && crit.max === range.max);
+  if (!same && range.critical === "always") return `${span(crit)} (Crit)`;
+  return same ? span(range) : `${span(range)} (Crit ${span(crit)})`;
 }
+
+/** @param {{min: number, max: number}} ends */
+const span = ({ min, max }) => (min === max ? String(min) : `${min} – ${max}`);

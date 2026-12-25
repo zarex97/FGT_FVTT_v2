@@ -33,6 +33,10 @@ A single card is read by many viewers, and each reads a different version of the
 
 A message that holds a system card is marked `fgt fgt-message themed theme-dark` by `markSystemCard` (`module/apps/chat/surface.mjs`), the first thing the `renderChatMessageHTML` hook does. `fgt` carries the `--fgt-*` tokens, `themed theme-dark` turns core's own variables dark inside it, and `fgt-message` keys the message's plate (`DESIGN.md`, "Grail War Nocturne"). There is one look, night, whatever the interface's theme; core forces `ol.chat-log` light, and the card ignores that. A player's own chat line has no card and stays on core's parchment.
 
+**The engine's own lines are cards too (2026-12-25).** *"Round 9 begins at Day."* and *"Assassin is defeated by Archer."* are bare
+paragraphs in the store, and stood on Foundry's parchment between dark cards. `isEngineLine` knows one (a `<p>` with no card of
+its own, and no person's words), and `markSystemCard` gives its content the `fgt-card` surface at render.
+
 Under the Classic look (`uiStyle`, Ch. 35) the card is #366's: `markSystemCard(html, { night: false })` marks only `fgt fgt-message`, so the card follows the interface's theme; the attack card renders `templates/classic/chat/attack.hbs` (`uiTemplate`); the damage does not count up and no cut-in plays. A Skill card's role banner and effect art are drawn and hidden by Classic's stylesheet.
 
 **Whose card it is (#364).** Every card opens with a banner for the one reading it, and its plate's edge takes the same hue: crimson *"You attack"* with crossed swords for the attacker, blue *"You are attacked"* with a shield for the defender, a split crimson-and-blue *"GM · both sides"* with a crown for the GM, plain *"Observing"* with an eye for anyone else. `viewerRole` decides it from who the reader owns; `cardContext` asks it per client, as it does the redaction. The duel row shows each side's public face (`publicIdentityOf`) and marks the reader's own side **YOU**; the other side dims. The damage is the card's hero figure, labelled *"Damage dealt"* or *"Damage taken"* for the two sides, and counts up from zero once, on the client that sees the card land (`rollUpDamage`); a card read back after a reload is drawn at its value. A Skill card's banner reads *"Your Skill"* to the caster's controllers and *"It lands on you"* to a target's. A card that just arrived slides in (`fgt-fresh`); the log's first draw and every update draw it still.
@@ -72,6 +76,10 @@ too (*"End of the Turn — Foreigner takes 63 from Curse"*), by the effect's nam
 ### Before the damage: the preview and the pass (2026-10-25)
 
 An open Process shows *"Expected damage before reactions: min – max"* to the defender's owner, its Master's owner and the GM, so Eye of the Mind or a Command Spell is chosen knowing it. It is the targeting preview's range (`engine/attack.mjs#processDamagePreview`, over `previewContext`), every die at each end, gone once the damage is dealt. The **No Command Spell** button glows gold, and pulses while no other prompt is open: the rung is decided and the card waits only on a Master who may contest it (`styles/src/_apps.scss`, `.fgt-card__cs-pass`).
+
+The range reads *"25 – 115 (Crit 105 – 150)"* (`rules/preview.mjs#formatRange`): the plain range had stood alone over a Crit that dealt
+133 (2026-12-25, live). `previewContext` asks `critChance` whether the coin can fall that way, so an Attack that always Crits prints
+only the Crit's range and one that never can prints only the plain one. The aiming panel and the review print the same words.
 
 **What Tamamo's kit put on the card** (#353, found live). A coin a suppression refuses is a line naming the effect by
 its name (*"Overpower: no coin (Fox Spouse)"*). A rider held back by `requiresDamage` says so (`FGT.Effect.NeedsDamage`).

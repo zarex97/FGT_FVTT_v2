@@ -1678,3 +1678,19 @@
   margin-left: 0.3rem;
   font-size: 0.8rem;
 }
+
+// Whose Turn it is, where the bar would be while no Unit is selected.
+.fgt-turnline {
+  align-self: center;
+  margin: 0 0 0.5rem;
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--fgt-line);
+  border-radius: var(--fgt-radius);
+  background: var(--fgt-bg);
+  color: var(--fgt-ink);
+
+  &--mine { color: var(--fgt-gold); font-weight: 700; }
+}
+
+// The War is won.
+.fgt-card--victory { text-align: center; }

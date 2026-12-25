@@ -20,6 +20,7 @@ Two **boundary scales** — turn and round — fire different sequences and must
 | `module/engine/scheduler-hooks.mjs` | Binding sequences to Foundry hooks; election and settler |
 | `module/engine/turn-order.mjs` | Turn order resolution, tie-breaking, and Delay reordering |
 | `module/documents/combat.mjs` | `FGTCombat`; turn ownership and per-Round re-roll |
+| `module/engine/turn-opening.mjs` | Opens the Turn: fills its pools and takes off the mark that holds every press |
 | `module/rules/schedule-claim.mjs` | Boundary naming and election token management |
 | `module/apps/combat/tracker.mjs` | The UI — a match is a list of factions, not tokens |
 
@@ -28,6 +29,8 @@ Two **boundary scales** — turn and round — fire different sequences and must
 ### Turn and round boundaries
 
 When Foundry's combat advances to the next turn, it fires `combatTurnChange` after the turn has already advanced (`module/engine/scheduler-hooks.mjs:40-42`). The hook runs two sequences back-to-back: **end the turn we just left**, then **begin the one we just entered**. The boundary is named with both `round` and `turn` numbers so it cannot repeat on a later boundary (`module/rules/schedule-claim.mjs:35-38`).
+
+**A Turn opens before it is played.** The board names the new Turn a second or more before its boundary is done, and at a Round's end the old order's first side holds it until the new order is rolled. So the update that moves the Turn also marks the War (`flags.fgt.turnOpening`, `FGTCombat#_preUpdate`, for the same updates that fire `combatTurnChange`), and `engine/turn-opening.mjs#openTurn` fills the pools and takes the mark off. While it stands, `budget.affordable` refuses every action that spends the acting side's pool (*"the Turn is still opening"*), End Turn waits, the Turn line says the next Turn is opening, and nobody is told the Turn is theirs. An answer to an Attack out of one's own Turn is not held. A boundary that throws still opens the Turn, and a mark left by a GM who went away is taken off when a GM loads (`Scheduler.attach`). Found live on 2026-12-25: Red moved a Unit in a Turn that became Blue's.
 
 **The boundaries act on the living.** `beginTurn`, `endTurn`, `beginRound` and `endRound` drop defeated Units before anything runs, and `checkRemovals` skips one: a defeat never removes the token, and a Free Servant whose Sustainability ran out was re-defeated, logged as disappearing and still regenerating Construction at every boundary after (§46.4-CN).
 

@@ -144,4 +144,13 @@ describe("formatRange", () => {
   it("prints an en-dash range otherwise", () => {
     expect(formatRange({ min: 150, max: 195, certain: false })).toBe("150 – 195");
   });
+
+  // Live: "Expected damage before reactions: 25 – 115" over a Crit that dealt 133.
+  it("says the Crit's range beside the plain one, and only where a Crit can fall", () => {
+    const range = { min: 25, max: 115, crit: { min: 105, max: 150 }, critical: "maybe" };
+    expect(formatRange(range)).toBe("25 – 115 (Crit 105 – 150)");
+    expect(formatRange({ ...range, critical: "always" })).toBe("105 – 150 (Crit)");
+    expect(formatRange({ ...range, critical: "never" })).toBe("25 – 115");
+    expect(formatRange({ min: 200, max: 200, crit: { min: 200, max: 200 }, critical: "maybe" })).toBe("200");
+  });
 });

@@ -51,6 +51,7 @@ import { rollOptionsFor } from "./options.mjs";
 import { platformsOn, luckOwnerOf, passengerContributions } from "./platforms.mjs";
 import { annotateFields, withoutForeignEffects } from "./bounded-fields.mjs";
 import { CONCEALMENT, NORMAL_CONCEALMENT } from "./concealment.mjs";
+import { storedPlace } from "../domain/token-place.mjs";
 
 /**
  * @typedef {object} UnitSnapshot
@@ -217,7 +218,7 @@ export function snapshotUnit(actor, {
     // reading them as offsets made two adjacent tokens a hundred panels apart.
     panel: footprint[0],
     panels: footprint.length > 1 ? footprint : (sys.panels ?? null),
-    level: footprint[0].k ?? doc?.elevation ?? 0,
+    level: footprint[0].k ?? storedPlace(doc).elevation ?? 0,
     platformId: sys.platformId ?? null,
     // The Scene Level document the token stands on -- not `level`, which is a
     // height -- so a pocket dimension can be told from a deck at the same
@@ -1602,7 +1603,7 @@ function gridFootprint(doc, explicit) {
   if (explicit) return [explicit];
 
   if (typeof doc?.getOccupiedGridSpaceOffsets === "function") {
-    const offsets = doc.getOccupiedGridSpaceOffsets();
+    const offsets = doc.getOccupiedGridSpaceOffsets(storedPlace(doc));
     // One entry per PANEL. A v14 token has a depth, and a 4x3 platform of
     // depth 3 reports 36 offsets: each panel once per elevation layer (k 20,
     // 21, 22). Every reader compares `i`/`j`, so the Golden Hind stood on each

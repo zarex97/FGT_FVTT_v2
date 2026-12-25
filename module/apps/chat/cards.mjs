@@ -664,7 +664,7 @@ export function activateChatListeners() {
   Hooks.on("renderChatMessageHTML", (message, html) => {
     // A card that just arrived slides in, once; the log's own first draw and
     // every later update draw it still (#364).
-    if (markSystemCard(html, { night: !isClassicUI() }) && !arrived.has(message.id) && Date.now() - (message.timestamp ?? 0) < 8000) {
+    if (markSystemCard(html, { night: !isClassicUI(), message }) && !arrived.has(message.id) && Date.now() - (message.timestamp ?? 0) < 8000) {
       html.classList.add("fgt-fresh");
     }
     arrived.add(message.id);

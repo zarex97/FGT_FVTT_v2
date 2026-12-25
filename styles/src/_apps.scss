@@ -1166,6 +1166,27 @@ body:has(.fgt-actionbar) {
   @media (max-width: 1860px) { #chat-notifications { margin-bottom: 16rem; } }
 }
 
+// The War is won: the one card a player keeps.
+.fgt-card--victory {
+  text-align: center;
+
+  h2 { margin: 0.2rem 0; border: 0; color: var(--fgt-gold-hi); font-family: var(--fgt-font-display); font-weight: 700; }
+  p { font-size: 1.1em; font-weight: 600; }
+}
+
+// Whose Turn it is, where the bar would be while no Unit is selected.
+.fgt-turnline {
+  align-self: center;
+  margin: 0 0 0.5rem;
+  padding: 0.4rem 1.2rem;
+  @include plate(8px);
+  color: var(--fgt-ink);
+  font-family: var(--fgt-font-body);
+  font-size: var(--fgt-text-body);
+
+  &--mine { color: var(--fgt-gold); font-weight: 700; }
+}
+
 .fgt-actionbar {
   @include plate(16px);
 

@@ -86,7 +86,7 @@
         <div class="fgt-card__negated">Negated by {{result.summary.negatedBy}}</div>
       {{/if}}
       {{#if result.summary.injury}}
-        <div class="fgt-card__flag">Injury Roll required</div>
+        <div class="fgt-card__flag">{{#if result.summary.injury.rolled}}{{localize "FGT.Injury.Rolled" roll=result.summary.injury.rolled lost=result.summary.injury.lost}}{{else}}{{localize "FGT.Injury.Due"}}{{/if}}</div>
       {{/if}}
       {{#if result.summary.overpower}}
         <div class="fgt-card__flag">{{result.summary.overpower}}</div>

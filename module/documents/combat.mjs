@@ -13,7 +13,7 @@
 
 import { resolveTurnOrder, computeTurnOrder, factionOfCombatant, carryDelaysForward, applyDelay } from "../engine/turn-order.mjs";
 import { factions as rosterFactions, faction as factionById } from "../engine/board.mjs";
-import { warRule } from "../engine/war.mjs";
+import { warRule, OPENING } from "../engine/war.mjs";
 
 export class FGTCombat extends Combat {
   /* ------------------------------------------------------------------------ */
@@ -194,6 +194,21 @@ export class FGTCombat extends Combat {
       "system.takenThisRound": [],
     });
     return order;
+  }
+
+  /**
+   * A Turn that moves is opening until its boundary has run, and says so in the
+   * same update (`engine/turn-opening.mjs`). The same updates Foundry announces
+   * with `combatTurnChange`: one made with `turnEvents: false` runs no boundary.
+   *
+   * @inheritdoc
+   */
+  async _preUpdate(changed, options, user) {
+    if ((await super._preUpdate(changed, options, user)) === false) return false;
+    const moves = ["round", "turn"].some((k) => k in changed && changed[k] !== this[k]);
+    if (moves && options.turnEvents !== false && (changed.round ?? this.round) > 0) {
+      foundry.utils.setProperty(changed, `flags.fgt.${OPENING}`, true);
+    }
   }
 
   /**
