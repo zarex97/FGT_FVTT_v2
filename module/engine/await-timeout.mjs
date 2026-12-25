@@ -27,7 +27,7 @@ import { answersByClock, awayCapMs, awayPlayerOf, playerOf, sayTakenFor } from "
 /** messageId → timer handle. */
 const timers = new Map();
 
-/** The prompts this client has seen the clock of, by their key. */
+/** The prompts this client has seen the clock of, by their card and key. */
 const seen = new Set();
 
 /**
@@ -47,9 +47,10 @@ const seen = new Set();
  * acting on.
  *
  * @param {object} message a chat message carrying a Process
+ * @param {PromptClock|null} [clock] the clock about to be written, before the server has said so
  * @returns {object|null}
  */
-export function policyForMessage(message) {
+export function policyForMessage(message, clock = message?.getFlag("fgt", "promptClock")) {
   const state = readProcessFlag(message?.getFlag("fgt", "process"));
   const prompt = state ? pendingPrompt(state) : null;
   if (!prompt) return null;
@@ -68,7 +69,6 @@ export function policyForMessage(message) {
   // windows had expired before it was drawn, and was declined unseen (#256,
   // live). A prompt not yet stamped has just been reached.
   const key = promptKey(state, prompt);
-  const clock = message.getFlag("fgt", "promptClock");
   const started = clock?.key === key;
   const startedAt = started ? clock.at : now();
 
@@ -94,12 +94,14 @@ export function policyForMessage(message) {
  * player who is there has the whole time again.
  *
  * @param {object} policy from {@link policyForMessage}
+ * @param {string} messageId two cards can ask one Unit the same rung
  * @returns {PromptClock|null}
  */
-function clockDue(policy) {
+function clockDue(policy, messageId) {
   const { clock, started, away, key } = policy;
-  const isNew = !seen.has(key);
-  seen.add(key);
+  const mark = `${messageId}:${key}`;
+  const isNew = !seen.has(mark);
+  seen.add(mark);
   const here = !away || away.active;
   if (!started) return { ...clock, awayAt: here ? null : now() };
   if (isNew && answersByClock()) return here ? { ...clock, at: now() - clock.awayMs, awayAt: null } : { ...clock, awayAt: now() };
@@ -157,7 +159,7 @@ export function countdownFor(message, now = Date.now()) {
 export function armTimeout(message) {
   if (!game.user.isGM) return;
 
-  const policy = policyForMessage(message);
+  let policy = policyForMessage(message);
   if (!policy) {
     disarmTimeout(message.id);
     return;
@@ -165,6 +167,12 @@ export function armTimeout(message) {
   // `hold` decides nothing by design, so there is nothing to schedule.
   if (policy.onExpiry === "hold") return;
   if (timers.has(message.id) || answering.has(message.id)) return;
+
+  // The clock as it is about to be, not as it was: by the old one a card that had
+  // waited through a reload was over, and its default was taken before the new
+  // clock came back from the server.
+  const due = clockDue(policy, message.id);
+  if (due) policy = policyForMessage(message, due);
 
   const handle = setTimeout(() => {
     timers.delete(message.id);
@@ -176,7 +184,6 @@ export function armTimeout(message) {
   // Stamped once per prompt, on the first render that saw it, so re-rendering
   // the card does not restart the clock and the next prompt starts its own. After
   // the timer is kept: the stamp's own update puts a new one in its place.
-  const due = clockDue(policy);
   if (due) message.setFlag("fgt", "promptClock", due);
 }
 

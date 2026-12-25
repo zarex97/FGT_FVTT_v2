@@ -1190,7 +1190,7 @@ export async function withWorld(own, fn) {
     ...REAL.game,
     actors: world.actors,
     combat: world.viewedCombat,
-    combats: { active: world.combat, get: (id) => [world.combat, world.viewedCombat].find((c) => c.id === id) ?? null },
+    combats: { active: world.combat, *[Symbol.iterator]() { yield* new Set([world.combat, world.viewedCombat]); }, get: (id) => [world.combat, world.viewedCombat].find((c) => c.id === id) ?? null },
     user: people[0],
     // A collection like Foundry's, iterable: `engine/board.mjs#ownerUserOf`
     // walks every user to find a Unit's non-GM owner, and `askOwner` asks them.

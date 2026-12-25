@@ -4,7 +4,7 @@
  */
 import { describe, it, expect, beforeAll } from "vitest";
 import { withSubjects, prepareSubjects } from "../helpers/subject.mjs";
-import { confirmEndTurn, endTurnVoices, mayEndTurn } from "../../module/engine/end-turn.mjs";
+import { attachEndTurn, confirmEndTurn, endTurnVoices, mayEndTurn } from "../../module/engine/end-turn.mjs";
 
 beforeAll(prepareSubjects, 60_000);
 
@@ -43,6 +43,24 @@ describe("End Turn", () => {
       seat();
       game.users.get("p2").active = false;
       expect(await confirmEndTurn(w.combat, "p1")).toMatchObject({ ended: true });
+    }, opts);
+  });
+
+  it("ends when the last one awaited leaves, and a card says why", async () => {
+    await withSubjects(field, async ({ world: w }) => {
+      seat();
+      attachEndTurn();
+      await confirmEndTurn(w.combat, "p1");
+      const real = globalThis.setTimeout;
+      globalThis.setTimeout = (work, ms) => real(work, Math.min(ms ?? 0, 20));
+      try {
+        game.users.get("p2").active = false;
+        Hooks.callAll("userConnected", game.users.get("p2"), false);
+        await expect.poll(() => w.combat.turnsEnded ?? 0).toBe(1);
+      } finally {
+        globalThis.setTimeout = real;
+      }
+      expect([...w.messages.values()].map((m) => m.content).join()).toContain("FGT.EndTurn.LeftLast");
     }, opts);
   });
 

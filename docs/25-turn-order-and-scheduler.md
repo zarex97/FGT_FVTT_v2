@@ -117,7 +117,7 @@ one its owner's use ends, and one whose life ran out unless its owner pays to ex
 
 A press of End Turn is a word, kept on the War (`flags.fgt.endTurn`) by its GM's client. The Turn ends on the last word
 of the Faction's **connected** players (`engine/end-turn.mjs`). One who leaves is waited for ten seconds, a page's
-reload, and then no longer. `FGTCombat#nextTurn` is overridden, so every call from a player's client asks the GM's
+reload, and then no longer; when that ends the Turn a card says so (*"Eva left, and everybody else had ended the Turn."*). `FGTCombat#nextTurn` is overridden, so every call from a player's client asks the GM's
 (`endTurn` operation), and the panel says who has ended the Turn and who is waited for. The GM's own press ends it.
 
 With no GM client the Turn does **not** end, and the press says it waits for the GM Window: the boundary runs there, and
@@ -125,9 +125,11 @@ a Turn a player's browser passed alone lost its expiries and its upkeep.
 
 ### The GM's slot plays itself under `clock`
 
-`engine/gm-slot.mjs#playGmSlot` runs last in the slot's boundary. Each Unit the GM controls that Attacks the nearest
-makes its Normal Attack through `resolveAttack`, its defenders asked as by any other, one Unit after the other. It uses
-no Skill. An Attack the gates refuse is a card. When no Process posted since it began is open the slot ends (one an earlier Turn left waiting does not hold it); with nobody to swing it ends at
+`engine/gm-slot.mjs#playGmSlot` runs last in the slot's boundary. Each Unit the GM controls (`rules/control.mjs#gmControlled`: a form he
+took, and its summons) makes its Normal Attack through `resolveAttack`, its defenders asked as by any other, one Unit after the other. It uses
+no Skill. The form takes the nearest Unit of any side, as its sheet orders. Its Horrors are under no such order, so
+theirs is the nearest an Attack may name: never their own side, never a concealed Unit, and with nobody in Range they do
+nothing. An Attack the gates refuse is a card. When no Process posted since it began is open the slot ends (one an earlier Turn left waiting does not hold it); with nobody to swing it ends at
 once. Whether a Unit is in reach is the Range an Attack is refused by (corners clipped from Range 3), footprint to footprint, and of Units as near as each other one in Range comes first. The target is the board's own `nearest` compulsion, whose tie is drawn once, so the opening card, the swing and
 the target gate name the same Unit. A slot a reload cut is gone on with. Under `ask` the GM plays it by hand.
 
@@ -174,8 +176,8 @@ deltas, as what each gave: the Health before the batch is read first (`healthBef
 1250 reads *"Archer regains 161 Health (Regen)"*, and a heal at full reads nothing. A Round's end posts its heals on an
 "End of the Round" card. Units are named by `publicIdentityOf`, a heal's source by its effect's name.
 
-**The GM's slot opens with what a GM-driven form owes** (#323 reading 12d): `form-range.mjs#announceGmTurn` names the
-nearest Unit it must Attack, or says none is in reach. The engine does not swing for it. **A form's Range grows at a
+**The GM's slot opens with what a GM-driven form owes** (it, not its Horrors) (#323 reading 12d): `form-range.mjs#announceGmTurn` names the
+nearest Unit it must Attack, or says none is in reach. The engine swings for it under `clock` only. **A form's Range grows at a
 Round's end** with no Unit within it (`growFormRanges`, a card line), and its next Attack resets it (`resetFormRange`).
 *"For 1 full Round"* is every Turn of it: each Turn's end with a Unit in reach marks the Round (`noteFormReach`,
 `system.formRangeSeen`), and a marked Round grows nothing, however empty its last moment. **The GM's slot begins with

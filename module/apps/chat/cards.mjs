@@ -190,7 +190,7 @@ async function cardContext({
           options: refuseCoveredEvade(promptOptions(prompt, state), covering),
           // A teammate is not asked for a player who is offline, and the press
           // would be refused (`operations.mjs#refusedForAway`).
-          isMine: forViewer && (game.actors.get(prompt.unitId)?.isOwner ?? false) && (game.user.isGM || !countdown?.offline),
+          isMine: forViewer && (unitActor(prompt.unitId)?.isOwner ?? false) && (game.user.isGM || !countdown?.offline),
         }
       : null,
 
@@ -706,7 +706,7 @@ function armCounterRung(message) {
 
   const prompt = pendingPrompt(state);
   const onRung = state.state === "counter" && prompt?.kind === "counter";
-  const actor = state.defenderId ? game.actors.get(state.defenderId) : null;
+  const actor = state.defenderId ? unitActor(state.defenderId) : null;
 
   // A GM owns every Unit. Each Counter offered to a player also selected that
   // Unit on the GM's client, and left the GM looking through its eyes (M3, live).

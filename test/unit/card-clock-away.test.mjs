@@ -135,6 +135,31 @@ describe("a Reaction whose player went away", () => {
     }, opts(1));
   });
 
+  it("is not taken while the new clock is on its way back from the server, on either of two alike cards", async () => {
+    const other = { ...field[0], id: "drake2", panel: { i: 3, j: 3 } };
+    await withSubjects([...field, other], async ({ world: w }) => {
+      const { card, state } = await attack(w);
+      const { resolveAttack } = await import("../../module/engine/attack.mjs");
+      await resolveAttack({ attackerId: "drake2", abilityId: null, placement: { unitId: "foe", chosenIds: ["foe"] } });
+      const cards = [...w.messages.values()].filter((m) => m.getFlag("fgt", "kind") === "attack");
+      expect(cards).toHaveLength(2);
+      const page = await import("../../module/engine/await-timeout.mjs?slow");
+      for (const c of cards) {
+        const { key } = c.getFlag("fgt", "promptClock");
+        await c.setFlag("fgt", "promptClock", { key, at: Date.now() - 600_000, awayMs: 0, awayAt: null });
+      }
+      const before = state();
+      // Live, a flag is written once the server has answered, never at once.
+      const held = cards.map((c) => { const set = c.setFlag; c.setFlag = (...args) => new Promise((go) => setTimeout(() => go(set.apply(c, args)), 60)); return () => { c.setFlag = set; }; });
+      page.attachAwaitTimeouts();
+      await new Promise((go) => setTimeout(go, 200));
+      for (const back of held) back();
+      expect(state()).toBe(before);
+      for (const c of cards) expect(page.countdownFor(c).label).toMatch(/^(1:00|0:59)$/);
+      expect(card.getFlag("fgt", "promptClock").at).toBeGreaterThan(Date.now() - 10_000);
+    }, opts(300));
+  });
+
   it("has its whole time again when the GM's page loads", async () => {
     await withSubjects(field, async ({ world: w }) => {
       const { card } = await attack(w);

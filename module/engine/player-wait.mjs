@@ -196,7 +196,7 @@ function spoken(ms) {
  * may know it is asked anything.
  *
  * @param {object|null} actor
- * @param {"declined"|"hit"|"unanswered"} what
+ * @param {"declined"|"hit"|"unanswered"|"late"} what `late`: its player was there and let the clock run out
  * @returns {Promise<void>}
  */
 export async function sayTakenFor(actor, what) {
@@ -206,7 +206,7 @@ export async function sayTakenFor(actor, what) {
   const whisper = unit && veiledFromAttacks(unit)
     ? game.users.filter((u) => u.isGM || actor.testUserPermission(u, "OWNER")).map((u) => u.id)
     : [];
-  const key = { declined: "FGT.Await.DeclinedAway", hit: "FGT.Await.HitAway", unanswered: "FGT.Await.DeclinedUnanswered" }[what];
+  const key = { declined: "FGT.Await.DeclinedAway", hit: "FGT.Await.HitAway", unanswered: "FGT.Await.DeclinedUnanswered", late: "FGT.Await.DeclinedLate" }[what];
   await ChatMessage.create({
     content: `<div class="fgt-card"><p>${game.i18n.format(key, {
       name: foundry.utils.escapeHTML(shownName(unitActor(actor.id) ?? actor, board)), time: spoken(awayCapMs()),

@@ -83,7 +83,7 @@ export class FGTSocket {
       if (!active) this.#left(user);
     });
     // Whoever asked has stopped waiting for this client, and asks again when it
-    // is back. A page that outlives a short break would show both windows.
+    // is back; what this client asks its own user stays open. A page that outlives a short break would show both windows.
     game.socket.on("disconnect", async () => {
       const { withdrawAll } = await import("../apps/prompt.mjs");
       await withdrawAll();
@@ -223,7 +223,7 @@ export class FGTSocket {
 
     // Asking ourselves goes straight to the dialog: a client never receives its
     // own broadcast, so a round trip here would hang forever.
-    if (user.isSelf) return this.#answer(spec, askId);
+    if (user.isSelf) return this.#answer(spec, askId, { own: true });
 
     const id = foundry.utils.randomID();
     const promise = new Promise((resolve, reject) => {
@@ -347,11 +347,12 @@ export class FGTSocket {
    * Show a prompt and resolve to its answer.
    * @param {object} spec
    * @param {string|null} [askId] the ask it answers, so a withdrawal closes it
+   * @param {{own?: boolean}} [options] `own`: this client asked it itself
    * @returns {Promise<unknown>}
    */
-  static async #answer(spec, askId = null) {
+  static async #answer(spec, askId = null, { own = false } = {}) {
     const { renderPrompt } = await import("../apps/prompt.mjs");
-    return renderPrompt(spec, { askId });
+    return renderPrompt(spec, { askId, own });
   }
 
   /**

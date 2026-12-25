@@ -14,10 +14,13 @@
  * player is away is a rule of its own (`engine/player-wait.mjs`).
  */
 
+import { warRule } from "./war.mjs";
 import { answersByClock, playerOf, awayCapMs, untilBack, sayTakenFor, whileAsking } from "./player-wait.mjs";
 
 /** How long a person who is there has for a question that is on no card. */
 const CLOCK_MS = 120_000;
+/** A Luck Check has the War's own time for one, on a card or in a window. */
+const clockOf = (spec) => (spec.kind === "luckCheck" ? Number(warRule("interruptTimeout")) * 1000 || CLOCK_MS : CLOCK_MS);
 /** How long after a question that must be answered is closed it is asked again. */
 const AGAIN_MS = 2_000;
 
@@ -118,12 +121,12 @@ const dismissed = (spec, answer) => answer === null || answer === undefined
 async function askByClock(actor, spec, options) {
   const { owed = null } = options;
   let mine = playerOf(actor);
-  let left = CLOCK_MS;
+  let left = clockOf(spec);
   let away = awayCapMs();
   for (;;) {
     if (!mine) {
       let expired = false;
-      const answer = await askHere(spec, { ...options, ms: owed ? null : CLOCK_MS, onExpiry: () => { expired = true; } });
+      const answer = await askHere(spec, { ...options, ms: owed ? null : clockOf(spec), onExpiry: () => { expired = true; } });
       if (expired) await sayTakenFor(actor, "unanswered");
       if (!owed || !dismissed(spec, answer)) return answer;
     } else {
@@ -139,9 +142,11 @@ async function askByClock(actor, spec, options) {
       }
       const answer = await askAttentive(mine, actor, spec, owed ? null : left);
       left -= Date.now() - from;
-      if (answer === LEFT) {
-        if (left <= 0) return null;
-        continue;
+      // An owed one has no clock to run out: it waits for them again.
+      if (answer === LEFT && (owed || left > 0)) continue;
+      if (answer === LATE || answer === LEFT) {
+        await sayTakenFor(actor, "late");
+        return null;
       }
       if (!owed || !dismissed(spec, answer)) return answer;
     }
@@ -152,6 +157,8 @@ async function askByClock(actor, spec, options) {
 
 /** The answer of a player who went away with the question open. */
 const LEFT = Symbol("left");
+/** ...and of one who was there and let the clock run out. */
+const LATE = Symbol("late");
 
 /** One ask that ends when its player leaves. */
 async function askAttentive(user, actor, spec, timeout) {
@@ -160,6 +167,7 @@ async function askAttentive(user, actor, spec, timeout) {
     return await FGTSocket.ask(user.id, spec, { timeout, whilePresent: true });
   } catch (err) {
     if (err.code === "USER_LEFT" || err.code === "USER_OFFLINE") return LEFT;
+    if (err.code === "TIMEOUT") return LATE;
     // fgt-name-ok: console text for the GM and the developer
     console.warn(`FGT | ${actor?.name}'s window prompt was not answered:`, err);
     return null;

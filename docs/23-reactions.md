@@ -83,12 +83,16 @@ A world setting, because it says how a table is run, not how one War is fought (
   press either (`operations.mjs#refusedForAway`); the GM still may.
 
 Under `clock` a Unit no player owns, or one the GM drives, is asked of the GM for 120 s and then declined on a card
-(#357). A question with no "declined" (an opening choice, a copy's picks: `AskOptions.owed`) has no clock, is asked
-again when closed, and falls to the GM when its player stays away to the cap.
+(#357). A Luck Check in a window has the War's `interruptTimeout`, as on a card. A player who is there and lets a window's
+clock run out is declined on a card too. A question with no "declined" (an opening choice, a copy's picks: `AskOptions.owed`) has no clock, is asked
+again when closed, and falls to the GM when its player stays away to the cap, however long it
+had been open.
 
 `promptClock` on the card stores `{key, at, awayMs, awayAt}`. When the GM's own client was the one away, no answer
 could reach it, so neither clock ran meanwhile and a prompt whose player is there has its whole time again. The GM's page starts the
-clock of every card that waits when it loads (`await-timeout.mjs#attachAwaitTimeouts`), under `clock` only. A press made
+clock of every card that waits when it loads (`await-timeout.mjs#attachAwaitTimeouts`), under `clock` only, by the clock it
+is about to write: by the stored one an old card was over before the server had answered. A short break of the GM's
+connection closes the windows others asked for, not the ones it asks its own GM. A press made
 while no GM is connected is refused by name (*"Waiting for the GM Window. Nothing can be done while it is closed."*).
 
 While a player is offline their teammates' cards show no buttons for the question, and the press is refused too.

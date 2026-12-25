@@ -100,6 +100,31 @@ describe("the Gigantic Horror's swing (live)", () => {
   }, 15_000);
 });
 
+describe("the Horrors of a Gigantic Horror (D34, #323 reading 12g)", () => {
+  const GILLES = "gillesCaster0001";
+  const he = { ...horror, id: GILLES };
+  const his = { from: "horror", id: "horrorOfGilles01", panel: { i: 8, j: 8 }, state: { summonerId: GILLES, factionId: "A" } };
+  const near = { ...foe(9), id: "near", panel: { i: 8, j: 9 } };
+  it("Attack the nearest enemy beside them, never each other", async () => {
+    const twin = { ...his, id: "horrorOfGilles02", panel: { i: 8, j: 7 } };
+    await withSubjects([he, his, twin, near], async ({ world: w }) => {
+      void w.combat.passTurn({ to: "gm" });
+      await expect.poll(() => attacks(w).length, { timeout: 4000 }).toBe(1);
+      expect(attacks(w).map((m) => m.getFlag("fgt", "defenderId"))).toEqual(["near"]);
+      await w.combat.passTurn({ to: "A" });
+    }, opts("clock"));
+  }, 15_000);
+
+  it("Attack nobody while he has not taken the form", async () => {
+    const human = { ...he, state: { factionId: "A" } };
+    await withSubjects([human, his, near], async ({ world: w }) => {
+      await w.combat.passTurn({ to: "gm" });
+      expect(attacks(w)).toHaveLength(0);
+      expect(w.combat.turnsEnded).toBe(1);
+    }, opts("clock"));
+  });
+});
+
 describe("a Unit the GM drives (#422)", () => {
   it("owes its old Faction's Turn no Attack", async () => {
     const ally = {

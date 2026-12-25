@@ -113,6 +113,37 @@ describe("`clock`: the question is its player's", () => {
   });
 });
 
+describe("`clock`: a player who is there and lets it run out", () => {
+  it("is declined on a line, a Luck Check after the War's own time for one", async () => {
+    await withSubjects(field, async ({ world: w }) => {
+      w.answer({ title: "FGT.Prompt.luckCheck", kind: "confirm", by: "p1", hold: true });
+      expect(await askOwner(w.actor(CU), { kind: "luckCheck", check: "prevention", unitId: CU })).toBe(null);
+      expect(lines(w)).toEqual(["FGT.Await.DeclinedLate"]);
+    }, world({ gmAnswerPolicy: "clock", offlinePauseCap: 1, interruptTimeout: 1 }));
+  });
+});
+
+describe("a question the GM's client asks its own GM", () => {
+  it("stays open when that client loses the server for a moment; one asked of it from elsewhere does not", async () => {
+    const { renderPrompt, withdrawAll } = await import("../../module/apps/prompt.mjs");
+    const { ChoiceDialog } = await import("../../module/apps/choice-dialog.mjs");
+    const pick = ChoiceDialog.pick;
+    const closed = [];
+    ChoiceDialog.pick = (s, opened) => new Promise((resolve) => {
+      opened?.({ close: async () => { closed.push(s.title); resolve(null); } });
+    });
+    try {
+      void renderPrompt({ kind: "choose", title: "own" }, { askId: "a", own: true });
+      void renderPrompt({ kind: "choose", title: "asked" }, { askId: "b" });
+      await soon();
+      await withdrawAll();
+      expect(closed).toEqual(["asked"]);
+    } finally {
+      ChoiceDialog.pick = pick;
+    }
+  });
+});
+
 describe("`clock`: a question that must be answered", () => {
   it("is asked again when it is closed, while the answer is owed", async () => {
     await withSubjects(field, async ({ world: w }) => {
@@ -120,6 +151,26 @@ describe("`clock`: a question that must be answered", () => {
       w.answer({ title: "Q", by: "p1", pick: ["a"] });
       expect(await askOwner(w.actor(CU), spec, { owed: () => true })).toEqual(["a"]);
     }, CLOCK);
+  });
+
+  it("waits again for a player who had it open longer than any clock and then left", async () => {
+    await withSubjects(field, async ({ world: w }) => {
+      w.answer({ title: "Q", by: "p1", hold: true, kind: "confirm" });
+      const real = Date.now;
+      const asked = askOwner(w.actor(CU), SPEC, { owed: () => true });
+      await soon();
+      try {
+        Date.now = () => real() + 180_000;
+        goes("p1");
+        await soon();
+      } finally {
+        Date.now = real;
+      }
+      w.answer({ title: "Q", by: "p1", value: true, kind: "confirm" });
+      comes("p1");
+      expect(await asked).toEqual({ accepted: true });
+      for (const h of w.held) await h.app.close();
+    }, world({ gmAnswerPolicy: "clock", offlinePauseCap: 300 }));
   });
 
   it("falls to the GM, with no clock, when its player stays away", async () => {

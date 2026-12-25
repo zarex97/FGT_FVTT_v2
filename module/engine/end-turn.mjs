@@ -92,11 +92,21 @@ export function confirmEndTurn(combat, userId) {
   });
 }
 
-/** End the Turn if somebody has said so and nobody who is there has not. */
-async function endWhenAllSaid(combat) {
+/**
+ * End the Turn if somebody has said so and nobody who is there has not.
+ *
+ * @param {object} combat
+ * @param {object|null} [left] the player whose leaving asks it: nobody pressed, so a card says why it ends
+ */
+async function endWhenAllSaid(combat, left = null) {
   const { confirmed, awaited } = endTurnVoices(combat);
   if (confirmed.length === 0 || awaited.length > 0) return false;
   if (!budget.endTurnVerdict(combat, combat.actingFactionId, currentBoard().units ?? []).ok) return false;
+  if (left) {
+    await ChatMessage.create({
+      content: `<div class="fgt-card"><p>${game.i18n.format("FGT.EndTurn.LeftLast", { name: foundry.utils.escapeHTML(left.name) })}</p></div>`,
+    });
+  }
   await combat.nextTurn();
   return true;
 }
@@ -108,7 +118,7 @@ export function attachEndTurn() {
     setTimeout(() => {
       if (user.active) return;
       for (const combat of game.combats) {
-        if (combat.started && isWarGM(combat)) inTurn(() => endWhenAllSaid(combat)).catch((err) => console.error("FGT | End Turn:", err));
+        if (combat.started && isWarGM(combat)) inTurn(() => endWhenAllSaid(combat, user)).catch((err) => console.error("FGT | End Turn:", err));
       }
     }, LEFT_MS);
   });

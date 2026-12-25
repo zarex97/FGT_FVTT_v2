@@ -3,8 +3,8 @@
  * @see docs/25-turn-order-and-scheduler.md, module/engine/form-range.mjs
  *
  * Layer 3. Under `fgt.gmAnswerPolicy` = `clock` nobody drives the last Turn of
- * a Round: each Unit the GM controls that Attacks the nearest makes its Normal
- * Attack, its defenders are asked as by any other, and the slot ends. It uses no
+ * a Round: each Unit the GM controls (a form he took, and its summons) makes its
+ * Normal Attack on the nearest, its defenders are asked as by any other, and the slot ends. It uses no
  * Skill. Under `ask` the GM plays the slot by hand.
  */
 
@@ -12,6 +12,10 @@ import { currentWar, isWarGM } from "./war.mjs";
 import { currentBoard, turnKeyOf, unitActor } from "./board.mjs";
 import { answersByClock } from "./player-wait.mjs";
 import { nearestTo, inReach } from "./form-range.mjs";
+import { gmControlled } from "../rules/control.mjs";
+import { nearestUnits } from "../rules/compulsion.mjs";
+import { veiledFromAttacks } from "../rules/concealment.mjs";
+import { inAttackRangeBetween, occupiedPanels } from "../domain/geometry.mjs";
 import { processOpenIn } from "./combat-process.mjs";
 import { publicSpeakerFor, shownName } from "./public-identity.mjs";
 
@@ -60,16 +64,32 @@ export async function playGmSlot(combat) {
   }
 }
 
-/** The Units on this board that Attack the nearest by themselves. */
-const driven = (board) => (board.units ?? []).filter((u) => u.attacksNearest && !u.defeated && u.panel);
+/** The Units on this board the GM drives. */
+const driven = (board) => (board.units ?? []).filter((u) => gmControlled(u, board) && !u.defeated && u.panel);
+
+/**
+ * Whom this Unit Attacks, or null with nobody in its Range.
+ *
+ * The form must take the nearest Unit of any side (#323 reading 12c). Its
+ * Horrors are under no such order: theirs is the nearest an Attack may name, so
+ * neither their own side nor a concealed Unit.
+ */
+function targetOf(unit, board) {
+  if (unit.attacksNearest) return inReach(unit, board) ? nearestTo(unit, board) : null;
+  const foes = board.units.filter((u) => !gmControlled(u, board) && !veiledFromAttacks(u));
+  const range = unit.range ?? 0;
+  const near = board.units.find((u) => u.id === nearestUnits(unit, foes, { seed: board.tick ?? 0, range })[0]);
+  return near && inAttackRangeBetween(occupiedPanels(unit), occupiedPanels(near), range) ? near.id : null;
+}
 
 /** One Unit's Attack, when it owes one. A refusal is a line, never a stop. */
 async function swing(id) {
   const board = currentBoard();
   const unit = driven(board).find((u) => u.id === id);
-  // With nobody in reach the slot's opening card has said so.
-  if (!unit || unit.turnState?.attacked || !inReach(unit, board)) return;
-  const target = nearestTo(unit, board);
+  if (!unit || unit.turnState?.attacked) return;
+  // With nobody in the form's reach the slot's opening card has said so.
+  const target = targetOf(unit, board);
+  if (!target) return;
   const { resolveAttack } = await import("./attack.mjs");
   // `chosenIds` spares whoever it leaves out: the Horror's 3x3 hit the nearest alone (M3, live).
   const placement = unit.normalAttack?.shape ? { unitId: target } : { unitId: target, chosenIds: [target] };
