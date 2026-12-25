@@ -21,7 +21,7 @@ describe("locating the Foundry copy", () => {
   it("fails, naming FOUNDRY_PATH, when the copy is missing", () => {
     const nowhere = join(tmpdir(), "fgt-no-foundry-here");
     expect(() => locateFoundry({ path: nowhere })).toThrow(/FOUNDRY_PATH/);
-    expect(() => locateFoundry({ path: nowhere })).toThrow(/zarex97\/foundryVTT_copy/);
+    expect(() => locateFoundry({ path: nowhere })).toThrow(/zarex97\/grail-tactics/);
   });
 
   it("fails when the copy is a different build from system.json's verified one", () => {

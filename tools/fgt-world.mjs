@@ -28,6 +28,10 @@
  *   node tools/fgt-world.mjs chrome:start        # the CDP-enabled browser
  *   node tools/fgt-world.mjs up [worldId]        # chrome + app + launch
  *
+ * With `FGT_PORT=30200` it drives Grail Tactics' Workshop instead (`lib/foundry-host.mjs`): that server opens its world
+ * by itself and has no setup screen, so `app:start` and `launch` wait for the world, `shutdown` and `app:stop` end the
+ * process, and `rebuild` needs no browser. `join` is the same.
+ *
  * On Linux this is the VPS (docs/agents/vps.md): Foundry is the Node build
  * under the systemd unit `foundry`, and the debug Chrome is headless. Its
  * setup screen has an administrator password and its world a Gamemaster
@@ -39,6 +43,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join as joinPath } from "node:path";
 import { promisify } from "node:util";
+import { HOST, serverStatus, startWorkshop, stopWorkshop, waitForWorld } from "./lib/foundry-host.mjs";
 
 const execFileAsync = promisify(execFile);
 
@@ -82,14 +87,14 @@ async function foundryPages() {
   try {
     const res = await fetch(`http://127.0.0.1:${PORT}/json/list`);
     const targets = await res.json();
-    return targets.filter((t) => t.type === "page" && String(t.url).includes(":30000"));
+    return targets.filter(HOST.isPage);
   } catch {
     return [];   // no debug browser at all
   }
 }
 
 /**
- * The page to talk to: the game if there is one, else whatever is on :30000.
+ * The page to talk to: the game if there is one, else whatever is on the server.
  * @returns {Promise<object|null>}
  */
 async function foundryPage() {
@@ -207,6 +212,7 @@ async function status() {
  * @returns {Promise<boolean>}
  */
 async function shutdown() {
+  if (HOST.edition) return stopWorkshop();
   const page = await foundryPage();
   if (!page) return false;
   if (!String(page.url).includes("/game")) return true;   // already at setup/join
@@ -236,12 +242,13 @@ async function shutdown() {
  * @returns {Promise<boolean>}
  */
 async function launch(worldId = WORLD) {
+  if (HOST.edition) return waitForWorld(worldId);
   let page = await foundryPage();
   if (!page) return false;
   // A page on /game or /join belongs to a launched world -- unless the server
   // restarted under it, or it is another world (the VPS also runs PF2e's).
   if (/\/(game|join)/.test(String(page.url))) {
-    const active = await fetch("http://localhost:30000/api/status").then((r) => r.json()).catch(() => ({}));
+    const active = await serverStatus() ?? {};
     if (active.world === worldId) return true;
     if (active.world) {
       console.error(`FGT | "${active.world}" is running; shut it down before launching "${worldId}".`);
@@ -255,7 +262,7 @@ async function launch(worldId = WORLD) {
   if (!String(page.url).includes("/setup")) {
     // With an administrator password, /setup redirects to /auth first. A tab
     // already sitting there is logged in where it stands.
-    if (!String(page.url).includes("/auth")) await navigate(page, "http://localhost:30000/setup");
+    if (!String(page.url).includes("/auth")) await navigate(page, `${HOST.base}/setup`);
     if (await waitForUrl("/auth", 5) && !await adminLogIn()) return false;
     if (!await waitForUrl("/setup", 30)) return false;
     page = await foundryPage();
@@ -370,8 +377,8 @@ async function join(userName = process.env.FGT_USER ?? "Gamemaster") {
 
 /** @returns {Promise<boolean>} */
 async function appRunning() {
-  if (CLOUD) {
-    return fetch("http://localhost:30000", { redirect: "manual" }).then(() => true, () => false);
+  if (CLOUD || HOST.edition) {
+    return fetch(HOST.base, { redirect: "manual" }).then(() => true, () => false);
   }
   if (LINUX) {
     return execFileAsync("systemctl", ["is-active", "--quiet", "foundry"]).then(() => true, () => false);
@@ -390,16 +397,17 @@ async function appRunning() {
 }
 
 /** @returns {Promise<void>} */
-async function appStart() {
+async function appStart(worldId = WORLD) {
+  if (HOST.edition && !LINUX) return startWorkshop(worldId);
   if (await appRunning()) return;
   if (CLOUD) throw new Error("Foundry is not up; start it with fvtt-up (docs/agents/cloud.md).");
   // Detached: the server has to outlive this process.
-  if (LINUX) await execFileAsync("sudo", ["systemctl", "start", "foundry"]);
+  if (LINUX) await execFileAsync("sudo", ["systemctl", "start", HOST.edition ? "grail-workshop" : "foundry"]);
   else spawn(FOUNDRY_EXE, [], { detached: true, stdio: "ignore" }).unref();
-  // The HTTP server takes a few seconds to bind :30000.
+  // The HTTP server takes a few seconds to bind its port.
   for (let i = 0; i < 60; i++) {
     try {
-      await fetch("http://localhost:30000", { redirect: "manual" });
+      await fetch(HOST.base, { redirect: "manual" });
       return;
     } catch { await sleep(1000); }
   }
@@ -408,6 +416,7 @@ async function appStart() {
 /** @returns {Promise<void>} */
 async function appStop() {
   if (CLOUD) throw new Error("stop Foundry with fvtt-down (docs/agents/cloud.md).");
+  if (HOST.edition) return void await stopWorkshop();
   // On the VPS this stops the one server every world shares, PF2e's too.
   if (LINUX) await execFileAsync("sudo", ["systemctl", "stop", "foundry"]).catch(() => {});
   else await execFileAsync("taskkill", ["/IM", "Foundry Virtual Tabletop.exe", "/F"]).catch(() => {});
@@ -428,7 +437,7 @@ async function chromeStart() {
     `--remote-debugging-port=${PORT}`,
     `--user-data-dir=${CHROME_PROFILE}`,
     ...headless,
-    "http://localhost:30000",
+    HOST.base,
   ], { detached: true, stdio: "ignore" }).unref();
   for (let i = 0; i < 40; i++) {
     if (await fetch(`http://127.0.0.1:${PORT}/json/version`).then(() => true).catch(() => false)) return;
@@ -461,6 +470,20 @@ try {
 
     case "rebuild": {
       // The whole reason this file exists.
+      if (HOST.edition) {
+        await appStop();
+        const { stdout } = await execFileAsync("npm", ["run", "build"], { shell: true, maxBuffer: 1 << 24 });
+        console.log(stdout.split("\n").filter((l) => /packed|Built|error/i.test(l)).join("\n"));
+        await appStart(arg);
+        console.log(`FGT | Rebuilt; the Workshop runs "${arg ?? WORLD}" again.`);
+        // A page left open still shows the game of the server that ended.
+        const page = await foundryPage();
+        if (page) {
+          await navigate(page, `${HOST.base}/join`);
+          console.log(await join() ? "FGT | Joined; the world is ready." : "FGT | Join failed.");
+        }
+        break;
+      }
       await shutdown();
       const { stdout } = await execFileAsync("npm", ["run", "build:packs"], { shell: true, maxBuffer: 1 << 24 });
       console.log(stdout.split("\n").filter((l) => /packed|Built|error/i.test(l)).join("\n"));
@@ -471,13 +494,13 @@ try {
       break;
     }
 
-    case "app:start": await appStart(); console.log("FGT | Foundry started."); break;
+    case "app:start": await appStart(arg); console.log("FGT | Foundry started."); break;
     case "app:stop": await appStop(); console.log("FGT | Foundry stopped."); break;
-    case "app:restart": await appStop(); await appStart(); console.log("FGT | Foundry restarted."); break;
+    case "app:restart": await appStop(); await appStart(arg); console.log("FGT | Foundry restarted."); break;
     case "chrome:start": await chromeStart(); console.log("FGT | Debug Chrome started."); break;
 
     case "up":
-      await appStart();
+      await appStart(arg);
       await chromeStart();
       await launch(arg);
       console.log(await join()

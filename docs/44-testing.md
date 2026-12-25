@@ -90,7 +90,7 @@ Most of this project's worst defects were **Silent Drops** (`CONTEXT.md`): a key
 
 Three rules come with it, all from ADR-0006:
 
-- **A missing copy fails the run; it never skips.** A guard that quietly does not run is a Silent Drop of its own. Clone the copy beside this repository or set `FOUNDRY_PATH`. CI checks it out with the `FOUNDRY_SOURCE_TOKEN` secret.
+- **A missing copy fails the run; it never skips.** A guard that quietly does not run is a Silent Drop of its own. Clone the copy beside this repository or set `FOUNDRY_PATH`. CI checks out the layers it needs of `zarex97/grail-tactics` with the `FOUNDRY_SOURCE_TOKEN` secret, which must be able to read that repository.
 - **The copy must be the verified build.** `locateFoundry` compares the copy's `major.build` (its `release` block) with `system.json`'s `compatibility.verified` before importing anything, since cleaning rules change between releases.
 - **`common/` is real, and two corners of `client/`.** Most of the `client/` layer (DOM, PIXI) does not import in Node. Its dice (`client/dice/`) and its `Hooks` (`client/helpers/hooks.mjs`) do, once `@common/` resolves and the Roll grammar is compiled; `tools/lib/foundry-client-plugin.mjs` does both for vitest, and `tools/lib/foundry-client-hooks.mjs` as Node module hooks for a plain `node` run that builds the test world (`check:world`), both with the `peggy` this repository pins at the copy's version. The one client class `module/data` extends, `RegionBehaviorType`, is a bare `TypeDataModel` stand-in; the schemas built on it are still real. Client-side traps (the empty-diff skip before a write is sent, `_preCreate` edits that never reach the server) stay the job of lint and live probes.
 
@@ -242,7 +242,7 @@ Smoke tests load a real world in real Foundry using Chrome DevTools Protocol, op
 
 The test is invoked like so: `npm run check:smoke -- --world=fgt2026 --user=Gamemaster`. It needs two things the CI runners cannot provide (`tools/smoke-world.mjs:23-27`):
 
-1. Foundry running and serving the world (default `http://localhost:30000`).
+1. Foundry running and serving the world (default `http://localhost:30000`, or the port in `FGT_PORT`).
 2. Chrome started with a debugging port: `chrome.exe --remote-debugging-port=9222`.
 
 Smoke tests run locally before release, alongside `npm run check:release`. An uncaught exception anywhere in the launch sequence fails the run and prints its stack. This is the entire contract: **did the world come up?**

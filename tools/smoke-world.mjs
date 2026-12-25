@@ -43,6 +43,8 @@
  * @see docs/44-testing.md
  */
 
+import { HOST } from "./lib/foundry-host.mjs";
+
 /* ── Arguments ────────────────────────────────────────────────────────────── */
 
 const args = Object.fromEntries(process.argv.slice(2)
@@ -58,7 +60,7 @@ if (args.help || !args.world) {
   --world=<id>        REQUIRED. The world to launch, by id (its folder name).
   --user=<name>       The user to join as. Default: the first one available.
   --password=<pw>     That user's password, if it has one.
-  --url=<origin>      Where Foundry is. Default: http://localhost:30000
+  --url=<origin>      Where Foundry is. Default: http://localhost:$FGT_PORT, else 30000
   --port=<n>          Chrome's remote debugging port. Default: 9222
   --timeout=<s>       How long to wait for a ready world. Default: 120
   --strict            Also fail if the system logs a console error.
@@ -66,7 +68,7 @@ if (args.help || !args.world) {
   process.exit(1);
 }
 
-const origin = (args.url ?? "http://localhost:30000").replace(/\/$/, "");
+const origin = (args.url ?? HOST.base).replace(/\/$/, "");
 const port = Number(args.port ?? 9222);
 const timeoutMs = Number(args.timeout ?? 120) * 1000;
 

@@ -23,7 +23,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const SOURCE_REPO = "zarex97/foundryVTT_copy";
+const SOURCE_REPO = "zarex97/grail-tactics";
 
 /** Where a copy may sit beside this repository, the first one found being used. */
 const SIBLINGS = ["grail-tactics/upstream", "foundryVTT_copy"].map((name) => join(REPO, "..", name));

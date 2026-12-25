@@ -6,6 +6,8 @@
  * `return`-detection wrong.
  */
 
+import { HOST } from "./foundry-host.mjs";
+
 const PORT = process.env.FGT_CDP_PORT ?? 9222;
 
 /**
@@ -20,10 +22,10 @@ const PORT = process.env.FGT_CDP_PORT ?? 9222;
 export async function foundryTarget() {
   const res = await fetch(`http://127.0.0.1:${PORT}/json/list`);
   const targets = await res.json();
-  const foundry = targets.filter((t) => t.type === "page" && String(t.url).includes(":30000"));
+  const foundry = targets.filter(HOST.isPage);
   // The GM's page first: a player's tab is `127.0.0.1` in the two-tab kit, and
   // an eval that landed there ran as Player1 and was refused the GM's writes.
-  const page = foundry.find((t) => String(t.url).includes("localhost:30000/game"))
+  const page = foundry.find(HOST.isGmPage)
     ?? foundry.find((t) => String(t.url).includes("/game")) ?? foundry[0];
   if (!page) throw new Error("No Foundry page found. Is the world open in the debug Chrome?");
   return page.webSocketDebuggerUrl;

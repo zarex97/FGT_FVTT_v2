@@ -1,32 +1,31 @@
 # The third workplace: Claude Code cloud sessions
 
 Beside the PC and the VPS (`docs/agents/vps.md`), a Claude Code cloud session can run Foundry live. Each
-session is a fresh, throwaway container: both repos are cloned into `/home/user`, and nothing outside git
+session is a fresh, throwaway container: its repos are cloned into `/home/user`, and nothing outside git
 survives the session.
 
 | | Cloud session (Linux container) |
 |---|---|
-| Repo | `/home/user/FGT_FVTT_v2`, symlinked as `/opt/fvtt/data/Data/systems/fgt` |
-| Foundry | the Node build in `/home/user/foundryVTT_copy/app`, 14.364, on Node 24 (`/opt/node24`), port 30000, no Docker |
-| Data | `/opt/fvtt/data`, log in `/opt/fvtt/foundry.log` |
-| Foundry source for tests | `../foundryVTT_copy`, 14.364, so a branch verified on 14.371 fails its loader here |
+| Repo | `/home/user/FGT_FVTT_v2`, symlinked as `/opt/fvtt/workshop/Data/systems/fgt` |
+| Foundry | Grail Tactics' Workshop, built from `/home/user/grail-tactics` (14.371) on Node 26 (`/opt/node26`), port 30200, no Docker |
+| Data | `/opt/fvtt/workshop`, log in `/opt/fvtt/foundry.log` |
+| Foundry source for tests | `../grail-tactics/upstream`, 14.371 |
 | Browser | Playwright's headless Chromium, WebGL2 in SwiftShader |
 
 ## Setting it up
 
 The environment's setup script is `tools/cloud/setup.sh`. Paste the whole file into the environment's
 settings (cloud environment menu in the session's title bar -> Edit -> Setup script); new sessions run it.
-It installs Node 24 at `/opt/node24` and three commands:
+It installs Node 26 at `/opt/node26` and three commands. `zarex97/grail-tactics` must be among the session's
+repositories: it is private and holds the server. Not yet run in a session (2026-12-25).
 
-- `fvtt-up` installs packages if needed, runs `npm run build`, links the system, starts Foundry and
-  activates the licence from the environment variable `foundry_license`. It never prints the key.
-  Exit 2: the variable is missing. Exit 3: Foundry still asks for a licence after activation.
-- `fvtt-down` stops Foundry and waits until the port is free.
+- `fvtt-up [world]` runs `npm run build`, builds Grail Tactics, links the system and starts the Workshop on that
+  world (default `fgt2026`). Exit 2: the clone or the world is missing. Exit 3: it did not come up.
+- `fvtt-down` closes the world, stops the Workshop and waits until its process is gone.
 - `fvtt-world pull|push [world]` moves a world (default `fgt2026`) through the private repo
   `zarex97/fgt-worlds`. See *Moving the world* below.
 
-The setup script cannot read the environment's variables, so the licence is read by `fvtt-up`, in the
-session. Set `foundry_license` among the environment's variables.
+No licence key is used. Drive it with `FGT_PORT=30200` among the environment's variables.
 
 ## No credit in a session's commits
 
@@ -64,14 +63,14 @@ merge, as on the VPS: decide which side is authoritative, close the world on **b
 In a session, `zarex97/fgt-worlds` must be among the session's repositories:
 
 - `fvtt-world pull` clones `/home/user/fgt-worlds` or fetches its `main`, replaces `Data/worlds/fgt2026` with
-  the archive on `origin/main`, and restarts Foundry if it is up, since setup lists a newly copied world only after
-  a restart. It reads `origin/main` whatever is checked out: the harness clones the repo onto the session's own
+  the archive on `origin/main`; `fvtt-up` then starts it. It reads `origin/main` whatever is checked out: the
+  harness clones the repo onto the session's own
   branch, with no upstream, and a bare `git pull` there refuses.
 - `fvtt-world push` packs the world and its modules, commits and pushes **the checked-out branch**: in a
   session that is the session's branch, not `main`, so the PC sees it only once it is merged. It refuses an
   archive over 95 MB (GitHub's file limit is 100 MB; past it the repo needs Git LFS).
 
-Both refuse while the world is running (`/api/status` names it): return it to setup, or `fvtt-down`.
+Both refuse while the world is running (`/api/status` names it): `fvtt-down` first.
 `FGT_WORLDS`, `FGT_WORLDS_URL` and `FGT_WORLD_MODULES` override the clone, its remote and the modules.
 
 On the PC, from Git Bash in a clone of `fgt-worlds`, with Foundry closed:
@@ -86,20 +85,11 @@ git pull && rm -rf "$LOCALAPPDATA/FoundryVTT/Data/worlds/fgt2026" \
   && tar -xzf fgt2026.tgz -C "$LOCALAPPDATA/FoundryVTT/Data"
 ```
 
-## One licence
-
-The key runs one instance. Stop the PC's desktop app and the VPS's `foundry` unit before `fvtt-up`, and run
-`fvtt-down` before you go back to either.
-
 ## Things that bite
 
-- **Activation is two POSTs on one session** (`dist/server/views/license.mjs`): `licenseKey`, then the EULA
-  signature, which calls Foundry's licence server. The key alone leaves the server on `/license`.
-  The signature lands in `/opt/fvtt/data/Config/license.json` and lasts the session.
-- **v14 creates a world at `POST /create`** with `{action: "createWorld", id, title, system}`. `/setup`
-  refuses `createWorld`. Launch is still `POST /setup` with `{action: "launchWorld", world}`.
-- **The container has no world `fgt2026`** until `fvtt-world pull` brings one, or create a throwaway world
-  on `fgt`.
+- **The container has no world `fgt2026`** until `fvtt-world pull` brings one. `fvtt-up --make scratch` makes a
+  throwaway one; its passwords are in the log. It refuses to make a `fgt2026`, which a push could put over the
+  true one.
 - **Playwright runs on Node 22.** Run scripts with `NODE_PATH=$(/opt/node22/bin/npm root -g)
   /opt/node22/bin/node`, and launch Chromium with `--use-angle=swiftshader --enable-unsafe-swiftshader
   --ignore-gpu-blocklist`. Core shows its "hardware acceleration" warning on every load; the canvas still
@@ -108,7 +98,7 @@ The key runs one instance. Stop the PC's desktop app and the VPS's `foundry` uni
   It is off by default. Filter a capture to `error` and `pageerror`.
 - **`tools/fgt-world.mjs` works here** with `FGT_CHROME_EXE=/opt/pw-browsers/chromium`: `chrome:start`,
   `status`, `launch`, `join` and `rebuild` (34 s) ran on the first cloud audit (#353). It knows a cloud session
-  by `/usr/local/bin/fvtt-up`: `status` probes :30000 instead of `systemctl`, `app:*` refuse and name
+  by `/usr/local/bin/fvtt-up`: `status` probes the port instead of `systemctl`, `app:*` refuse and name
   `fvtt-up` / `fvtt-down`, and Chromium gets `--no-sandbox`, which it needs as root.
 - **A player's page is a second browser**, never a second tab (both tabs would share one cookie): start one
   with `FGT_CDP_PORT=9223 FGT_CHROME_PROFILE=/tmp/chrome-player1 FGT_USER=Player1`, `chrome:start` then

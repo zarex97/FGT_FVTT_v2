@@ -23,7 +23,6 @@ This chapter covers two halves. The first half is the **build pipeline**: YAML s
 | `tools/fgt-world.mjs` | Drive Foundry app and world from command line: status, shutdown, launch, join, rebuild, app lifecycle, and browser control (`tools/fgt-world.mjs:1-30`) |
 | `tools/fgt-eval.mjs` | Evaluate an expression inside the running Foundry tab over CDP (`tools/fgt-eval.mjs:1-16`) |
 | `tools/fgt-reload.mjs` | Reload the Foundry tab and wait for `game.ready`; for code changes only (`tools/fgt-reload.mjs:1-12`) |
-| `tools/fgt-rebuild.mjs` | Rebuild packs with the world running; older pattern, superseded by `fgt-world.mjs rebuild` (`tools/fgt-rebuild.mjs:1-12`) |
 | `tools/check-world.mjs` | Holds the test world to a live one, and proves Foundry's two client-side Silent Drops live (`npm run check:world`) |
 | `tools/lib/eslint-client-traps.mjs` | The `fgt/client-traps` lint rule: `update()` after `updateSource()`, `updateSource()` in a `preUpdate`, a `preCreate` edit to `data` |
 | `tools/smoke-world.mjs` | Load a world in real Foundry, join, and fail if it does not come up; local gate, not CI (`tools/smoke-world.mjs:22-43`) |
@@ -56,7 +55,9 @@ These scripts drive a real Foundry application over the Chrome DevTools Protocol
 **Browser and application control** (`tools/fgt-world.mjs:52-353`) opens a CDP-enabled Chrome instance and manages the Foundry process:
 
 - `chrome:start` launches Chrome with `--remote-debugging-port` and a profile directory, waits for the debugger to answer.
-- `app:start`, `app:stop`, `app:restart` spawn/kill the Foundry executable and poll `:30000` until it answers.
+- `app:start`, `app:stop`, `app:restart` spawn/kill the Foundry executable and poll its port until it answers.
+
+**Which server** (`tools/lib/foundry-host.mjs`) is one rule for every live driver: `FGT_PORT`, 30000 by default, an ordinary Foundry. `FGT_PORT=30200` is Grail Tactics' Workshop, which opens its one world by itself and has no setup screen. There `app:start [WORLD]` runs `tools/workshop.ps1` of the clone at `GRAIL_TACTICS_REPO` (default `../grail-tactics`; on Linux the unit `grail-workshop`) and repeats its line when it refuses, `launch` waits until `/api/status` names the world, `shutdown` and `app:stop` POST `/workshop/stop` with the key in `GRAIL_HOME/workshop` and wait until the process has let go of its data, and `rebuild` is stop, `npm run build`, start, with no browser needed. `join`, `fgt-eval` and `fgt-reload` differ in the port alone. The paragraphs below describe an ordinary Foundry.
 
 **World control** (`tools/fgt-world.mjs:160-302`) communicates with the running page via CDP:
 
@@ -66,7 +67,7 @@ These scripts drive a real Foundry application over the Chrome DevTools Protocol
 - `join USER` fills the join form on `/join`, submits it, waits for `/game`, then polls `game.ready` for 60s (`tools/fgt-world.mjs:264-302`).
 - `rebuild WORLD` chains `shutdown` → `npm run build:packs` → `launch` → `join`, printing only lines matching `packed|Built|error` (`tools/fgt-world.mjs:377-387`).
 
-**Expression evaluation** (`tools/fgt-eval.mjs:1-97`) attaches to the running page, evaluates an expression over CDP, and prints the result as JSON. It detects piped input (a multi-statement script) and treats it as a body rather than an expression (`tools/fgt-eval.mjs:71-73`). Useful for exercising the document-touching layers without clicking the UI. With a player's tab open too (the two-tab kit, Player1 on `127.0.0.1`), it attaches to the GM's `localhost:30000/game` page first (`tools/lib/cdp.mjs#foundryTarget`): an eval that landed on the player's page ran as Player1 and was refused the GM's writes.
+**Expression evaluation** (`tools/fgt-eval.mjs:1-97`) attaches to the running page, evaluates an expression over CDP, and prints the result as JSON. It detects piped input (a multi-statement script) and treats it as a body rather than an expression (`tools/fgt-eval.mjs:71-73`). Useful for exercising the document-touching layers without clicking the UI. With a player's tab open too (the two-tab kit, Player1 on `127.0.0.1`), it attaches to the GM's `localhost` `/game` page first (`tools/lib/cdp.mjs#foundryTarget`): an eval that landed on the player's page ran as Player1 and was refused the GM's writes.
 
 **Page reload** (`tools/fgt-reload.mjs:1-64`) reloads the GM's page with cache bypass and polls `game.ready` for up to 60s. The GM's page is `lib/cdp.mjs#foundryTarget`'s pick, the `localhost` tab, as `fgt-eval` uses: with Player1's tab open beside it, a first-`/game` pick reloaded Player1 and left the GM, who writes, on the old code. Module sources are loaded once at page load, so every edit to `module/` is invisible to the live world until the page comes back (`tools/fgt-reload.mjs:5-12`).
 
