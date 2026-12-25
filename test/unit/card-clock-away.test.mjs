@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect, beforeAll } from "vitest";
 import { withSubjects, prepareSubjects } from "../helpers/subject.mjs";
-import { attachAwaitTimeouts, countdownFor } from "../../module/engine/await-timeout.mjs";
+import { attachAwaitTimeouts, countdownFor, disarmTimeout } from "../../module/engine/await-timeout.mjs";
 import { OPERATIONS } from "../../module/net/operations.mjs";
 
 beforeAll(prepareSubjects, 60_000);
@@ -29,6 +29,18 @@ const attack = async (w) => {
   await resolveAttack({ attackerId: "drake", abilityId: null, placement: { unitId: "foe", chosenIds: ["foe"] } });
   const card = [...w.messages.values()].find((m) => m.getFlag("fgt", "kind") === "attack");
   return { card, state: () => JSON.parse(card.getFlag("fgt", "process")).state };
+};
+/** The hit is taken, then the Counter has its own cap. A run left on its way outlives its world and throws in the next one. */
+const over = async (state, before) => {
+  await expect.poll(state, { timeout: 4000 }).not.toBe(before);
+  await expect.poll(state, { timeout: 4000 }).toBe("done");
+};
+/** The GM's page is gone: its clocks and its listeners with it, or it would take the cards the next page finds. */
+const leavePage = (cards) => {
+  for (const card of cards) disarmTimeout(card.id);
+  for (const name of ["updateChatMessage", "renderChatMessageHTML", "userConnected"]) {
+    for (const { id } of [...(Hooks.events[name] ?? [])]) Hooks.off(name, id);
+  }
 };
 const lines = (w) => [...w.messages.values()].map((m) => m.content ?? "").join("\n");
 
@@ -108,7 +120,7 @@ describe("a Reaction whose player went away", () => {
       const { state } = await attack(w);
       const before = state();
       presence("p1", false);
-      await expect.poll(state, { timeout: 4000 }).not.toBe(before);
+      await over(state, before);
       expect(lines(w)).toContain("FGT.Await.HitAway");
     }, opts(1));
   });
@@ -126,7 +138,7 @@ describe("a Reaction whose player went away", () => {
       };
       try {
         presence("p1", false);
-        await expect.poll(state, { timeout: 4000 }).not.toBe(before);
+        await over(state, before);
         await new Promise((done) => setTimeout(done, 200));
       } finally {
         ChatMessage.create = create;
@@ -144,6 +156,7 @@ describe("a Reaction whose player went away", () => {
       const cards = [...w.messages.values()].filter((m) => m.getFlag("fgt", "kind") === "attack");
       expect(cards).toHaveLength(2);
       const page = await import("../../module/engine/await-timeout.mjs?slow");
+      leavePage(cards);
       for (const c of cards) {
         const { key } = c.getFlag("fgt", "promptClock");
         await c.setFlag("fgt", "promptClock", { key, at: Date.now() - 600_000, awayMs: 0, awayAt: null });
@@ -154,8 +167,10 @@ describe("a Reaction whose player went away", () => {
       page.attachAwaitTimeouts();
       await new Promise((go) => setTimeout(go, 200));
       for (const back of held) back();
+      // A default taken wrongly needs a moment to reach the card.
+      await new Promise((go) => setTimeout(go, 1200));
       expect(state()).toBe(before);
-      for (const c of cards) expect(page.countdownFor(c).label).toMatch(/^(1:00|0:59)$/);
+      for (const c of cards) expect(page.countdownFor(c).label).toMatch(/^(1:00|0:5\d)$/);
       expect(card.getFlag("fgt", "promptClock").at).toBeGreaterThan(Date.now() - 10_000);
     }, opts(300));
   });
@@ -166,6 +181,7 @@ describe("a Reaction whose player went away", () => {
       const { key } = card.getFlag("fgt", "promptClock");
       // Another copy of the module is another load of the page.
       const page = await import("../../module/engine/await-timeout.mjs?reload");
+      leavePage([card]);
       await card.setFlag("fgt", "promptClock", { key, at: Date.now() - 600_000, awayMs: 0, awayAt: null });
       expect(page.countdownFor(card).expired).toBe(true);
       page.attachAwaitTimeouts();

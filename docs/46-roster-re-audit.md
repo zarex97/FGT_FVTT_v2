@@ -7847,8 +7847,8 @@ Ath nGabla, a duel across several Combat Phases, is deferred by the user (2026-1
 ### 46.51.2 What was pressed, and how
 
 In War `FwdFxnFteJ3xFCax` on its own scene, *Cú Chulainn Audit*, beside the match being played, Player1 driving his bar,
-reactions and dialogs. 74 Clauses Pressed or Observed; 12 are the Magic Resistance, Divinity and Battle Continuation
-templates seen on other Servants and not yet pressed on him; 9 are unit-tested only; PA.np is built and not seen. Four
+reactions and dialogs. 75 Clauses Pressed or Observed; 12 are the Magic Resistance, Divinity and Battle Continuation
+templates seen on other Servants and not yet pressed on him; 8 are unit-tested only; PA.np is built and not seen. Four
 defects were found live, each a Surprise: Prevention offered to a Unit Instakill had emptied, Curse (Bolg) left on a
 defeated holder, Curse (Bolg)'s tick read as the holder's Turn (it is every Turn, as Curse), and ruling 28 written
 without the War Rule's Intermediate default.

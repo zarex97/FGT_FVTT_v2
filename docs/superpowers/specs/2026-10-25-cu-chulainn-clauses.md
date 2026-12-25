@@ -274,7 +274,7 @@ part of round 2 is open with it.
 - [x] **GB.antipurge** · …on a Unit with Anti-Purge, by 100% · *Tested* — Anti-Purge: no Instakill on a failed check
 - [x] **GB.cost** · His Master's Health cost is a Rank D Noble Phantasm's · *Pressed* — log: npCost superseded by barbedSpearRankD, Master −20 (War FwdFxnFteJ3xFCax, 2026-10-26)
 - [x] **GB.cd** · Cooldown 6◈ · *Observed* — "Cooldown 5◈ (15 turns)" on his bar the next Turn
-- [x] **GB.excl** · Cannot be used while Soaring Spear is on Cooldown · *Tested* — `pressGate` refuses it while Soaring Spear cools
+- [x] **GB.excl** · Cannot be used while Soaring Spear is on Cooldown · *Pressed* — by Player1, the GM having set the clocks and cleared his spent Attack: "Not while Gáe Bolg: Soaring Spear that Strikes with Death is on Cooldown." With both clocks at 0 both slots were lit (War FwdFxnFteJ3xFCax, Grail Tactics' Workshop, 2026-12-25)
 
 ## Gáe Bolg: Soaring Spear that Strikes with Death — Rank B+ *(NP, Anti-Army)*
 
