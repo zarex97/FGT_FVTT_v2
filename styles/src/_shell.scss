@@ -527,7 +527,7 @@
     height: 1.05rem;
     padding: 0 0.15rem;
     border: 1px solid transparent;
-    border-radius: 2px;
+    border-radius: 0;
     background: none;
     text-align: center;
     @include figure;
@@ -601,7 +601,7 @@
     height: 96px;
     object-fit: cover;
     border: var(--fgt-border);
-    border-radius: var(--fgt-radius);
+    border-radius: 0;
     cursor: pointer;
   }
 
@@ -633,14 +633,14 @@
     gap: var(--fgt-gap);
     padding: var(--fgt-gap);
     border: var(--fgt-border);
-    border-radius: var(--fgt-radius);
+    border-radius: 0;
   }
 
   &__description,
   &__notes {
     padding: var(--fgt-gap);
     border: var(--fgt-border);
-    border-radius: var(--fgt-radius);
+    border-radius: 0;
     white-space: pre-wrap;
   }
 }
@@ -695,7 +695,7 @@
   align-self: center;
   padding: 0.1rem 0.5rem;
   border: 1px solid var(--color-border-light-tertiary, #7a7971);
-  border-radius: 999px;
+  border-radius: 0;
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;

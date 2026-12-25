@@ -100,7 +100,7 @@
   letter-spacing: 0.04em;
   padding: 0 0.25rem;
   border: 1px solid currentcolor;
-  border-radius: 2px;
+  border-radius: 0;
   opacity: 0.5;
 
   .fgt-list__row--on & { opacity: 1; }
@@ -195,7 +195,7 @@
   display: flex;
   flex-direction: column;
   padding: 0.25rem 0.4rem;
-  border-radius: var(--fgt-radius);
+  border-radius: 0;
   background: var(--fgt-bg-sunken);
 
   &__key {
@@ -279,7 +279,7 @@
     letter-spacing: 0.05em;
     padding: 0.12rem 0.45rem;
     border: 1px solid var(--fgt-line);
-    border-radius: 999px;
+    border-radius: 0;
     color: var(--fgt-ink-dim);
 
     // Spent is struck through as well as dimmed: a player with seven Servants
@@ -531,7 +531,7 @@
   height: 48px;
   object-fit: cover;
   border: var(--fgt-border);
-  border-radius: var(--fgt-radius);
+  border-radius: 0;
   background: var(--fgt-bg-sunken);
   cursor: pointer;
 }
@@ -541,7 +541,7 @@
 // Muted rather than alarming: it is an outcome, not an error.
 .fgt-card__missed, .fgt-card__note {
   padding: 0.3rem 0.5rem;
-  border-radius: var(--fgt-radius);
+  border-radius: 0;
   background: var(--fgt-bg-sunken);
   color: var(--fgt-ink-dim);
   font-style: italic;

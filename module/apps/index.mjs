@@ -90,7 +90,7 @@ export function registerSheets() {
     types: [...EDITOR_TYPES],
     // World-wide, because `makeDefault` is: Foundry has no per-permission
     // default. The GM/player split therefore happens inside the editor, which
-    // hands a non-GM straight back to the read sheet -- see `_onFirstRender`.
+    // hands a non-GM straight back to the read sheet -- see its `render`.
     makeDefault: true,
     label: "FGT.Sheet.AbilityEditor",
   });
