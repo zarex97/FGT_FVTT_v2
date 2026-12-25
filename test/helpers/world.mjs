@@ -1321,7 +1321,7 @@ export async function withWorld(own, fn) {
     }
 
     static getSpeaker({ actor = null, token = null, alias = undefined } = {}) {
-      return { scene: null, actor: actor?.id ?? null, token: token?.id ?? null, alias: alias ?? actor?.name ?? "" };
+      return { scene: globalThis.canvas?.scene?.id ?? null, actor: actor?.id ?? null, token: token?.id ?? null, alias: alias ?? actor?.name ?? "" };
     }
   };
 

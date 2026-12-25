@@ -137,7 +137,7 @@ export class FGTSocket {
   static async request(op, payload, { timeout = null } = {}) {
     if (!OPERATIONS[op]) throw new FGTError("UNKNOWN_OP", `Unknown operation "${op}".`);
     if (!game.users.activeGM) {
-      throw new FGTError("NO_ACTIVE_GM", "No Game Master is connected. This action requires a GM.");
+      throw new FGTError("NO_ACTIVE_GM", game.i18n.localize("FGT.NoGMWindow"));
     }
 
     // To the GM running THIS client's War: the one looking at its scene

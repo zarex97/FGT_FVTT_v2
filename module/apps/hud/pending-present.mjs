@@ -63,6 +63,8 @@ export function pendingRowsFor(entries, viewer) {
       offline: e.offline ?? null,
       countdown: e.countdown ?? null,
       expired: (e.countdown?.ms ?? null) === 0,
+      // Whether this viewer is the one waited for.
+      forYou: !viewer?.isGM && !(mine && e.offline),
       isCounter: kind === "counter",
       commandSpells: spells,
     });

@@ -75,6 +75,8 @@ A row appears when: the viewer owns the unit being asked (most Reactions, Counte
 
 Two kinds of row come from no card: a question on the GM's own screen, for the GM, and *"Waiting for Ana (offline)"* for
 everybody, while a question that is on no card waits for an absent player ([Ch. 23](23-reactions.md)). They jump nowhere.
+The panel is titled *Awaiting you* only when a row is the viewer's to answer, else *Waiting*: a GM's list is the whole
+table's, and a teammate's question waits for its own player. A jump opens the chat tab first.
 
 Rows are sorted by soonest deadline first, so a player with three prompts and one expiring in 4 seconds finds it immediately. Each row links to the chat card; clicking it jumps and flashes the card. The buttons and their refusal reasons live on the card, not here — a second set of buttons would be a second place to keep in step, and the first thing to fall out of step is the reason a button is disabled (`module/apps/hud/pending-panel.mjs:218-229`).
 

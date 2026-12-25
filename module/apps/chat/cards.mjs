@@ -132,6 +132,7 @@ async function cardContext({
   // For the public names below: `publicNameOf` reads a unit's faction to say
   // "Rider of Red", and only the board knows the factions.
   const board = currentBoard();
+  const countdown = forViewer && message ? countdownFor(message) : null;
 
   return {
     // Whose card this is, to the one reading it (#364): its banner, its frame's
@@ -186,7 +187,9 @@ async function cardContext({
           ...prompt,
           label: game.i18n.localize(`FGT.Prompt.${prompt.kind}`),
           options: refuseCoveredEvade(promptOptions(prompt, state), covering),
-          isMine: forViewer && (game.actors.get(prompt.unitId)?.isOwner ?? false),
+          // A teammate is not asked for a player who is offline, and the press
+          // would be refused (`operations.mjs#refusedForAway`).
+          isMine: forViewer && (game.actors.get(prompt.unitId)?.isOwner ?? false) && (game.user.isGM || !countdown?.offline),
         }
       : null,
 
@@ -214,7 +217,7 @@ async function cardContext({
     // decides for an absent player. Shown from the start rather than after the
     // clock runs out -- a GM who can see the table knows somebody has left
     // before the timer does.
-    countdown: forViewer && message ? countdownFor(message) : null,
+    countdown,
 
     // Command Spells offerable right now, to the Masters who could spend them.
     // Computed per viewer, because "which commands can I use" is a different

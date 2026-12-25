@@ -161,7 +161,7 @@
           {{/each}}
         </div>
       {{else}}
-        <p class="fgt-card__waiting">Waiting for the other player…</p>
+        {{#unless countdown.offline}}<p class="fgt-card__waiting">Waiting for the other player…</p>{{/unless}}
       {{/if}}
     </section>
   {{/if}}

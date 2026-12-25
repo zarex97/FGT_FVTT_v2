@@ -87,7 +87,11 @@ Under `clock` a Unit no player owns, or one the GM drives, is asked of the GM fo
 again when closed, and falls to the GM when its player stays away to the cap.
 
 `promptClock` on the card stores `{key, at, awayMs, awayAt}`. When the GM's own client was the one away, no answer
-could reach it, so neither clock ran meanwhile and a prompt whose player is there has its whole time again.
+could reach it, so neither clock ran meanwhile and a prompt whose player is there has its whole time again. The GM's page starts the
+clock of every card that waits when it loads (`await-timeout.mjs#attachAwaitTimeouts`), under `clock` only. A press made
+while no GM is connected is refused by name (*"Waiting for the GM Window. Nothing can be done while it is closed."*).
+
+While a player is offline their teammates' cards show no buttons for the question, and the press is refused too.
 
 The Command Spell interrupt and the declaration windows are **open offers**, not questions: nothing waits on one
 player, so they keep their own clocks and no absence stops them.

@@ -202,6 +202,8 @@ export class PendingPanel extends HandlebarsApplicationMixin(ApplicationV2) {
     const rows = this.rows();
     const shown = rows.slice(0, PendingPanel.MAX_ROWS);
     return {
+      // The GM's list is the whole table's, and a player's has waits for others.
+      title: rows.some((r) => r.forYou) ? "FGT.Pending.Title" : "FGT.Pending.TitleOther",
       rows: shown.map((r) => ({ ...r, labelText: r.text ?? r.offline ?? game.i18n.localize(r.label) })),
       count: rows.length,
       hidden: rows.length - shown.length,
@@ -229,6 +231,9 @@ export class PendingPanel extends HandlebarsApplicationMixin(ApplicationV2) {
     const id = target.closest("[data-message-id]")?.dataset?.messageId;
     if (!id) return;
 
+    // The log may be behind another tab, or the sidebar folded away.
+    ui.chat?.activate?.();
+    ui.sidebar?.expand?.();
     const el = document.querySelector(`.chat-message[data-message-id="${id}"]`);
     if (!el) {
       ui.notifications.warn(game.i18n.localize("FGT.Pending.CardNotFound"));

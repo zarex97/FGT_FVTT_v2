@@ -268,6 +268,17 @@ export function attachAwaitTimeouts() {
 
   Hooks.on("deleteChatMessage", (message) => disarmTimeout(message.id));
 
+  // The log is drawn before this listens, so a card that waits was left without a
+  // clock by every load of the GM's page: its question stood at 0:00 and nothing
+  // took it (M3, live). Under `ask` an old card is not touched: its clock ran out
+  // while nobody was there, and would answer it at once.
+  if (answersByClock()) {
+    for (const message of game.messages.contents) {
+      if (!message.getFlag("fgt", "process")) continue;
+      if ((message.speaker?.scene ?? null) === (canvas.scene?.id ?? null)) armTimeout(message);
+    }
+  }
+
   // A player went away or came back: every clock that is theirs stops or runs on.
   Hooks.on("userConnected", () => {
     if (!answersByClock()) return;

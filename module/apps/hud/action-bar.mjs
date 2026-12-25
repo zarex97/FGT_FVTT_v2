@@ -190,6 +190,8 @@ export class ActionBar extends HandlebarsApplicationMixin(ApplicationV2) {
     }, 60);
 
     for (const hook of BAR_REFRESH_HOOKS) Hooks.on(hook, refresh);
+    // Foundry selects every token a player owns while the board is drawn, before this listens.
+    refresh();
 
     // The end-of-turn repaint window, raised by the scheduler once the owner
     // has accepted it (`engine/fields.mjs#offerReshape`). Opened here rather

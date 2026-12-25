@@ -55,6 +55,29 @@ describe("a Reaction whose player went away", () => {
     }, opts(300));
   });
 
+  it("offers a teammate no button of theirs, and does again when they are back", async () => {
+    await withSubjects(field, async ({ world: w }) => {
+      const { card } = await attack(w);
+      const { activateChatListeners } = await import("../../module/apps/chat/cards.mjs");
+      activateChatListeners();
+      game.users.set("p2", { ...game.users.get("p1"), id: "p2", name: "Player2" });
+      const html = { style: { removeProperty() {} }, dataset: {}, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, ownerDocument: { createTreeWalker: () => ({ nextNode: () => null }) } };
+      const mine = async () => {
+        const gm = game.user, drawn = w.cards.length;
+        game.user = game.users.get("p2");
+        Hooks.callAll("renderChatMessageHTML", card, html);
+        await expect.poll(() => w.cards.length).toBeGreaterThan(drawn);
+        game.user = gm;
+        return w.cards.at(-1).data.prompt.isMine;
+      };
+      expect(await mine()).toBe(true);
+      presence("p1", false);
+      expect(await mine()).toBe(false);
+      presence("p1", true);
+      expect(await mine()).toBe(true);
+    }, opts(300));
+  });
+
   it("takes the hit at the cap, and a line says why", async () => {
     await withSubjects(field, async ({ world: w }) => {
       const { state } = await attack(w);
@@ -63,6 +86,19 @@ describe("a Reaction whose player went away", () => {
       await expect.poll(state, { timeout: 4000 }).not.toBe(before);
       expect(lines(w)).toContain("FGT.Await.HitAway");
     }, opts(1));
+  });
+
+  it("has its whole time again when the GM's page loads", async () => {
+    await withSubjects(field, async ({ world: w }) => {
+      const { card } = await attack(w);
+      const { key } = card.getFlag("fgt", "promptClock");
+      // Another copy of the module is another load of the page.
+      const page = await import("../../module/engine/await-timeout.mjs?reload");
+      await card.setFlag("fgt", "promptClock", { key, at: Date.now() - 600_000, awayMs: 0, awayAt: null });
+      expect(page.countdownFor(card).expired).toBe(true);
+      page.attachAwaitTimeouts();
+      expect(page.countdownFor(card).label).toMatch(/^(1:00|0:59)$/);
+    }, opts(300));
   });
 
   it("under `ask` runs on, as it did", async () => {
