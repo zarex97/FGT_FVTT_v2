@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Setup script for the Claude Code cloud environment: the third workplace
-# beside the PC and the VPS (docs/agents/cloud.md).
+# Setup script for the Claude Code cloud environment: the second workplace
+# beside the PC (docs/agents/cloud.md).
 #
 # Paste this whole file into the environment's settings (cloud environment
 # menu in the session's title bar -> Edit -> Setup script). It runs before the
@@ -47,7 +47,7 @@ REPO="${FGT_REPO:-/home/user/FGT_FVTT_v2}"
 GRAIL="${GRAIL_TACTICS_REPO:-/home/user/grail-tactics}"
 export GRAIL_HOME=/opt/fvtt
 DATA="$GRAIL_HOME/workshop"
-LOG=/opt/fvtt/foundry.log
+LOG=/opt/fvtt/workshop.log
 URL=http://localhost:30200
 
 if curl -s -o /dev/null "$URL/"; then

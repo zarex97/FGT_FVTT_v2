@@ -8,7 +8,11 @@ import { loadSource } from "../../tools/lib/load.mjs";
 import { withSubjects, prepareSubjects } from "../helpers/subject.mjs";
 import { mergeRecords, useFacts } from "../../module/rules/use-record.mjs";
 
-beforeAll(prepareSubjects, 120_000);
+// The whole of the content, read once: a read inside each test ran out of its five seconds on a busy machine.
+let read;
+const source = () => (read ??= loadSource("packs/_source"));
+
+beforeAll(() => Promise.all([prepareSubjects(), source()]), 120_000);
 
 const CASTER = "useRecordCaster1";
 const D1 = "useRecordDefend1";
@@ -16,7 +20,7 @@ const D2 = "useRecordDefend2";
 const ON_A = { tokens: true, combat: { round: 3, started: true, system: { globalTurn: 7 }, actingFactionId: "A" } };
 
 async function jeanneWith(ability) {
-  const { files } = await loadSource("packs/_source");
+  const { files } = await source();
   const jeanne = files.find((f) => f.doc?.id === "test-jeanne-d-arc").doc;
   return { abilities: [...(jeanne.abilities ?? []), ability] };
 }
@@ -54,7 +58,7 @@ describe("a Skill's record", () => {
 
 describe("an attack's record, one per Process, saved with it", () => {
   it("each Process's saved state carries its own landings and the declaration's commit facts", async () => {
-    const { files } = await loadSource("packs/_source");
+    const { files } = await source();
     const strike = files.find((f) => f.doc?.id === "danzo-funshindan").doc;
     const { usableWhileConcealed: _u, concealmentBreakChance: _c, ...rest } = strike;
     const area = { ...rest, id: "test-use-strike", slug: "testUseStrike", name: "Test Use Strike" };
@@ -82,7 +86,7 @@ describe("an attack's record, one per Process, saved with it", () => {
   });
 
   it("notes an Evade on the Process that was Evaded, and only there", async () => {
-    const { files } = await loadSource("packs/_source");
+    const { files } = await source();
     const strike = files.find((f) => f.doc?.id === "danzo-funshindan").doc;
     const { usableWhileConcealed: _u, concealmentBreakChance: _c, ...rest } = strike;
     const area = { ...rest, id: "test-use-strike", slug: "testUseStrike", name: "Test Use Strike" };
