@@ -1163,6 +1163,8 @@
 // There it sits above the bar.
 body:has(.fgt-actionbar) {
   &:has(#sidebar-content.expanded) #chat-notifications { margin-bottom: 16rem; }
+  // The open sidebar is 312px wide. Under 1560px it is wider than the fifth of the window beside the bar.
+  &:has(#sidebar-content.expanded) #ui-bottom { padding-right: max(0px, calc(320px - 20vw)); }
   @media (max-width: 1860px) { #chat-notifications { margin-bottom: 16rem; } }
 }
 
