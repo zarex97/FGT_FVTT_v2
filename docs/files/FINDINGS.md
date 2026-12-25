@@ -22,6 +22,10 @@ wrong, what it does. The user chooses what to fix. A line leaves when its fix la
 - `module/rules/effect-flow.mjs` : the comment of `ENTRY_KEYS` stands above `EFFECT_PARAMS`.
 - `module/rules/checks.mjs`, `chance` : says "strictly under the percentage". The code takes a roll equal to it as a success,
   which is what makes 40% succeed on forty faces of a hundred.
+- One comment too early, over a function added between it and its own: `module/rules/environment.mjs` (`endOfRoundHomeBase`),
+  `module/rules/budget.mjs` (`ACTION_KINDS`, `preventedBy`), `module/rules/items.mjs` (`REQUIREMENT_KINDS`),
+  `module/rules/ability-use.mjs` (`windowUseKind`, `effectSpecsOf`), `module/rules/options.mjs` (`rollOptionsFor`),
+  `module/rules/costs.mjs` (`canUseAbility`, `cannotPay`).
 
 ## Who asks, on the socket
 
@@ -88,3 +92,10 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 - `module/rules/command-spells.mjs`, `hasRevivalAvailable` : Survive Kill's *"would have come back anyway"* reads `Revive`
   actions in `unitDefeated` handlers. Revivals became `Revival` elements in `unit.revivals`, twelve in the content, and those
   are not read. So the three-spell command is offered for a Servant whose Guts or Battle Continuation would answer.
+- `module/rules/authoring/elements.mjs` : the editor offers `easier` and `harder` as the direction of a `CheckModifier`, and
+  `best` and `worst` for a `TableOverride`. The engine wants `outgoing`, `incoming` or `imposed` and takes any other word as
+  none, so an element made in the editor with one of these does nothing.
+- `module/rules/authoring/elements.mjs` : offers `TargetingModifier`, which the engine marks as deprecated and nothing reads.
+- `module/rules/budget.mjs`, `pursuitBreach` : names every pursuit "Hatred of Achilles" and says "her MOV". Vlad's Legend of
+  Dracula pursues too, so his player is refused the end of the Turn in Penthesilea's words. The line also measures anchor to anchor.
+- `module/rules/budget.mjs`, `unmetCompulsions` : a compulsion that is neither Hatred nor Berserk is called "Decoy", whatever it is.
