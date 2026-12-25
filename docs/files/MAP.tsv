@@ -1721,10 +1721,10 @@ F	module/migration/runner.mjs	system	385	72a96f13311941b2	module/migration/runne
 F	module/net/operations.mjs	system	782	b82e4de58b3c01ec	module/net/operations.mjs.md	The table of what a client may ask of the GM: 27 operations, each with who may ask and what is done.
 F	module/net/socket.mjs	system	369	ae86acf2f4eb51be	module/net/socket.mjs.md	`FGTSocket`: asks the GM to do something, asks one user a question, and tells everybody an event, over Foundry's socket.
 F	module/rules/ability-use.mjs	system	803	c15cfdedeba9d630	-	-
-F	module/rules/actions.mjs	system	458	caa890cbd81b84c9	-	-
+F	module/rules/actions.mjs	system	458	caa890cbd81b84c9	module/rules/actions.mjs.md	What a selected Unit may do, besides using an ability: the seventeen actions of the bar.
 F	module/rules/aura-grants.mjs	system	65	e188069e7a69322f	module/rules/aura-grants.mjs.md	Which Units should hold an effect because an aura gives it, and which should lose one.
 F	module/rules/aura-index.mjs	system	157	ce4e5e976619e141	module/rules/aura-index.mjs.md	Finds the auras that may reach a panel without asking every Unit.
-F	module/rules/auras.mjs	system	492	3a9151e62de9a204	-	-
+F	module/rules/auras.mjs	system	492	3a9151e62de9a204	module/rules/auras.mjs.md	Auras: what a Unit receives from those around it.
 F	module/rules/authoring/ability.mjs	system	206	756c53886989ea23	module/rules/authoring/ability.mjs.md	The ability's own fields, in the eight sections the editor shows.
 F	module/rules/authoring/contract.mjs	system	90	bb209d540d010a2e	module/rules/authoring/contract.mjs.md	The form every descriptor must have, and a reader of `case` labels for the tests that hold tables to their engine.
 F	module/rules/authoring/elements.mjs	system	627	b79217a9c6468521	-	-
@@ -1741,17 +1741,17 @@ F	module/rules/bounded-fields.mjs	system	1671	3a8094d16df010f2	-	-
 F	module/rules/budget.mjs	system	777	b2b5722869c52f8e	-	-
 F	module/rules/bug-space.mjs	system	115	7f8d90d183e438c0	module/rules/bug-space.mjs.md	Kazuradrop's Bug Space: who is held off the board, how many fit, and where they land when forced out.
 F	module/rules/card-visibility.mjs	system	283	bde69595f0036b69	module/rules/card-visibility.mjs.md	What each viewer of a chat card is shown.
-F	module/rules/checks.mjs	system	522	679e74384b26f5bf	-	-
+F	module/rules/checks.mjs	system	522	679e74384b26f5bf	module/rules/checks.mjs.md	Checks: Agility, Luck, Evade, a chance, a Crit. The caller rolls and this decides.
 F	module/rules/checks/branches.mjs	system	56	d06f55b80321a3f8	module/rules/checks/branches.mjs.md	Picks the branch of a check phase by what the target is, and says whether a branch holds another check.
-F	module/rules/command-spells.mjs	system	615	80d78b544f448573	-	-
+F	module/rules/command-spells.mjs	system	615	80d78b544f448573	module/rules/command-spells.mjs.md	Command Spells: which may be spent, when, at what price, and what they do.
 F	module/rules/compulsion.mjs	system	366	e063738152897d44	module/rules/compulsion.mjs.md	Whom a Unit is forced to Attack: Hatred, Decoy, and the nearest Unit.
-F	module/rules/concealment.mjs	system	399	424d8038d97b0e01	-	-
+F	module/rules/concealment.mjs	system	399	424d8038d97b0e01	module/rules/concealment.mjs.md	Presence Concealment: who is hidden, from whom, on what numbers, and what the state forbids.
 F	module/rules/contract.mjs	system	312	95ab545edb37101d	module/rules/contract.mjs.md	Contracts with a Servant: who may try, what must be rolled, and who gets a dead Master's Servants.
 F	module/rules/control.mjs	system	218	178707f04101e4cf	module/rules/control.mjs.md	Who acts with a Unit, and on whose Turn: Charm, and Units given to the GM.
 F	module/rules/cooldown-riders.mjs	system	41	a0102137a706d6f7	module/rules/cooldown-riders.mjs.md	Splits a cooldown phase on an attack: changes on the target run for each defender, changes on the caster once.
 F	module/rules/copy.mjs	system	171	2b3adf94207ef86c	module/rules/copy.mjs.md	Wisdom of Dún Scáith: which Skills may be copied, from whom, and what a copy is.
 F	module/rules/costs.mjs	system	973	5bf0ddf549ff8b60	-	-
-F	module/rules/count.mjs	system	586	399d25ea2660ee12	-	-
+F	module/rules/count.mjs	system	586	399d25ea2660ee12	module/rules/count.mjs.md	Every "how many" a sheet asks, from fifteen sources.
 F	module/rules/counter.mjs	system	240	767e821afd9789c8	module/rules/counter.mjs.md	What may be used as a Counter, who may Counter a Counter, and when a Servant takes it for its Master.
 F	module/rules/cover.mjs	system	182	78019d622d70114b	module/rules/cover.mjs.md	Cover: a Servant takes an area Noble Phantasm for its Master, or shoves the Master out of it.
 F	module/rules/cs-namespacing.mjs	system	109	1e514842dd1b686a	module/rules/cs-namespacing.mjs.md	Command Spells by relationship: a Master's own, for any Servant, and those granted for one Servant only.
@@ -1766,7 +1766,7 @@ F	module/rules/desync.mjs	system	89	7fd6f5f6cb7f1808	module/rules/desync.mjs.md	
 F	module/rules/difficulty.mjs	system	44	637a7d19da7c26e0	module/rules/difficulty.mjs.md	What the War's difficulty takes out: damage modifiers at Beginner, the Luck Check at Beginner and Intermediate.
 F	module/rules/disguise.mjs	system	51	3f973840b1eb6915	module/rules/disguise.mjs.md	A Disguise: a Unit that looks like another to everybody but its owner and the GM. No rule reads it.
 F	module/rules/effect-duration.mjs	system	46	596415b39390da58	module/rules/effect-duration.mjs.md	Sets or lengthens the time left on named effects a Unit holds.
-F	module/rules/effect-flow.mjs	system	634	87650fdec053392a	-	-
+F	module/rules/effect-flow.mjs	system	634	87650fdec053392a	module/rules/effect-flow.mjs.md	The Effect Entry, the one form in which a sheet says "apply this", and small rules about effects and undoing.
 F	module/rules/effect-instance.mjs	system	160	67a116d4a198921c	module/rules/effect-instance.mjs.md	The one reader of an Effect a Unit carries: polarity, magnitude, time, and what it pushes off the board.
 F	module/rules/effects/families.mjs	system	108	8ea0f899f32ec29b	module/rules/effects/families.mjs.md	Umbrella names for effects, such as Bind, declared by each member itself.
 F	module/rules/elements.mjs	system	3105	5cbc206dbac822f3	-	-
@@ -1795,7 +1795,7 @@ F	module/rules/master-essence.mjs	system	102	a2b18f6baabe0bf6	module/rules/maste
 F	module/rules/master-guard.mjs	system	145	a1256e2ccdf04e4a	module/rules/master-guard.mjs.md	What a Servant does for a Master who is attacked: is attacked instead, steps in, or tries to.
 F	module/rules/master-rank.mjs	system	95	f7125d9296dea810	module/rules/master-rank.mjs.md	A Master's tier, High, Low or Rankless, and what it buys.
 F	module/rules/miss.mjs	system	170	a7a492a1a886cbdf	module/rules/miss.mjs.md	Whether an attack misses before anyone reacts, and whether it can have any effect at all.
-F	module/rules/modes.mjs	system	530	8f7a676f85d6a84a	-	-
+F	module/rules/modes.mjs	system	530	8f7a676f85d6a84a	module/rules/modes.mjs.md	Modes: when one may be switched, what holds it on or off, and what a switch writes.
 F	module/rules/movement.mjs	system	1490	1407949fc14c6682	-	-
 F	module/rules/named-units.mjs	system	65	09ed29aa3ee3eb03	module/rules/named-units.mjs.md	Who a Unit is by True Name, and which allies stand on its board, how far, and with what Attributes.
 F	module/rules/nameless-forest.mjs	system	135	93c3eb8abfce0fd1	module/rules/nameless-forest.mjs.md	Nursery Rhyme's Nameless Forest: the death roll, and the escape a caught Unit may try.
@@ -1822,7 +1822,7 @@ F	module/rules/roll-log.mjs	system	227	904b82f86127bc0f	module/rules/roll-log.mj
 F	module/rules/roll-table.mjs	system	186	3da7ca37ca7f33da	module/rules/roll-table.mjs.md	Skills whose effect is decided by dice on a table.
 F	module/rules/schedule-claim.mjs	system	79	bfb68db596120625	module/rules/schedule-claim.mjs.md	The name of a Turn's or Round's boundary, and whether some connection has claimed it already.
 F	module/rules/setup-rolls-normal.mjs	system	181	d7c5cd35ee6955ef	module/rules/setup-rolls-normal.mjs.md	What the Normal ruleset rolls for a Servant and for a Master.
-F	module/rules/setup-rolls.mjs	system	450	4f02878cca69e5df	-	-
+F	module/rules/setup-rolls.mjs	system	450	4f02878cca69e5df	module/rules/setup-rolls.mjs.md	What must be rolled when a Servant or a Master enters a War, and what the rolls make.
 F	module/rules/skill-theft.mjs	system	104	e5771566dbbbb0ce	module/rules/skill-theft.mjs.md	Insect Eater: the chance to take a Skill, which Skills can be taken, and which of two alike stands down.
 F	module/rules/snapshot.mjs	system	2895	d9d3b74cc3859884	-	-
 F	module/rules/stance.mjs	system	157	947df0209d65d358	module/rules/stance.mjs.md	A stance: Achilles Mounted or Dismounted. Free to change, but only at certain moments.
@@ -1835,7 +1835,7 @@ F	module/rules/targeting/orthogonal.mjs	system	94	9740bf7fb8a1e6c7	module/rules/
 F	module/rules/targeting/resolve.mjs	system	1682	5eacaa426f683052	-	-
 F	module/rules/targeting/shapes.mjs	system	330	08f7bd35c2be71e1	module/rules/targeting/shapes.mjs.md	The panels of a targeting shape, from its anchor.
 F	module/rules/targeting/vocabulary.mjs	system	210	81a2a0960b463b42	module/rules/targeting/vocabulary.mjs.md	The words targeting knows: anchors, shapes, choosers and relations, each with a label and a small drawing for the picker.
-F	module/rules/terrain.mjs	system	596	65bdd1a746b9a21a	-	-
+F	module/rules/terrain.mjs	system	596	65bdd1a746b9a21a	module/rules/terrain.mjs.md	Terrain: what the ground does to whoever stands on it.
 F	module/rules/tiers.mjs	system	191	9a86c7f1b4c2a573	module/rules/tiers.mjs.md	A Skill's bracketed figures: the tier a use reads, bought with tokens or chosen as a Rank.
 F	module/rules/unit-groups.mjs	system	34	b5b504e4e93f6ce7	module/rules/unit-groups.mjs.md	The groups of Servants a sheet names without an Attribute for them: BB, and the Sakura Five.
 F	module/rules/untouchable.mjs	system	88	451cff217f31db31	module/rules/untouchable.mjs.md	Danzō's ghost: a Unit with Feigned Defeat that nothing but its own abilities reaches.

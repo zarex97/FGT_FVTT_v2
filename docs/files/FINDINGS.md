@@ -16,6 +16,12 @@ wrong, what it does. The user chooses what to fix. A line leaves when its fix la
 - `module/rules/reactions.mjs` : the comment of `abilitiesAtWindow` stands above `windowSubject`.
 - `module/rules/intel.mjs` : the comment of `drawFrom` stands above `isSectionComplete`.
 - `module/rules/authoring/phases.mjs` : says "Twenty, not nineteen". There are forty.
+- `module/rules/concealment.mjs` : the comment of `canUseWhileConcealed` stands above `veiledSpec`.
+- `module/rules/setup-rolls.mjs` : the comment of `baseAttackLine` stands above `rankLine`. The file's head says that nothing
+  adds a separate ±10 any more; `baseAttackAdjustment` does, for a step list that is shown.
+- `module/rules/effect-flow.mjs` : the comment of `ENTRY_KEYS` stands above `EFFECT_PARAMS`.
+- `module/rules/checks.mjs`, `chance` : says "strictly under the percentage". The code takes a roll equal to it as a success,
+  which is what makes 40% succeed on forty faces of a hundred.
 
 ## Who asks, on the socket
 
@@ -79,3 +85,6 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 - `module/rules/targeting/shapes.mjs` : a `ring` is read from `inner` and `outer`, and the picker asks for `r`
   (`targeting/vocabulary.mjs`), so a ring made in the editor covers nothing. No sheet uses one yet.
 - `module/rules/targeting/shapes.mjs` : a line wider than 1 takes `unlessLargeBoard` for true, and drops `diagonalLength`.
+- `module/rules/command-spells.mjs`, `hasRevivalAvailable` : Survive Kill's *"would have come back anyway"* reads `Revive`
+  actions in `unitDefeated` handlers. Revivals became `Revival` elements in `unit.revivals`, twelve in the content, and those
+  are not read. So the three-spell command is offered for a Servant whose Guts or Battle Continuation would answer.
