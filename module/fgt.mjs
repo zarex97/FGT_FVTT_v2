@@ -51,6 +51,7 @@ import { LevelExit } from "./engine/level-exit.mjs";
 import { backfillVision } from "./engine/token-vision.mjs";
 import { registerTargetingLayer, pickTarget } from "./apps/canvas/targeting-layer.mjs";
 import { registerOverlayLayer, attachOverlays } from "./apps/canvas/overlay-layer.mjs";
+import { registerRivalHand } from "./apps/canvas/rival-hand.mjs";
 import { FGTToken as FGTTokenPlaceable, followDisguises } from "./apps/canvas/token.mjs";
 import { FGTTile } from "./apps/canvas/decoy.mjs";
 import { registerCombatTracker } from "./apps/combat/tracker.mjs";
@@ -140,6 +141,7 @@ Hooks.once("init", () => {
   // Must happen at init: the canvas reads CONFIG.Canvas.layers when it is built.
   registerTargetingLayer();
   registerOverlayLayer();
+  registerRivalHand();
   // Turns belong to factions, and only this tracker can create one.
   registerCombatTracker();
 

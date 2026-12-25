@@ -19,6 +19,7 @@ The **overlay layer** is always-on, rendering persistent board context. It draws
 | `module/apps/canvas/target-region.mjs` | Creating, discarding, and sweeping transient targeting regions |
 | `module/apps/canvas/target-review.mjs` | Confirmation dialog: deselect caught units, re-aim, or cancel |
 | `module/apps/canvas/overlay-layer.mjs` | Persistent overlays: ZON rings, threat ranges, Master protection, platform footprints, Grail, Decoy arrows |
+| `module/apps/canvas/rival-hand.mjs` | Whose hand over the board is a rival's, and the five ways in it is kept out of |
 | `module/apps/canvas/token.mjs` | Token placeable: level-aware clicking, visibility by concealment, facing chevron |
 | `module/engine/token-rotation.mjs` | Locking artwork rotation on new and existing tokens |
 | `module/engine/token-sync.mjs` | Finding live token documents across all scenes |
@@ -68,6 +69,12 @@ The overlay layer redraws when a token is selected, hovered, or when an `fgt.inv
 - **Platform footprints** (`module/apps/canvas/overlay-layer.mjs:147-161`): drawn with a level badge, always visible. Two platforms at different levels overlap on screen but do not interact.
 - **Grail** (`module/apps/canvas/overlay-layer.mjs#cup`): a gold cup on its panel once it is there, inside the outline of its Area, red if contested and gold if not. Only the outline was drawn before 2026-12-25, and no player could tell which panel held the Grail.
 - **Decoy arrows** (`module/apps/canvas/overlay-layer.mjs:192-207`): drawn from a Decoy'd unit toward its source, making an otherwise invisible constraint visible.
+
+**A rival's hand is not drawn (2026-12-25).** Foundry sends every player's cursor, ruler, pings, targets and the path of a token being
+dragged to every board, so in a closed-information War each side read what the other was weighing, in the dark too.
+`rival-hand.mjs#isRivalHand` asks both Factions and the War Rule, and the controls layer, the token layer and the User refuse a
+rival's. An ally's hand, the GM's board, a Watcher's, and a War with the information open are as they were. It hides what is drawn:
+the activity still reaches the client.
 
 ### Token behaviours
 
