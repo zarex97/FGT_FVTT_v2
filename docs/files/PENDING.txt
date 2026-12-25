@@ -22,13 +22,8 @@ jsconfig.json
 lang/**
 module/apps/**
 module/engine/**
-module/rules/bounded-fields.mjs
-module/rules/damage/pipeline.mjs
 module/rules/elements.mjs
-module/rules/movement.mjs
-module/rules/platforms.mjs
 module/rules/snapshot.mjs
-module/rules/targeting/resolve.mjs
 package-lock.json
 package.json
 packs/**

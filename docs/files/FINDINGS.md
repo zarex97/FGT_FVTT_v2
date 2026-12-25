@@ -62,6 +62,8 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
   `module/engine/intel-store.mjs` `dossierOf`; `module/engine/invalidation-hooks.mjs` `canvasAuraIndex`;
   `module/engine/summoning.mjs` `scaledCooldown`; and in `module/domain/enums.mjs` `LUCK_CHECKS`, `COMBAT_STEPS`,
   `SCHEDULER_PHASES`, `NP_TAG_ORDINAL`, `CONTRACT_STATES`, `PARAMETER_SET`, `UNIT_KIND_SET`, `COMPONENT_SET`.
+- `module/rules/damage/pipeline.mjs`, `stage8Environment` : reads `phaseBonusPercent`, `homeBaseAttackPercent` and the
+  Territory Creation rolls, and nothing sets them. Those rules reach the damage as modifiers instead.
 
 ## Written out twice
 
@@ -99,3 +101,8 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 - `module/rules/budget.mjs`, `pursuitBreach` : names every pursuit "Hatred of Achilles" and says "her MOV". Vlad's Legend of
   Dracula pursues too, so his player is refused the end of the Turn in Penthesilea's words. The line also measures anchor to anchor.
 - `module/rules/budget.mjs`, `unmetCompulsions` : a compulsion that is neither Hatred nor Berserk is called "Decoy", whatever it is.
+
+## Names that are shown too early
+
+- `module/rules/targeting/resolve.mjs` : *"This Counter must include …"* says the attacker's board name, so a player who
+  Counters a hidden Servant and misses it reads its True Name. Every other line there asks `shownNameOf`.

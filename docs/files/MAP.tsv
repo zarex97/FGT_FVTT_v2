@@ -1737,7 +1737,7 @@ F	module/rules/authoring/timing.mjs	system	115	d64425bf1ae70328	module/rules/aut
 F	module/rules/await-policy.mjs	system	110	83f5c6a62ac86d47	module/rules/await-policy.mjs.md	What is decided for a player who does not answer: always the choice that spends nothing.
 F	module/rules/bloodmarks.mjs	system	136	98d07aa746a9c776	module/rules/bloodmarks.mjs.md	Medusa's Bloodmarks: whether four of them are the corners of a square, and who sees a mark.
 F	module/rules/bonds.mjs	system	62	a94ac45616630e09	module/rules/bonds.mjs.md	What the board knows of an Item another Unit bound to its holder, such as Avalon inside a Master.
-F	module/rules/bounded-fields.mjs	system	1671	3a8094d16df010f2	-	-
+F	module/rules/bounded-fields.mjs	system	1671	3a8094d16df010f2	module/rules/bounded-fields.mjs.md	Bounded fields: their panels, who may cross, what the border stops, what holds inside, how long they last, what breaks them.
 F	module/rules/budget.mjs	system	777	b2b5722869c52f8e	module/rules/budget.mjs.md	What a side may do in its Turn: four pools, limits for each Unit, what stops a Unit, and what it owes before the Turn may end.
 F	module/rules/bug-space.mjs	system	115	7f8d90d183e438c0	module/rules/bug-space.mjs.md	Kazuradrop's Bug Space: who is held off the board, how many fit, and where they land when forced out.
 F	module/rules/card-visibility.mjs	system	283	bde69595f0036b69	module/rules/card-visibility.mjs.md	What each viewer of a chat card is shown.
@@ -1758,7 +1758,7 @@ F	module/rules/cs-namespacing.mjs	system	109	1e514842dd1b686a	module/rules/cs-na
 F	module/rules/cs-registry.mjs	system	64	f2ab971d18b635df	module/rules/cs-registry.mjs.md	The Command Spells there are, by content id. Open by design: a module's pack may add more.
 F	module/rules/damage/dice-count.mjs	system	114	7d8ba9cc589e0b1a	module/rules/damage/dice-count.mjs.md	Damage by dice counted over a threshold: Nemo's Quickfire.
 F	module/rules/damage/instances.mjs	system	152	2b93be7c1a1e3d55	module/rules/damage/instances.mjs.md	What one damage block holds: its hits, its Base Attack, its known keys, and Break.
-F	module/rules/damage/pipeline.mjs	system	2099	588082acd0364fe8	-	-
+F	module/rules/damage/pipeline.mjs	system	2099	588082acd0364fe8	module/rules/damage/pipeline.mjs.md	The damage of one hit, in sixteen stages that never change their order.
 F	module/rules/damage/riders.mjs	system	113	13570d3ba93f9240	module/rules/damage/riders.mjs.md	Whether a hit delivers its on-hit effects, whether it was a successful Attack, and which effects an attack inflicts.
 F	module/rules/delivery.mjs	system	95	53c221fbf89d183e	module/rules/delivery.mjs.md	Whether an Attack is Ranged, Melee or Special: what its sheet states, else what its Range measures.
 F	module/rules/derived.mjs	system	312	ffe8aa5b049c14cc	module/rules/derived.mjs.md	Applies the changes that rules make to an actor's stats, each time the actor is prepared.
@@ -1796,7 +1796,7 @@ F	module/rules/master-guard.mjs	system	145	a1256e2ccdf04e4a	module/rules/master-
 F	module/rules/master-rank.mjs	system	95	f7125d9296dea810	module/rules/master-rank.mjs.md	A Master's tier, High, Low or Rankless, and what it buys.
 F	module/rules/miss.mjs	system	170	a7a492a1a886cbdf	module/rules/miss.mjs.md	Whether an attack misses before anyone reacts, and whether it can have any effect at all.
 F	module/rules/modes.mjs	system	530	8f7a676f85d6a84a	module/rules/modes.mjs.md	Modes: when one may be switched, what holds it on or off, and what a switch writes.
-F	module/rules/movement.mjs	system	1490	1407949fc14c6682	-	-
+F	module/rules/movement.mjs	system	1490	1407949fc14c6682	module/rules/movement.mjs.md	Where a Unit may Move, ride, push others to, and be carried.
 F	module/rules/named-units.mjs	system	65	09ed29aa3ee3eb03	module/rules/named-units.mjs.md	Who a Unit is by True Name, and which allies stand on its board, how far, and with what Attributes.
 F	module/rules/nameless-forest.mjs	system	135	93c3eb8abfce0fd1	module/rules/nameless-forest.mjs.md	Nursery Rhyme's Nameless Forest: the death roll, and the escape a caught Unit may try.
 F	module/rules/normal-attack.mjs	system	164	42c7e211ff7dff3e	module/rules/normal-attack.mjs.md	What a Normal Attack is made of, at a distance.
@@ -1807,7 +1807,7 @@ F	module/rules/options.mjs	system	908	890ed1393fa97d5b	module/rules/options.mjs.
 F	module/rules/ordering.mjs	system	121	6a4a7583df24e37a	module/rules/ordering.mjs.md	In which order rule elements apply, so that every client counts the same number.
 F	module/rules/periodic.mjs	system	76	9cfbcccaac86b740	module/rules/periodic.mjs.md	The damage an effect does over time, read from its own definition, and whether it is due at this Turn's end.
 F	module/rules/phase-chance.mjs	system	38	5c865081d7c38dfb	module/rules/phase-chance.mjs.md	The percent chance that a Skill's phase happens, which may grow with each earlier use or change with a condition.
-F	module/rules/platforms.mjs	system	1831	50aaa8919d38e3eb	-	-
+F	module/rules/platforms.mjs	system	1831	50aaa8919d38e3eb	module/rules/platforms.mjs.md	Platforms: who is aboard, what crosses the level, boarding, jumping, falling, mounts, upkeep, and how one comes apart.
 F	module/rules/predicate.mjs	system	279	f5a2c2a457436e42	module/rules/predicate.mjs.md	Tests a predicate: conditions written as data, over a set of option strings.
 F	module/rules/preview.mjs	system	164	e2f1ab4c84fe2db5	module/rules/preview.mjs.md	The damage a placement would do, from the true pipeline run at the lowest and the highest dice.
 F	module/rules/public-ability.mjs	system	137	211efad8fcf0f34e	module/rules/public-ability.mjs.md	What the table calls an ability of a Servant not yet revealed: a tag such as `NP-X5R76`, and text with the names taken out.
@@ -1832,7 +1832,7 @@ F	module/rules/summons.mjs	system	48	0ab0b9ad6a653d31	module/rules/summons.mjs.m
 F	module/rules/swap.mjs	system	70	fecef416f44081b5	module/rules/swap.mjs.md	Where two Units who trade places land, also when one of them is large.
 F	module/rules/targeting/facing.mjs	system	113	56bb1dcc2d883042	module/rules/targeting/facing.mjs.md	Two questions few abilities ask, where the caster looks and what stands between, and from which side an attack comes.
 F	module/rules/targeting/orthogonal.mjs	system	94	9740bf7fb8a1e6c7	module/rules/targeting/orthogonal.mjs.md	The panels in front of a Unit, behind it, and to its left and right, by its facing.
-F	module/rules/targeting/resolve.mjs	system	1682	5eacaa426f683052	-	-
+F	module/rules/targeting/resolve.mjs	system	1682	5eacaa426f683052	module/rules/targeting/resolve.mjs.md	Whom a declaration reaches. The preview and the engine both run it.
 F	module/rules/targeting/shapes.mjs	system	330	08f7bd35c2be71e1	module/rules/targeting/shapes.mjs.md	The panels of a targeting shape, from its anchor.
 F	module/rules/targeting/vocabulary.mjs	system	210	81a2a0960b463b42	module/rules/targeting/vocabulary.mjs.md	The words targeting knows: anchors, shapes, choosers and relations, each with a label and a small drawing for the picker.
 F	module/rules/terrain.mjs	system	596	65bdd1a746b9a21a	module/rules/terrain.mjs.md	Terrain: what the ground does to whoever stands on it.
