@@ -11,6 +11,11 @@ wrong, what it does. The user chooses what to fix. A line leaves when its fix la
   `discoverRoll` each stand one entry above their own, over another's comment.
 - `module/config.mjs` : "The published fixed-operator fraction table" stands over nothing; the table is gone.
 - `module/data/misc.mjs`, `module/settings.mjs`, `module/engine/war.mjs` : name `rules/war-rules.mjs`, which is in `domain/`.
+- `module/rules/identity.mjs` : the comment of `publicNameOf` stands above `shownNameOf`, under none of its own.
+- `module/rules/revival.mjs` : the comment of `isAvailable` stands above `heldRevivals`.
+- `module/rules/reactions.mjs` : the comment of `abilitiesAtWindow` stands above `windowSubject`.
+- `module/rules/intel.mjs` : the comment of `drawFrom` stands above `isSectionComplete`.
+- `module/rules/authoring/phases.mjs` : says "Twenty, not nineteen". There are forty.
 
 ## Who asks, on the socket
 
@@ -67,3 +72,10 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 - Distances from anchor panel to anchor panel, where the house rule is footprint to footprint: `cover.mjs`, `counter.mjs`
   `counterRedirect`, `miss.mjs` `nullifiedBy`, `weak-point.mjs`, `zon.mjs`.
 - `module/rules/authoring/requirements.mjs` : the comments say 24 and 13 kinds. There are 33 and 14.
+- `module/rules/contract.mjs` : its own `isEnemy` reads `allyFactionIds`, which nothing writes, and not the board's
+  alliances. So an allied Faction's Unit near the Master refuses a Contract, and its Servant is rolled for as an enemy's.
+  Charm is not read either, though every other relation goes by `sideOf`.
+- `module/rules/contract.mjs` : `CONTRACT_REFUSALS` says it holds every reason, and lacks `refusesContract`.
+- `module/rules/targeting/shapes.mjs` : a `ring` is read from `inner` and `outer`, and the picker asks for `r`
+  (`targeting/vocabulary.mjs`), so a ring made in the editor covers nothing. No sheet uses one yet.
+- `module/rules/targeting/shapes.mjs` : a line wider than 1 takes `unlessLargeBoard` for true, and drops `diagonalLength`.
