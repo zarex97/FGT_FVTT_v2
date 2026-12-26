@@ -76,6 +76,8 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 ## Written out twice
 
 - `NP_TAG_SCALE` stands in `module/domain/enums.mjs` and in `module/rules/np-scale.mjs`. A File Clause now holds them equal.
+- `module/engine/attack.mjs` and `module/engine/attack-preflight.mjs` : `usageRefusal`, and only one of them names the partner and the effect.
+  `attack.mjs` and `skill-use.mjs` : `costIntents`, and only one of them lets a cost take Health below 0.
 
 ## Rules that are not checked, or not whole
 
@@ -130,6 +132,11 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 - `module/engine/schedule.mjs`, `fireStrike` : a strike that throws is written to the console alone. The table saw it announced.
 - `module/engine/combat-process.mjs`, `INTERRUPT_WINDOWS` : the state `injury`, which comes after the damage, opens the window called
   `beforeDamage`.
+- `module/engine/attack.mjs`, `resolveAttack` : a Good Servant whose area catches a Civilian is refused after the budget, the costs and the
+  clock are paid. The refusal is an error in English.
+- `module/engine/attack.mjs`, `runPreemption` : Jack's first strike builds its attack by hand. It has no element, no buffs' grants and no
+  `defenderFields`, so the one she strikes is offered no reaction ability, and `forcedReaction` and the refused reactions are not asked. The
+  mark `isPreemption` it hands to `begin` is dropped there, and nothing reads it.
 
 ## Names that are shown too early
 
@@ -145,6 +152,7 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
   file asks `shownName`.
 - `module/engine/attack.mjs`, `fireDamageStepStart` : a strip's line prints `defenderDoc.name`.
 - `module/engine/teaching.mjs` : the public lines print the copied Skill's name, not its tag.
+- `module/engine/attack.mjs`, `resolveNPCancellation` : the public card prints `cancellerDoc.name`, and the rest of it is English in the code.
 
 ## Two GMs at once
 

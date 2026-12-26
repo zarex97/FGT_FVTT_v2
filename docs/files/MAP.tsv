@@ -1615,7 +1615,7 @@ F	module/engine/applier.mjs	system	1477	6ed80c7cc53217f2	module/engine/applier.m
 F	module/engine/ask.mjs	system	194	ba4bfb204f202e10	module/engine/ask.mjs.md	Asks a question of the player whose Unit it is about.
 F	module/engine/attack-preflight.mjs	system	254	8f599f8da6fbfb99	module/engine/attack-preflight.mjs.md	Every gate an Attack must pass before anything is spent or written.
 F	module/engine/attack-riders.mjs	system	306	6fade526c621d4f5	module/engine/attack-riders.mjs.md	Offers a Noble Phantasm that goes with a Normal Attack, such as U-Olga Marie's Four Elements.
-F	module/engine/attack.mjs	system	10862	e7468d131c912eda	-	-
+F	module/engine/attack.mjs	system	10862	e7468d131c912eda	module/engine/attack.mjs.md	The attack, from declaration to applied damage: it drives each Combat Process, asks the players, rolls, and writes the result.
 F	module/engine/aura-grants.mjs	system	131	b7315fb1b7d4085b	module/engine/aura-grants.mjs.md	Keeps an effect that an aura grants on the Units it reaches, and takes it from the rest.
 F	module/engine/auto-counter.mjs	system	171	af14bc062f81963b	module/engine/auto-counter.mjs.md	A queue of Counters that happen by themselves, such as Fragarach.
 F	module/engine/await-timeout.mjs	system	343	592982f2d630cd10	module/engine/await-timeout.mjs.md	The clock on a card that waits for an answer, and what is taken when it runs out.

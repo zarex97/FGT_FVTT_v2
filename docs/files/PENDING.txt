@@ -21,7 +21,6 @@ fonts/**
 jsconfig.json
 lang/**
 module/apps/**
-module/engine/attack.mjs
 package-lock.json
 package.json
 packs/**
