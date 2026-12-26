@@ -28,6 +28,8 @@ wrong, what it does. The user chooses what to fix. A line leaves when its fix la
   `module/rules/costs.mjs` (`canUseAbility`, `cannotPay`).
 - `module/rules/snapshot.mjs` and `module/rules/elements.mjs` : about ten comments each stand one function too early.
 - `module/engine/turn-report.mjs` : *"Post it, from the one active GM"* stands over `remainingOnActor`, not over `postTurnEndReport`.
+- `module/engine/board.mjs` over `gateContext`; `module/engine/applier.mjs` over `fireWriteEvent`; `module/engine/intents.mjs` over
+  `tallyMode`, `scheduleDelta`, `expend` and `setStage`; many in `module/engine/io.mjs` and `module/engine/fields.mjs`.
 
 ## Who asks, on the socket
 
@@ -68,6 +70,8 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
   Territory Creation rolls, and nothing sets them. Those rules reach the damage as modifiers instead.
 - `module/rules/elements.mjs` : six elements put down results that nothing reads: `OfferAbilityUse`, `ReplaceAbility`,
   `Disguise`, `EffectVisibility`, `WeakPoint`, `TargetingModifier`. No sheet uses them, and the editor offers all six.
+- `module/engine/summoning.mjs` `scaledCooldown`; `module/engine/intents.mjs` `summarize` and `prompt`; `module/engine/intel.mjs` `openMarks`
+  (tests read it).
 
 ## Written out twice
 
@@ -109,6 +113,23 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
   `suppressions` replaced, which drops the forced target `snapshotUnit` added for a pursuing summon. A Kagome Spirit in a
   Forest may then Attack anyone. Shown by a File Clause. Only `modifiers`, `damageNegation`, `eventHandlers` and
   `suppressions` are taken from the second run, so a `CheckModifier`, an Aura or a `MovDelta` gated on `self:terrain:` would do nothing.
+- `module/engine/scheduler.mjs`, `terrainIntents` : ground with a chance waits for a die under `terrain:<type>:<then>`, and no caller
+  rolls one (`scheduler-hooks.mjs#gatherRolls` asks only a Unit's handlers). So Eldritch's Stun and Poison ground's extra stage never
+  happen: the log gets `terrainRollMissing`. The extra stage, had it been rolled, would only be a log line too. Read in the code, and
+  the missing die seen by running `pendingRolls`, not pressed in a Room.
+- `module/engine/effect-applier.mjs` : `highestOnly` answers a stronger effect with the action `replace`, which `REPLACING_ACTIONS` does
+  not hold, so the weaker one stays beside it. MOV Up is authored so. Run in Node: only `applyEffect` comes out, no `removeEffect`.
+- `module/engine/summoning.mjs`, `freePanels` : takes `anchorPanel` for a summoner who is not on the board, then reads `self.level` and
+  throws. Gilles's Horrors may outlive him, so one that splits after his body left would stop there. Run in Node, not in a Room.
+- `module/engine/io.mjs`, `freeContractedServants` : a Servant with no time left when its Master dies is marked defeated by hand, past
+  `defeat`. No Grail count, no skull, no partner's fall, no summons leaving.
+- `module/engine/io.mjs`, `log` : the raw trail in the Combat's flag is written whole for every entry and never cut, so each write of a
+  long War grows. The War's own record beside it keeps 200.
+- `module/engine/fields.mjs`, `endField` : takes a closed field's effects off `game.actors` only. A summon's token is unlinked, so its own
+  stay on it (`annotateFields` stops reading them).
+- `module/engine/schedule.mjs`, `fireStrike` : a strike that throws is written to the console alone. The table saw it announced.
+- `module/engine/combat-process.mjs`, `INTERRUPT_WINDOWS` : the state `injury`, which comes after the damage, opens the window called
+  `beforeDamage`.
 
 ## Names that are shown too early
 
@@ -120,6 +141,10 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
   ability's real name (`spec.source`), where every other line asks `shownAbility`. A concealed Servant is known by it.
 - `module/engine/weak-point.mjs`, `offerWeakPoint` and `resolveWeakPoint` : the Heel's window and its roll's line name both Units by
   their own names. The object's window next to it asks `shownName`, and says why.
+- `module/engine/platforms.mjs`, `announceDestruction` and the rescuer in `knockOff` : print `unit.name`, the actor's own, where the rest of the
+  file asks `shownName`.
+- `module/engine/attack.mjs`, `fireDamageStepStart` : a strip's line prints `defenderDoc.name`.
+- `module/engine/teaching.mjs` : the public lines print the copied Skill's name, not its tag.
 
 ## Two GMs at once
 
@@ -132,6 +157,8 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
   And a change that comes while it runs is not looked at again, as the check-then-act lesson asks.
 - `module/engine/concealment.mjs`, `teaching.mjs`, `opening-choice.mjs` and `feigned-defeat.mjs` : their listeners ask `game.user.isGM`,
   not `isWarGM`, so with two GMs here each does the work.
+- `module/engine/movement-hooks.mjs`, `dropLeftFieldEffects` and `restoreReenteredFieldEffects` : `moveToken` fires on every client, and
+  these two write with no gate at all. Their twin for terrain beside them asks `isWarGM`.
 
 ## Words written in the code, not in `lang/`
 
@@ -145,3 +172,13 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 
 - `module/engine/turn-report.mjs`, `endingLines`, and `module/engine/transform.mjs`, `leaveForm` : print Health as numbers. The other
   Health rows of the same report go through `cloakMark`.
+
+## Asked of the wrong person
+
+- `module/engine/platforms.mjs`, `askWhereToGo` : the choice a passed Agility Check earns opens on the client that runs the push, the
+  GM's when a player is pushed. `chooseFor` would ask the Unit's player.
+
+## An id where a name belongs
+
+- `module/engine/effect-applier.mjs`, `findImmunity` : an effect that shuts out one kind of debuff is given as the reason by its id,
+  `nvDebuffImmune`. `module/engine/skill-use.mjs` : `itemGrant`, `summonPlatform` and `enterDimension` name their row by content id.
