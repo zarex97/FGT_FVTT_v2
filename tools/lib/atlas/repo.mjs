@@ -8,3 +8,9 @@ export const SERVED = [["systems/fgt/", ""], ["/systems/fgt/", ""]];
 
 /** Whether a hook is a link when only one end is here. The System's hooks are mostly Foundry's. */
 export const OPEN_HOOKS = true;
+
+/** Loaded before any `run`: nothing here; the other repo loads Foundry's globals. */
+export const FIRST = [];
+
+/** Files another makes, whose docs may wait after an update. This repo holds none. */
+export const BACKLOG = null;

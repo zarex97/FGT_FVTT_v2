@@ -1,6 +1,6 @@
 ---
 file: tools/lib/atlas/docs.mjs
-sha: 39c11c7674f5d565
+sha: 9c1e6da20f04a76d
 runs: tool, Node
 ---
 # tools/lib/atlas/docs.mjs
@@ -18,5 +18,7 @@ It checks the fingerprint, the exports named, every link and blind call, and run
 ## Connects
 
 - path tools/atlas.mjs : named in the line for a stale doc
+- blind `import(pathToFileURL(full(f)).href)` : each file of `FIRST`
 - blind `import(url)` : the file under test, for the check `run`
 - blind `import(pathToFileURL(full(path)).href)` : another file a `run` loads by `load`
+- import tools/lib/atlas/repo.mjs : `FIRST`
