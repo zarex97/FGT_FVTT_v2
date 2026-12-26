@@ -80,6 +80,7 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 - `module/engine/summoning.mjs` `scaledCooldown`; `module/engine/intents.mjs` `summarize` and `prompt`; `module/engine/intel.mjs` `openMarks`
   (tests read it).
 - `styles/src/_shell.scss`, `_cards.scss`, `_apps.scss` and their Classic twins : rules for 33 classes that no template or script draws, from the old sheet (`.fgt-sheet__parameters`, `.fgt-resource`, `.fgt-list__state`) and the old token HUD (`.fgt-hud__dot`, `.fgt-hud__facing`).
+- `lang/en.json` : 56 keys that no code, template or pack names, such as 23 under `FGT.Editor.Field.`, `FGT.HUD.Attack`, `FGT.Use.mode` and `FGT.WeakPoint.Failed`.
 
 ## Written out twice
 
@@ -150,7 +151,7 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 - `templates/actor/effect-row.hbs` : an effect in its last Turn (0 left) is drawn as `∞` on the sheet, since `{{#if remaining}}` takes 0 as nothing. The action bar says it ends this Turn.
 - `templates/actor/overview.hbs`, a Master's Servants : one that is not on the board (`inZon` is null) is shown as outside the ZON. A distance of 0 is not shown.
 - `tools/lib/content.mjs`, `compileCooldown` : a cooldown written as an object is copied by a list of six keys. Any other key is dropped before the model check runs, and nothing says so. Tried: `notARealKey` in a cooldown gave no problem and was gone. This is a Silent Drop waiting for the next new key.
-- `tools/check-writes.mjs`, `WRITE` : it does not see `updateEmbeddedDocuments(`, `updateDocuments(` or `ChatMessage.create(`. Twenty-six files of `module/engine` write by those alone and are not on its list, though it prints that all writes are accounted for. Most are chat cards; `aura-grants`, `effect-extension`, `platforms` and `token-rotation` should be looked at first.
+- `tools/check-writes.mjs`, `WRITE` : it does not see `updateEmbeddedDocuments(`, `updateDocuments(` or `ChatMessage.create(`. Twenty-six files of `module/engine` write by those alone and are not on its list, though it prints that all writes are accounted for. Most are chat cards; `platforms` and `token-rotation` move and turn tokens.
 - `tools/check-layers.mjs` : it sees `import … from` only, so an `import()` from the engine to the apps passes. `module/content` and `module/migration` are no layer to it and are not checked. `LAYERS` names two that do not exist, `canvas` and `regions`.
 - `tools/check-doc-refs.mjs` : a chapter in a folder of `docs/` (`docs/adr/…`, `docs/files/…`) is not checked.
 
@@ -215,3 +216,8 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
   `nvDebuffImmune`. `module/engine/skill-use.mjs` : `itemGrant`, `summonPlatform` and `enterDimension` name their row by content id.
 - `module/apps/hud/action-bar.mjs`, a field's End slot refused : prints the field's id and the raw reason, though `nameOfField` is there and the platform's own refusal uses words.
 - `templates/apps/actor-purge.hbs` : a row shows its side by id. `module/apps/actor-purge.mjs` has the names, for the filter.
+
+## Sources that disagree
+
+- `char_orig_sheets/` : the 48 Servants that stand both as `Copia de <name>.md` and in `by-class/` differ in 43 cases, by up to 53 places. The class copy is the later one and has rules the first lacks: Medea `5d12` for `5d20`, Nursery Rhyme `20%` for `40%`, Kiritsugu a third Passive, Penthesilea a note. In the packs 35 Servants name the first copy as their source and 17 the later. Which one rules is for the user to say, and those 35 may need another look.
+- `README.md` : it links to `docs/plan-archive/`, which is gone. `tools/check-doc-refs.mjs` and `.graphifyignore` speak of it too.
