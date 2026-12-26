@@ -1,6 +1,6 @@
 ---
 file: tools/atlas.mjs
-sha: 54db777948b7b687
+sha: 042bbc9e2b97d5e7
 runs: tool, Node; in `npm run lint`
 ---
 # tools/atlas.mjs

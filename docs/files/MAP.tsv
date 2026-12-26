@@ -3370,7 +3370,7 @@ F	test/unit/yan-qing-253-rulings.test.mjs	system	237	2ced053099d12a7b	test/unit/
 F	test/unit/zero-damage-riders.test.mjs	system	66	d289988557eaee6a	test/unit/_set.md	-
 F	test/unit/zon-penalty.test.mjs	system	92	6e5f630462efb3a8	test/unit/_set.md	-
 F	test/unit/zon.test.mjs	system	247	5810f686296c95a2	test/unit/_set.md	-
-F	tools/atlas.mjs	system	160	54db777948b7b687	tools/atlas.mjs.md	The Atlas's command: checks every doc and Twin, shows one file, starts a new doc, stamps one, writes the map.
+F	tools/atlas.mjs	system	161	042bbc9e2b97d5e7	tools/atlas.mjs.md	The Atlas's command: checks every doc and Twin, shows one file, starts a new doc, stamps one, writes the map.
 F	tools/build-lobby-manifest.mjs	system	22	1fca7d684b646978	tools/build-lobby-manifest.mjs.md	Writes `lobby-manifest.json`: the War Rules and the Servants, for the Lobby, where no game runs.
 F	tools/build-packs.mjs	system	76	f6ebbdee56429e6b	tools/build-packs.mjs.md	Builds the compendium packs from the YAML sources.
 F	tools/capability.mjs	system	89	fc73d6c714b11e0a	tools/capability.mjs.md	Answers whether the engine already runs something: by a word, a field of the model, or a list of Clauses.
@@ -9441,9 +9441,9 @@ L	tools/atlas.mjs	import	tools/lib/atlas/docs.mjs	13	checkPair isGlobOf QUIET re
 L	tools/atlas.mjs	import	tools/lib/atlas/links.mjs	14	allLinks Places readFile
 L	tools/atlas.mjs	import	tools/lib/atlas/repo.mjs	15	PARTS
 L	tools/atlas.mjs	import	tools/lib/atlas/source.mjs	16	Source
-L	tools/atlas.mjs	run	@program git	24	said
-L	tools/atlas.mjs	write	docs/files/MAP.tsv	113	said
-L	tools/atlas.mjs	write	docs/files/PENDING.txt	113	said
+L	tools/atlas.mjs	run	@program git	25	said
+L	tools/atlas.mjs	write	docs/files/MAP.tsv	114	said
+L	tools/atlas.mjs	write	docs/files/PENDING.txt	114	said
 L	tools/build-lobby-manifest.mjs	import	tools/lib/content.mjs	11	compileCorpus
 L	tools/build-lobby-manifest.mjs	import	tools/lib/load.mjs	10	loadSource
 L	tools/build-lobby-manifest.mjs	import	tools/lib/lobby-manifest.mjs	12	lobbyManifest

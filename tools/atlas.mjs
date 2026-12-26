@@ -20,9 +20,10 @@ const HOME = "docs/files";
 const partOf = (path) => PARTS.find(([start]) => path.startsWith(start))[1];
 
 /** Every file git holds, or is about to. */
+// Another repo checked out inside this one is one entry that ends in "/": its files are not ours.
 function listFiles(repo) {
   return execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: repo, encoding: "utf8", maxBuffer: 1 << 26 })
-    .split("\0").filter((f) => f && existsSync(join(repo, f))).sort();
+    .split("\0").filter((f) => f && !f.endsWith("/") && existsSync(join(repo, f))).sort();
 }
 
 export function readAtlas(repo = REPO) {
