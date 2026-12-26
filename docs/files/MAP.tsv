@@ -3391,9 +3391,9 @@ F	tools/extract-clauses.mjs	system	136	96c874cfae8f5f1a	tools/extract-clauses.mj
 F	tools/fgt-eval.mjs	system	35	cc52a934c6c8119f	tools/fgt-eval.mjs.md	Runs one expression in the open world and prints the answer.
 F	tools/fgt-reload.mjs	system	59	134b2291dbf0cddd	tools/fgt-reload.mjs.md	Loads the open world's page again and waits until it is ready.
 F	tools/fgt-world.mjs	system	524	41c9bc5c1209960c	tools/fgt-world.mjs.md	Starts and stops the server and its world, joins it as the GM, and builds the packs between.
-F	tools/lib/atlas/docs.mjs	system	145	39c11c7674f5d565	tools/lib/atlas/docs.mjs.md	Reads a doc and its Twin, and holds both against the code. The same file as in grail-tactics.
+F	tools/lib/atlas/docs.mjs	system	148	9c1e6da20f04a76d	tools/lib/atlas/docs.mjs.md	Reads a doc and its Twin, and holds both against the code. The same file as in grail-tactics.
 F	tools/lib/atlas/links.mjs	system	289	6457b4954e0312cd	tools/lib/atlas/links.mjs.md	Finds the links the code itself shows. The same file as in grail-tactics.
-F	tools/lib/atlas/repo.mjs	system	10	e965ee3dee058db0	tools/lib/atlas/repo.mjs.md	What differs between the two repos that have an Atlas.
+F	tools/lib/atlas/repo.mjs	system	13	06cfc0a00f6962e8	tools/lib/atlas/repo.mjs.md	What differs between the two repos that have an Atlas.
 F	tools/lib/atlas/source.mjs	system	152	0630d4d93dd1b480	tools/lib/atlas/source.mjs.md	One source file read for the Atlas. The same file as in grail-tactics.
 F	tools/lib/capabilities.mjs	system	644	3d47a3df558b7a4c	tools/lib/capabilities.mjs.md	The index behind `capability.mjs`: every key content may author, who authors it, and which field of the model it stands for.
 F	tools/lib/cdp.mjs	system	84	eef6892acd00aa55	tools/lib/cdp.mjs.md	Runs a script in the page where the world is open.
@@ -9568,7 +9568,8 @@ L	tools/fgt-world.mjs	import	tools/lib/foundry-host.mjs	47	HOST serverStatus sta
 L	tools/fgt-world.mjs	run	@program Chrome	441	said
 L	tools/fgt-world.mjs	run	@program Foundry	408	said
 L	tools/fgt-world.mjs	run	@program npm	480	said
-L	tools/lib/atlas/docs.mjs	path	tools/atlas.mjs	108	-
+L	tools/lib/atlas/docs.mjs	import	tools/lib/atlas/repo.mjs	6	FIRST
+L	tools/lib/atlas/docs.mjs	path	tools/atlas.mjs	111	-
 L	tools/lib/atlas/links.mjs	import	tools/lib/atlas/repo.mjs	6	OPEN_HOOKS SERVED
 L	tools/lib/atlas/links.mjs	import	tools/lib/atlas/source.mjs	7	visit
 L	tools/lib/atlas/links.mjs	path	lang/en.json	223,249	-

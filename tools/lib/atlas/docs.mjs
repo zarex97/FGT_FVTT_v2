@@ -1,7 +1,9 @@
 /** The written half of the Atlas: a doc and its twin of File Clauses, read and held against the code (docs/files/README.md). */
+import { existsSync } from "node:fs";
 import { matchesGlob } from "node:path";
 import { pathToFileURL } from "node:url";
 import { inspect, isDeepStrictEqual } from "node:util";
+import { FIRST } from "./repo.mjs";
 
 /** Kinds of link a doc may declare, for what the code does not show by itself. */
 export const SAID = ["path", "run", "read", "write", "load", "make", "swap", "bundle", "serve", "ask", "emit", "hear", "set-global", "get-global"];
@@ -82,6 +84,7 @@ const CHECKS = {
   },
   test: ({ args: [file, name] }, { sources }) => (sources.get(file)?.text.includes(name) ? null : `${file} has no test "${name}"`),
   run: async ({ args: [ask, want], rest }, { url, full }) => {
+    for (const f of FIRST) if (existsSync(full(f))) await import(pathToFileURL(full(f)).href);
     const module = await import(url);
     const names = Object.keys(module).filter((k) => k !== "default");
     const load = (path) => import(pathToFileURL(full(path)).href);
