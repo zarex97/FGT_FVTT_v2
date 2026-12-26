@@ -86,6 +86,19 @@ The Clause-by-Clause check of a Unit against its Character Sheet, on a live boar
 Clause is Observed or Pressed; a Clause only traced, or only tested, keeps it open.
 _Avoid_: review, check (unqualified)
 
+**Atlas**:
+What is written about this repo's files: a doc and a Twin for each, and one map of all files and links.
+_Avoid_: wiki, reference
+
+**Twin**:
+The list of File Clauses that stands beside a file's doc.
+_Avoid_: spec, test file
+
+**File Clause**:
+One checkable fact about one file. A script or a reader holds it against the code; nobody presses it, and it never
+counts toward an Audit.
+_Avoid_: Clause alone (that is a rule of a sheet), claim, assertion
+
 **Kin**:
 Two Clauses on any sheets that state the same rule in the same or similar words, once numbers, Ranks and
 the bearer's name are set aside. Kin is measured by shared word pairs, so it is a lead, not a ruling.

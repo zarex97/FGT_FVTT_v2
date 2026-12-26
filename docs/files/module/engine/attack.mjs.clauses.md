@@ -1,0 +1,22 @@
+# File Clauses: module/engine/attack.mjs
+
+- F1 @ `resolveAttack` : The gates come first, then the aim, the budget and the price.
+  - before `let pre = gates(board)` `await budget.spend(`
+  - before `await budget.spend(` `await payAbilityPrice({`
+- F2 @ `resolveAttack` : A Servant that may not kill Civilians is told so only after it has paid.
+  - before `await payAbilityPrice({` `mayAttackCivilian(self`
+- F3 @ `serialized` : Two calls for one card run one after the other, a failed one included.
+  - before `driving.get(messageId)` `prior.catch(() => null).then(fn)`
+- F4 @ `resumeStalledProcesses` : A Process a lost run left is driven on, and its damage lands once.
+  - test `test/unit/lost-run-250.test.mjs` `drives on from where the lost run stored it, and the damage lands once`
+- F5 @ `describeAttack` : The resolution, the preview and the counterfactual read one description.
+  - test `test/unit/attack-description.test.mjs` `the resolution, the preview and the counterfactual call describeAttack`
+- F6 @ `woundOf` : A wound to the maximum never takes the last point of it.
+  - has `Math.max(0, max - 1)`
+- F7 @ `fireCombatPhaseEnd` : The mark is set before anything of the end runs.
+  - before `setFlag("fgt", "phaseEnded", true)` `await paintAfterPhase(`
+- F8 @ `runPreemption` : It makes its attack by hand, not through `buildAttackSpec`, and asks no reaction ability.
+  - has `kind: "normal"` `process.begin({`
+  - lacks `buildAttackSpec(` `defenderFields(`
+- F9 @ `strikeBatches` : A hit whose target is drawn stands alone.
+  - has `s.attack?.pickFrom || !last || last[0].attack?.pickFrom) batches.push([s])`
