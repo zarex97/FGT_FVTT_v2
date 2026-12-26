@@ -1,6 +1,6 @@
 ---
 file: tools/atlas.mjs
-sha: 042bbc9e2b97d5e7
+sha: 0b201841859c9dc4
 runs: tool, Node; in `npm run lint`
 ---
 # tools/atlas.mjs
@@ -9,11 +9,12 @@ The Atlas's command: checks every doc and Twin, shows one file, starts a new doc
 
 ## Does
 
-The same file as in `zarex97/grail-tactics`, where its tests are. Without a word it checks and ends with 1 on a problem. `show`, `new`, `stamp` and `map` are the others. Change it there, and copy it here.
+The same file as in `zarex97/grail-tactics`, where its tests are. Without a word it checks and ends with 1 on a problem. `show`, `new`, `stamp`, `map` and `update` are the others. `update` is for a repo that holds Foundry's files, so here it refuses. Change it there, and copy it here.
 
 ## Holds
 
 - `readAtlas(repo)`, `problems(atlas)`, `mapText(atlas)`, `pendingText(atlas)`.
+- `readStale(atlas)`, `staleText(version, docs)`, `staleAfterUpdate(atlas)` : the docs that may wait; none here.
 
 ## Connects
 

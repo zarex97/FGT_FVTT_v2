@@ -5,14 +5,15 @@
  *   node tools/atlas.mjs show <path>       one file: its doc, what it links to and what links to it
  *   node tools/atlas.mjs new <path>        write an empty doc and twin, with the links the code shows
  *   node tools/atlas.mjs stamp <path>...   say that a doc and twin were read again against their file
- *   node tools/atlas.mjs map               write docs/files/MAP.tsv and PENDING.txt again
+ *   node tools/atlas.mjs map               write docs/files/MAP.tsv and PENDING.txt again, and take finished docs off STALE.txt
+ *   node tools/atlas.mjs update            once after a Foundry update: list the docs of its files that no longer fit
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, matchesGlob, resolve } from "node:path";
 import { checkPair, isGlobOf, QUIET, readDoc, readTwin } from "./lib/atlas/docs.mjs";
 import { allLinks, Places, readFile } from "./lib/atlas/links.mjs";
-import { PARTS } from "./lib/atlas/repo.mjs";
+import { BACKLOG, PARTS } from "./lib/atlas/repo.mjs";
 import { Source } from "./lib/atlas/source.mjs";
 
 const REPO = resolve(import.meta.dirname, "..");
@@ -92,13 +93,51 @@ export function pendingText(atlas) {
   return `# Files with no doc yet. Made by "node tools/atlas.mjs map". This list only shrinks.\n${[...lines].map((l) => `${l}\n`).join("")}`;
 }
 
+/** The docs of another's files that may be wrong for now, after an update. `version` is the update they wait for. */
+export function readStale(atlas) {
+  const at = join(atlas.repo, HOME, "STALE.txt");
+  const text = existsSync(at) ? readFileSync(at, "utf8").replace(/\r\n/g, "\n") : "";
+  return { version: /^# Version (\S+):/.exec(text)?.[1] ?? null, docs: text.split("\n").filter((l) => l && !l.startsWith("#")) };
+}
+export const staleText = (version, docs) => `# Version ${version}: ${docs.length} docs to read again. Made by "node tools/atlas.mjs update"; it only shrinks.\n${docs.map((d) => `${d}\n`).join("")}`;
+const mayWait = (pair) => !!BACKLOG && pair.members.length > 0 && pair.members.every((m) => partOf(m) === BACKLOG.part);
+
+/** After an update: every doc of the other's files that no longer fits. Once for each version, so the list cannot grow. */
+export async function staleAfterUpdate(atlas) {
+  if (!BACKLOG) throw new Error("This repo holds no files of another's.");
+  const { version } = JSON.parse(atlas.sources.get(BACKLOG.version).text), held = readStale(atlas);
+  if (held.version === version) throw new Error(`The list for ${version} is made already. It only shrinks: mend the doc, then stamp it.`);
+  if (held.docs.length) throw new Error(`${held.docs.length} docs still wait for ${held.version}. Finish them first.`);
+  const docs = [];
+  for (const pair of atlas.pairs) if (mayWait(pair) && (await checkPair(pair, atlas)).length) docs.push(pair.at);
+  return staleText(version, docs);
+}
+
+/** The list without the docs that fit again. */
+async function staleNow(atlas) {
+  const held = readStale(atlas), docs = [];
+  for (const at of held.docs) {
+    const pair = atlas.pairs.find((p) => p.at === at);
+    if (pair && mayWait(pair) && (await checkPair(pair, atlas)).length) docs.push(at);
+  }
+  return { ...held, docs };
+}
+
 export async function problems(atlas) {
-  const wrong = [];
+  const wrong = [], stale = readStale(atlas), waits = new Set(stale.docs);
+  for (const at of waits) {
+    const pair = atlas.pairs.find((p) => p.at === at);
+    if (!pair) wrong.push(`STALE.txt: there is no doc ${at}`);
+    else if (!mayWait(pair)) wrong.push(`STALE.txt: ${at} may not wait: it is not a doc of the other's files`);
+  }
   for (const [file, pairs] of docsOf(atlas)) if (pairs.length > 1) wrong.push(`${file}: it has ${pairs.length} docs: ${pairs.map((p) => p.at).join(", ")}`);
   for (const pair of atlas.pairs) {
     if (!pair.members.length) { wrong.push(`${pair.at}: it describes no file that is here`); continue; }
     if (pair.doc.file && pair.at !== `${HOME}/${pair.doc.file}.md`) wrong.push(`${pair.at}: it says it describes ${pair.doc.file}`);
-    for (const w of await checkPair(pair, atlas)) wrong.push(`${pair.at}: ${w}`);
+    const said = await checkPair(pair, atlas);
+    if (waits.has(pair.at) && mayWait(pair)) {
+      if (!said.length) wrong.push(`STALE.txt: ${pair.at} fits again. Run: node tools/atlas.mjs map`);
+    } else for (const w of said) wrong.push(`${pair.at}: ${w}`);
   }
   for (const [name, now] of [["MAP.tsv", mapText(atlas)], ["PENDING.txt", pendingText(atlas)]]) {
     const at = join(atlas.repo, HOME, name);
@@ -112,7 +151,11 @@ export async function problems(atlas) {
 }
 
 const write = (repo, path, text) => { mkdirSync(dirname(join(repo, path)), { recursive: true }); writeFileSync(join(repo, path), text); };
-const writeMap = (atlas) => { write(atlas.repo, `${HOME}/MAP.tsv`, mapText(atlas)); write(atlas.repo, `${HOME}/PENDING.txt`, pendingText(atlas)); };
+const writeMap = async (atlas) => {
+  const stale = await staleNow(atlas);
+  if (stale.version) write(atlas.repo, `${HOME}/STALE.txt`, staleText(stale.version, stale.docs));
+  write(atlas.repo, `${HOME}/MAP.tsv`, mapText(atlas)); write(atlas.repo, `${HOME}/PENDING.txt`, pendingText(atlas));
+};
 
 function show(atlas, path) {
   const s = atlas.sources.get(path);
@@ -145,14 +188,19 @@ async function main([ask, ...paths]) {
   if (ask === "show") return void console.log(paths.map((p) => show(atlas, p)).join("\n\n"));
   if (ask === "new") return void console.log(paths.map((p) => start(atlas, p)).join("\n"));
   if (ask === "stamp") for (const p of paths) stamp(atlas, p);
-  if (["stamp", "map"].includes(ask)) return void writeMap(readAtlas());
-  if (ask) throw new Error(`Unknown: ${ask}. Say show, new, stamp or map, or nothing to check.`);
+  if (ask === "update") {
+    const text = await staleAfterUpdate(atlas);
+    write(REPO, `${HOME}/STALE.txt`, text);
+    return void console.log(text.split("\n")[0]);
+  }
+  if (["stamp", "map"].includes(ask)) return writeMap(readAtlas());
+  if (ask) throw new Error(`Unknown: ${ask}. Say show, new, stamp, map or update, or nothing to check.`);
   const wrong = await problems(atlas);
   for (const w of wrong) console.error(w);
   const clauses = atlas.pairs.flatMap((p) => p.twin.clauses);
   const open = pendingText(atlas).split("\n").length - 2;
   for (const s of atlas.sources.values()) if (s.bundle) console.log(`not read for links, a bundle: ${s.path}`);
-  console.log(`${atlas.files.length} files, ${atlas.links.length} links, ${atlas.pairs.length} docs, ${clauses.length} File Clauses, ${clauses.filter((c) => c.checks.every((k) => k.kind === "read")).length} for a reader only, ${open} pending lines, ${wrong.length} problems`);
+  console.log(`${atlas.files.length} files, ${atlas.links.length} links, ${atlas.pairs.length} docs, ${clauses.length} File Clauses, ${clauses.filter((c) => c.checks.every((k) => k.kind === "read")).length} for a reader only, ${open} pending lines, ${readStale(atlas).docs.length} stale docs that may wait, ${wrong.length} problems`);
   if (wrong.length) process.exitCode = 1;
 }
 

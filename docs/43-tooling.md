@@ -193,3 +193,4 @@ the map is not what the code shows. `node tools/atlas.mjs show <path>` prints on
 It is being written folder by folder; `docs/files/PENDING.txt` lists what has no doc yet. How to read and keep it:
 `docs/files/README.md`. The five scripts under `tools/atlas.mjs` and `tools/lib/atlas/` are the same as in
 `zarex97/grail-tactics`, but for `repo.mjs`.
+`node tools/atlas.mjs update` is for that repo, which holds Foundry's files; here it refuses.

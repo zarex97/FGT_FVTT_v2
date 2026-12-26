@@ -613,7 +613,7 @@ F	docs/39-authoring-vocabulary.md	system	114	735c74bd0ad786d3	docs/_set.md	-
 F	docs/40-content-pipeline.md	system	107	c952000a62e79a3c	docs/_set.md	-
 F	docs/41-migration.md	system	104	c19d96767910b015	docs/_set.md	-
 F	docs/42-history-and-rewind.md	system	90	a473ca713c2c8d5f	docs/_set.md	-
-F	docs/43-tooling.md	system	195	2f16de20e4ee8f9a	docs/_set.md	-
+F	docs/43-tooling.md	system	196	8243874a0d8bd643	docs/_set.md	-
 F	docs/44-testing.md	system	344	c8e1a7f837fd9043	docs/_set.md	-
 F	docs/45-case-studies.md	system	219	d00c898f4746d29a	docs/_set.md	-
 F	docs/46-roster-re-audit.md	system	8045	f620368f3ccb8cd7	docs/_set.md	-
@@ -1474,6 +1474,8 @@ F	docs/surprises/2026-12-25-rivals-cursor-on-my-board.md	system	11	44f5a323fb6bf
 F	docs/surprises/2026-12-25-test-ends-before-its-fight.md	system	11	eac013cc2bbbbd71	docs/surprises/_set.md	-
 F	docs/surprises/2026-12-25-turn-shown-before-its-boundary.md	system	11	a04482cf4e172d36	docs/surprises/_set.md	-
 F	docs/surprises/2026-12-25-two-sides-one-picture.md	system	11	b4b3f46e6451eb87	docs/surprises/_set.md	-
+F	docs/surprises/2026-12-26-atlas-answer-hung-on-check-order.md	system	11	74bc25040a33af27	docs/surprises/_set.md	-
+F	docs/surprises/2026-12-26-commit-before-the-tests-were-read.md	system	11	0e4a941a87d6ff09	docs/surprises/_set.md	-
 F	docs/surprises/patterns/asset-outside-the-package.md	system	8	f5ad55d9c58ed89f	docs/surprises/_set.md	-
 F	docs/surprises/patterns/assumed-shape.md	system	8	17bcac4ec1a44522	docs/surprises/_set.md	-
 F	docs/surprises/patterns/check-then-act-race.md	system	8	788ee8786c523e51	docs/surprises/_set.md	-
@@ -3370,7 +3372,7 @@ F	test/unit/yan-qing-253-rulings.test.mjs	system	237	2ced053099d12a7b	test/unit/
 F	test/unit/zero-damage-riders.test.mjs	system	66	d289988557eaee6a	test/unit/_set.md	-
 F	test/unit/zon-penalty.test.mjs	system	92	6e5f630462efb3a8	test/unit/_set.md	-
 F	test/unit/zon.test.mjs	system	247	5810f686296c95a2	test/unit/_set.md	-
-F	tools/atlas.mjs	system	161	042bbc9e2b97d5e7	tools/atlas.mjs.md	The Atlas's command: checks every doc and Twin, shows one file, starts a new doc, stamps one, writes the map.
+F	tools/atlas.mjs	system	209	0b201841859c9dc4	tools/atlas.mjs.md	The Atlas's command: checks every doc and Twin, shows one file, starts a new doc, stamps one, writes the map.
 F	tools/build-lobby-manifest.mjs	system	22	1fca7d684b646978	tools/build-lobby-manifest.mjs.md	Writes `lobby-manifest.json`: the War Rules and the Servants, for the Lobby, where no game runs.
 F	tools/build-packs.mjs	system	76	f6ebbdee56429e6b	tools/build-packs.mjs.md	Builds the compendium packs from the YAML sources.
 F	tools/capability.mjs	system	89	fc73d6c714b11e0a	tools/capability.mjs.md	Answers whether the engine already runs something: by a word, a field of the model, or a list of Clauses.
@@ -3393,7 +3395,7 @@ F	tools/fgt-reload.mjs	system	59	134b2291dbf0cddd	tools/fgt-reload.mjs.md	Loads 
 F	tools/fgt-world.mjs	system	524	41c9bc5c1209960c	tools/fgt-world.mjs.md	Starts and stops the server and its world, joins it as the GM, and builds the packs between.
 F	tools/lib/atlas/docs.mjs	system	148	9c1e6da20f04a76d	tools/lib/atlas/docs.mjs.md	Reads a doc and its Twin, and holds both against the code. The same file as in grail-tactics.
 F	tools/lib/atlas/links.mjs	system	289	6457b4954e0312cd	tools/lib/atlas/links.mjs.md	Finds the links the code itself shows. The same file as in grail-tactics.
-F	tools/lib/atlas/repo.mjs	system	13	06cfc0a00f6962e8	tools/lib/atlas/repo.mjs.md	What differs between the two repos that have an Atlas.
+F	tools/lib/atlas/repo.mjs	system	16	961dc8565c7bb5bb	tools/lib/atlas/repo.mjs.md	What differs between the two repos that have an Atlas.
 F	tools/lib/atlas/source.mjs	system	152	0630d4d93dd1b480	tools/lib/atlas/source.mjs.md	One source file read for the Atlas. The same file as in grail-tactics.
 F	tools/lib/capabilities.mjs	system	644	3d47a3df558b7a4c	tools/lib/capabilities.mjs.md	The index behind `capability.mjs`: every key content may author, who authors it, and which field of the model it stands for.
 F	tools/lib/cdp.mjs	system	84	eef6892acd00aa55	tools/lib/cdp.mjs.md	Runs a script in the page where the world is open.
@@ -9437,13 +9439,13 @@ L	test/unit/zon.test.mjs	import	@npm vitest	11	describe it expect
 L	test/unit/zon.test.mjs	import	module/domain/geometry.mjs	14	squareBounds
 L	test/unit/zon.test.mjs	import	module/rules/targeting/resolve.mjs	13	resolveTargets
 L	test/unit/zon.test.mjs	import	module/rules/zon.mjs	12	zonRadius zonStatus masterOf annotateZon ZON_BASE
-L	tools/atlas.mjs	import	tools/lib/atlas/docs.mjs	13	checkPair isGlobOf QUIET readDoc readTwin
-L	tools/atlas.mjs	import	tools/lib/atlas/links.mjs	14	allLinks Places readFile
-L	tools/atlas.mjs	import	tools/lib/atlas/repo.mjs	15	PARTS
-L	tools/atlas.mjs	import	tools/lib/atlas/source.mjs	16	Source
-L	tools/atlas.mjs	run	@program git	25	said
-L	tools/atlas.mjs	write	docs/files/MAP.tsv	114	said
-L	tools/atlas.mjs	write	docs/files/PENDING.txt	114	said
+L	tools/atlas.mjs	import	tools/lib/atlas/docs.mjs	14	checkPair isGlobOf QUIET readDoc readTwin
+L	tools/atlas.mjs	import	tools/lib/atlas/links.mjs	15	allLinks Places readFile
+L	tools/atlas.mjs	import	tools/lib/atlas/repo.mjs	16	BACKLOG PARTS
+L	tools/atlas.mjs	import	tools/lib/atlas/source.mjs	17	Source
+L	tools/atlas.mjs	run	@program git	26	said
+L	tools/atlas.mjs	write	docs/files/MAP.tsv	153	said
+L	tools/atlas.mjs	write	docs/files/PENDING.txt	153	said
 L	tools/build-lobby-manifest.mjs	import	tools/lib/content.mjs	11	compileCorpus
 L	tools/build-lobby-manifest.mjs	import	tools/lib/load.mjs	10	loadSource
 L	tools/build-lobby-manifest.mjs	import	tools/lib/lobby-manifest.mjs	12	lobbyManifest

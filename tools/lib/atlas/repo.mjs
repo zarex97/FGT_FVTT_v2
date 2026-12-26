@@ -11,3 +11,6 @@ export const OPEN_HOOKS = true;
 
 /** Loaded before any `run`: nothing here; the other repo loads Foundry's globals. */
 export const FIRST = [];
+
+/** Files another makes, whose docs may wait after an update. This repo holds none. */
+export const BACKLOG = null;
