@@ -23,8 +23,6 @@ lang/**
 package-lock.json
 package.json
 packs/**
-styles/**
 system.json
 test/**
-tools/**
 vitest.config.mjs

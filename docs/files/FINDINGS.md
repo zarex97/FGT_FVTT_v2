@@ -79,6 +79,7 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
   `Disguise`, `EffectVisibility`, `WeakPoint`, `TargetingModifier`. No sheet uses them, and the editor offers all six.
 - `module/engine/summoning.mjs` `scaledCooldown`; `module/engine/intents.mjs` `summarize` and `prompt`; `module/engine/intel.mjs` `openMarks`
   (tests read it).
+- `styles/src/_shell.scss`, `_cards.scss`, `_apps.scss` and their Classic twins : rules for 33 classes that no template or script draws, from the old sheet (`.fgt-sheet__parameters`, `.fgt-resource`, `.fgt-list__state`) and the old token HUD (`.fgt-hud__dot`, `.fgt-hud__facing`).
 
 ## Written out twice
 
@@ -148,6 +149,10 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 - `module/apps/setup-wizard.mjs`, `#basePreview` : any error while the Home Bases are planned is swallowed there; `#baseError` shows it as the engine wrote it, in English.
 - `templates/actor/effect-row.hbs` : an effect in its last Turn (0 left) is drawn as `∞` on the sheet, since `{{#if remaining}}` takes 0 as nothing. The action bar says it ends this Turn.
 - `templates/actor/overview.hbs`, a Master's Servants : one that is not on the board (`inZon` is null) is shown as outside the ZON. A distance of 0 is not shown.
+- `tools/lib/content.mjs`, `compileCooldown` : a cooldown written as an object is copied by a list of six keys. Any other key is dropped before the model check runs, and nothing says so. Tried: `notARealKey` in a cooldown gave no problem and was gone. This is a Silent Drop waiting for the next new key.
+- `tools/check-writes.mjs`, `WRITE` : it does not see `updateEmbeddedDocuments(`, `updateDocuments(` or `ChatMessage.create(`. Twenty-six files of `module/engine` write by those alone and are not on its list, though it prints that all writes are accounted for. Most are chat cards; `aura-grants`, `effect-extension`, `platforms` and `token-rotation` should be looked at first.
+- `tools/check-layers.mjs` : it sees `import … from` only, so an `import()` from the engine to the apps passes. `module/content` and `module/migration` are no layer to it and are not checked. `LAYERS` names two that do not exist, `canvas` and `regions`.
+- `tools/check-doc-refs.mjs` : a chapter in a folder of `docs/` (`docs/adr/…`, `docs/files/…`) is not checked.
 
 ## Names that are shown too early
 

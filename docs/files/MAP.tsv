@@ -2803,22 +2803,22 @@ F	packs/_source/summons/sphinx-wehem-mesut.yml	system	43	4b815c7acb7c744f	-	-
 F	packs/_source/summons/sphinx.yml	system	47	039dfefa71a39047	-	-
 F	packs/_source/summons/test-intel-man-in-black.yml	system	24	7e711bfea69f6414	-	-
 F	packs/_source/summons/trump-soldier.yml	system	40	2f05021990d157fa	-	-
-F	styles/src/_apps.scss	system	2081	f7f62b2967a970cb	-	-
-F	styles/src/_cards.scss	system	550	36b5790924a4f6c0	-	-
-F	styles/src/_editor.scss	system	454	34d48ccd1b9126ff	-	-
-F	styles/src/_effects.scss	system	130	61fd274b5e7b6a8c	-	-
-F	styles/src/_fonts.scss	system	219	c0b3eb910b6d9933	-	-
-F	styles/src/_ornament.scss	system	139	1ddc6e5db27e5f62	-	-
-F	styles/src/_shell.scss	system	706	fa09a4d24e87d101	-	-
-F	styles/src/_tokens.scss	system	98	069d687552bf1d42	-	-
-F	styles/src/classic/_apps.scss	system	1696	8fd88dd13acac8c5	-	-
-F	styles/src/classic/_bridge.scss	system	16	859a8587aec3c322	-	-
-F	styles/src/classic/_cards.scss	system	532	1677bb10942a3aea	-	-
-F	styles/src/classic/_effects.scss	system	127	a52f36bb28ff606f	-	-
-F	styles/src/classic/_shell.scss	system	627	0d2749fbbff92c3c	-	-
-F	styles/src/classic/_tokens.scss	system	95	9bbcbd1d2744ec45	-	-
-F	styles/src/classic/fgt.scss	system	23	348af553c6ab32f2	-	-
-F	styles/src/fgt.scss	system	17	a885fb1a8327208d	-	-
+F	styles/src/_apps.scss	system	2081	f7f62b2967a970cb	styles/src/_apps.scss.md	All the other surfaces in Nocturne: chat cards, the action bar, the Turn's panel, dialogs, the setup, the Intel window.
+F	styles/src/_cards.scss	system	550	36b5790924a4f6c0	styles/src/_cards.scss.md	The parts of the sheet's panes in Nocturne: Ranks, figures, pools, budget, abilities, fields.
+F	styles/src/_editor.scss	system	454	34d48ccd1b9126ff	styles/src/_editor.scss.md	The ability editor, in both looks.
+F	styles/src/_effects.scss	system	130	61fd274b5e7b6a8c	styles/src/_effects.scss.md	The effects' tab in Nocturne.
+F	styles/src/_fonts.scss	system	219	c0b3eb910b6d9933	styles/src/_fonts.scss.md	The three type families the system ships: Cinzel, Barlow Semi Condensed, Barlow Condensed.
+F	styles/src/_ornament.scss	system	139	1ddc6e5db27e5f62	styles/src/_ornament.scss.md	The shapes every plate of Nocturne shares: cut corners, metal edge, gold button, titles.
+F	styles/src/_shell.scss	system	706	fa09a4d24e87d101	styles/src/_shell.scss.md	The sheet in Nocturne: window, head, portrait, tabs, panes, bars.
+F	styles/src/_tokens.scss	system	98	069d687552bf1d42	styles/src/_tokens.scss.md	Nocturne's colours, sizes, faces and speeds, each with a name.
+F	styles/src/classic/_apps.scss	system	1696	8fd88dd13acac8c5	styles/src/classic/_set.md	-
+F	styles/src/classic/_bridge.scss	system	16	859a8587aec3c322	styles/src/classic/_bridge.scss.md	Hides in Classic what the shared templates draw for Nocturne only.
+F	styles/src/classic/_cards.scss	system	532	1677bb10942a3aea	styles/src/classic/_set.md	-
+F	styles/src/classic/_effects.scss	system	127	a52f36bb28ff606f	styles/src/classic/_set.md	-
+F	styles/src/classic/_shell.scss	system	627	0d2749fbbff92c3c	styles/src/classic/_set.md	-
+F	styles/src/classic/_tokens.scss	system	95	9bbcbd1d2744ec45	styles/src/classic/_tokens.scss.md	The Classic look's colours, dark and light.
+F	styles/src/classic/fgt.scss	system	23	348af553c6ab32f2	styles/src/classic/fgt.scss.md	The list of parts of the Classic look's stylesheet.
+F	styles/src/fgt.scss	system	17	a885fb1a8327208d	styles/src/fgt.scss.md	The list of parts of the system's stylesheet, in Nocturne's look.
 F	system.json	system	142	478a4c05f946dde4	-	-
 F	templates/actor/abilities.hbs	system	37	7e5baee32e947946	templates/actor/abilities.hbs.md	The second tab: class skills, personal skills and Noble Phantasms, one card each.
 F	templates/actor/ability-card.hbs	system	138	ff650320f0cb5007	templates/actor/ability-card.hbs.md	One ability on the sheet: its picture, name, Rank, button, state, cost and text.
@@ -3370,61 +3370,61 @@ F	test/unit/yan-qing-253-rulings.test.mjs	system	237	2ced053099d12a7b	-	-
 F	test/unit/zero-damage-riders.test.mjs	system	66	d289988557eaee6a	-	-
 F	test/unit/zon-penalty.test.mjs	system	92	6e5f630462efb3a8	-	-
 F	test/unit/zon.test.mjs	system	247	5810f686296c95a2	-	-
-F	tools/atlas.mjs	system	160	54db777948b7b687	-	-
-F	tools/build-lobby-manifest.mjs	system	22	1fca7d684b646978	-	-
-F	tools/build-packs.mjs	system	76	f6ebbdee56429e6b	-	-
-F	tools/capability.mjs	system	89	fc73d6c714b11e0a	-	-
-F	tools/check-doc-refs.mjs	system	109	6a18ea2fcb1dbe86	-	-
-F	tools/check-layers.mjs	system	169	635f190991c9dc5c	-	-
-F	tools/check-manifest.mjs	system	48	080b3e2cecb91723	-	-
-F	tools/check-offers.mjs	system	193	cf195369a4e88a6f	-	-
-F	tools/check-public-names.mjs	system	247	8dd1f03c3f73be4e	-	-
-F	tools/check-release.mjs	system	76	3ec13266e885bb09	-	-
-F	tools/check-templates.mjs	system	35	495cb569a5f68178	-	-
-F	tools/check-world.mjs	system	315	1a007f14a449cbfd	-	-
-F	tools/check-writes.mjs	system	196	c3d561a2a0835735	-	-
-F	tools/cloud/setup.sh	system	208	1ee6cba368b80e13	-	-
-F	tools/export-godot.mjs	system	319	5d229551eb748a45	-	-
-F	tools/export-oracle.mjs	system	221	4ec438e62cfb1026	-	-
-F	tools/export-survival.mjs	system	115	43d1bf3f591bc5d5	-	-
-F	tools/extract-clauses.mjs	system	136	96c874cfae8f5f1a	-	-
-F	tools/fgt-eval.mjs	system	35	cc52a934c6c8119f	-	-
-F	tools/fgt-reload.mjs	system	59	134b2291dbf0cddd	-	-
-F	tools/fgt-world.mjs	system	524	41c9bc5c1209960c	-	-
-F	tools/lib/atlas/docs.mjs	system	145	39c11c7674f5d565	-	-
-F	tools/lib/atlas/links.mjs	system	287	fcd720595f7b4662	-	-
-F	tools/lib/atlas/repo.mjs	system	10	e965ee3dee058db0	-	-
-F	tools/lib/atlas/source.mjs	system	152	0630d4d93dd1b480	-	-
-F	tools/lib/capabilities.mjs	system	644	3d47a3df558b7a4c	-	-
-F	tools/lib/cdp.mjs	system	84	eef6892acd00aa55	-	-
-F	tools/lib/clause-names.json	system	69	8e8bec14b4ec4b2d	-	-
-F	tools/lib/clauses.mjs	system	827	da7bc40a02afbb63	-	-
-F	tools/lib/content.mjs	system	2834	7dab5bde0a61c526	-	-
-F	tools/lib/eslint-client-traps.mjs	system	152	c69db074c5d83edf	-	-
-F	tools/lib/foundry-client-hooks.mjs	system	50	8707a6356185afcf	-	-
-F	tools/lib/foundry-client-plugin.mjs	system	49	41f2a6f102bdc8b0	-	-
-F	tools/lib/foundry-host.mjs	system	122	e2b908dbdc39fd48	-	-
-F	tools/lib/foundry.mjs	system	248	b3c785fd85622e97	-	-
-F	tools/lib/godot-schema.mjs	system	74	05e852e69c4eef72	-	-
-F	tools/lib/kin.mjs	system	179	bce8d4bc9563212c	-	-
-F	tools/lib/known-drops.mjs	system	21	b9b3b3a6409296ba	-	-
-F	tools/lib/load.mjs	system	76	c9805af1fe28bf1b	-	-
-F	tools/lib/lobby-manifest.mjs	system	78	a5714a779c5d6877	-	-
-F	tools/lib/model-check.mjs	system	175	be973e783c85f82e	-	-
-F	tools/lib/references.mjs	system	99	76d7ac3777b6957d	-	-
-F	tools/lib/survival-routes.mjs	system	627	93b13831a3f0716c	-	-
-F	tools/lib/templates.mjs	system	178	9d8fcc6410e5b233	-	-
-F	tools/oracle/codec.mjs	system	53	da159543831377e9	-	-
-F	tools/oracle/record-lib.mjs	system	141	fc8cdfbb354934d1	-	-
-F	tools/oracle/record-setup.mjs	system	13	36142321512d2f71	-	-
-F	tools/oracle/targets.mjs	system	286	1123ee9fb2bd2a6c	-	-
-F	tools/oracle/vitest.oracle.config.mjs	system	13	ce7ee988faee1713	-	-
-F	tools/release-notes.mjs	system	109	b03462d34547ada4	-	-
-F	tools/release.mjs	system	36	a745d5d5ada2fb95	-	-
-F	tools/sheet-kin.mjs	system	108	ec70468ffe14d2e7	-	-
-F	tools/smoke-world.mjs	system	307	4fce9345cb5f869f	-	-
-F	tools/stage-to-yaml.mjs	system	69	a4cce929791bb0f3	-	-
-F	tools/validate-content.mjs	system	48	7a49d8fa7cd6ec25	-	-
+F	tools/atlas.mjs	system	160	54db777948b7b687	tools/atlas.mjs.md	The Atlas's command: checks every doc and Twin, shows one file, starts a new doc, stamps one, writes the map.
+F	tools/build-lobby-manifest.mjs	system	22	1fca7d684b646978	tools/build-lobby-manifest.mjs.md	Writes `lobby-manifest.json`: the War Rules and the Servants, for the Lobby, where no game runs.
+F	tools/build-packs.mjs	system	76	f6ebbdee56429e6b	tools/build-packs.mjs.md	Builds the compendium packs from the YAML sources.
+F	tools/capability.mjs	system	89	fc73d6c714b11e0a	tools/capability.mjs.md	Answers whether the engine already runs something: by a word, a field of the model, or a list of Clauses.
+F	tools/check-doc-refs.mjs	system	109	6a18ea2fcb1dbe86	tools/check-doc-refs.mjs.md	Fails when the code names a chapter `docs/….md` that is not there.
+F	tools/check-layers.mjs	system	169	635f190991c9dc5c	tools/check-layers.mjs.md	Fails when a layer imports from one it may not: domain, rules, engine, apps.
+F	tools/check-manifest.mjs	system	48	080b3e2cecb91723	tools/check-manifest.mjs.md	Fails when `system.json` names a file that is not there, or lacks what Foundry needs.
+F	tools/check-offers.mjs	system	193	cf195369a4e88a6f	tools/check-offers.mjs.md	Fails when a question to a player offers abilities that no gate was asked about.
+F	tools/check-public-names.mjs	system	247	8dd1f03c3f73be4e	tools/check-public-names.mjs.md	Fails when a line a player may read has a Unit's or an ability's real name.
+F	tools/check-release.mjs	system	76	3ec13266e885bb09	tools/check-release.mjs.md	What must be so before a version is tagged.
+F	tools/check-templates.mjs	system	35	495cb569a5f68178	tools/check-templates.mjs.md	Runs the checks of `lib/templates.mjs` over every template.
+F	tools/check-world.mjs	system	315	1a007f14a449cbfd	tools/check-world.mjs.md	Asks the test world and a real one the same questions, and fails where they differ in a way nobody wrote down.
+F	tools/check-writes.mjs	system	196	c3d561a2a0835735	tools/check-writes.mjs.md	Fails when a file writes a document and is not on its list, with the reason.
+F	tools/cloud/setup.sh	system	208	1ee6cba368b80e13	tools/cloud/setup.sh.md	Sets up a cloud session: Node 26, and the commands `fvtt-up`, `fvtt-down` and `fvtt-world`.
+F	tools/export-godot.mjs	system	319	5d229551eb748a45	tools/export-godot.mjs.md	Writes the content and the rules' tables as JSON for the port to Godot, which is paused.
+F	tools/export-oracle.mjs	system	221	4ec438e62cfb1026	tools/export-oracle.mjs.md	Writes cases for the port to Godot: what our rules answered to the calls our own tests made.
+F	tools/export-survival.mjs	system	115	43d1bf3f591bc5d5	tools/export-survival.mjs.md	Writes the Routes of `survival-routes.mjs`, and the keys the content uses, as a fixture for the port to Godot.
+F	tools/extract-clauses.mjs	system	136	96c874cfae8f5f1a	tools/extract-clauses.mjs.md	Prints a first draft of a Servant's Clauses from its Character Sheet.
+F	tools/fgt-eval.mjs	system	35	cc52a934c6c8119f	tools/fgt-eval.mjs.md	Runs one expression in the open world and prints the answer.
+F	tools/fgt-reload.mjs	system	59	134b2291dbf0cddd	tools/fgt-reload.mjs.md	Loads the open world's page again and waits until it is ready.
+F	tools/fgt-world.mjs	system	524	41c9bc5c1209960c	tools/fgt-world.mjs.md	Starts and stops the server and its world, joins it as the GM, and builds the packs between.
+F	tools/lib/atlas/docs.mjs	system	145	39c11c7674f5d565	tools/lib/atlas/docs.mjs.md	Reads a doc and its Twin, and holds both against the code. The same file as in grail-tactics.
+F	tools/lib/atlas/links.mjs	system	289	6457b4954e0312cd	tools/lib/atlas/links.mjs.md	Finds the links the code itself shows. The same file as in grail-tactics.
+F	tools/lib/atlas/repo.mjs	system	10	e965ee3dee058db0	tools/lib/atlas/repo.mjs.md	What differs between the two repos that have an Atlas.
+F	tools/lib/atlas/source.mjs	system	152	0630d4d93dd1b480	tools/lib/atlas/source.mjs.md	One source file read for the Atlas. The same file as in grail-tactics.
+F	tools/lib/capabilities.mjs	system	644	3d47a3df558b7a4c	tools/lib/capabilities.mjs.md	The index behind `capability.mjs`: every key content may author, who authors it, and which field of the model it stands for.
+F	tools/lib/cdp.mjs	system	84	eef6892acd00aa55	tools/lib/cdp.mjs.md	Runs a script in the page where the world is open.
+F	tools/lib/clause-names.json	system	69	8e8bec14b4ec4b2d	tools/lib/clause-names.json.md	Names people gave to rules that stand in an ability's first line, so that a Clause keeps its name.
+F	tools/lib/clauses.mjs	system	827	da7bc40a02afbb63	tools/lib/clauses.mjs.md	Reads a Character Sheet in its author's own form into Clauses, by ability and by Unit.
+F	tools/lib/content.mjs	system	2834	7dab5bde0a61c526	tools/lib/content.mjs.md	The rules the packs' sources must keep, and how a source becomes a Foundry document.
+F	tools/lib/eslint-client-traps.mjs	system	152	c69db074c5d83edf	tools/lib/eslint-client-traps.mjs.md	A lint rule against writes that Foundry's client loses in silence.
+F	tools/lib/foundry-client-hooks.mjs	system	50	8707a6356185afcf	tools/lib/foundry-client-hooks.mjs.md	Lets plain Node load Foundry's dice.
+F	tools/lib/foundry-client-plugin.mjs	system	49	41f2a6f102bdc8b0	tools/lib/foundry-client-plugin.mjs.md	The same two jobs for the tests, as a plugin of vitest.
+F	tools/lib/foundry-host.mjs	system	122	e2b908dbdc39fd48	tools/lib/foundry-host.mjs.md	Which server the live tools speak to, and how the Workshop is started and stopped.
+F	tools/lib/foundry.mjs	system	248	b3c785fd85622e97	tools/lib/foundry.mjs.md	Loads Foundry's real data layer into Node, and this System's data models into it.
+F	tools/lib/godot-schema.mjs	system	74	05e852e69c4eef72	tools/lib/godot-schema.mjs.md	Lists every field of our data models with its kind, for the port to Godot.
+F	tools/lib/kin.mjs	system	179	bce8d4bc9563212c	tools/lib/kin.mjs.md	Measures which Clauses on all Character Sheets say the same.
+F	tools/lib/known-drops.mjs	system	21	b9b3b3a6409296ba	tools/lib/known-drops.mjs.md	Keys of the content that Foundry is known to drop, each with its issue. It is empty.
+F	tools/lib/load.mjs	system	76	c9805af1fe28bf1b	tools/lib/load.mjs.md	Reads the packs' sources and the list of pictures from the disk.
+F	tools/lib/lobby-manifest.mjs	system	78	a5714a779c5d6877	tools/lib/lobby-manifest.mjs.md	Chooses what the Lobby needs of the War Rules, the Servants and the Master Essences.
+F	tools/lib/model-check.mjs	system	175	be973e783c85f82e	tools/lib/model-check.mjs.md	Builds each compiled document with Foundry's real classes and tells what was not kept.
+F	tools/lib/references.mjs	system	99	76d7ac3777b6957d	tools/lib/references.mjs.md	The marks `@effect[burn]` in the content's text, and how they become links.
+F	tools/lib/survival-routes.mjs	system	627	93b13831a3f0716c	tools/lib/survival-routes.mjs.md	Where each authored key goes after Foundry's data model: into the projection, or to a reader by name.
+F	tools/lib/templates.mjs	system	178	9d8fcc6410e5b233	tools/lib/templates.mjs.md	Finds in a template a helper Foundry does not have, and a list helper that would be handed nothing.
+F	tools/oracle/codec.mjs	system	53	da159543831377e9	tools/oracle/codec.mjs.md	Writes a JavaScript value as JSON that the port to Godot can read back.
+F	tools/oracle/record-lib.mjs	system	141	fc8cdfbb354934d1	tools/oracle/record-lib.mjs.md	Wraps a function so that each call and its answer are written down while a test runs.
+F	tools/oracle/record-setup.mjs	system	13	36142321512d2f71	tools/oracle/record-setup.mjs.md	Records the calls of `computeDamage`.
+F	tools/oracle/targets.mjs	system	286	1123ee9fb2bd2a6c	tools/oracle/targets.mjs.md	Which functions are recorded for the port to Godot, under which name, and by which tests.
+F	tools/oracle/vitest.oracle.config.mjs	system	13	ce7ee988faee1713	tools/oracle/vitest.oracle.config.mjs.md	The tests' config with a recorder added.
+F	tools/release-notes.mjs	system	109	b03462d34547ada4	tools/release-notes.mjs.md	Writes a release's notes, and never fails.
+F	tools/release.mjs	system	36	a745d5d5ada2fb95	tools/release.mjs.md	Writes a version and its addresses into `system.json`.
+F	tools/sheet-kin.mjs	system	108	ec70468ffe14d2e7	tools/sheet-kin.mjs.md	Finds which Clauses on all Character Sheets say the same thing.
+F	tools/smoke-world.mjs	system	307	4fce9345cb5f869f	tools/smoke-world.mjs.md	Opens a world in a browser and fails if it does not come up.
+F	tools/stage-to-yaml.mjs	system	69	a4cce929791bb0f3	tools/stage-to-yaml.mjs.md	Turns what the ability editor exported into source files of the packs.
+F	tools/validate-content.mjs	system	48	7a49d8fa7cd6ec25	tools/validate-content.mjs.md	Checks the content: first the sources, then each compiled document against Foundry's real data models.
 F	vitest.config.mjs	system	19	1c477338bb852c94	-	-
 L	.claude/hooks/surprise-count.mjs	env	@env CLAUDE_PROJECT_DIR	10	-
 L	.claude/hooks/surprise-count.mjs	import	.claude/hooks/surprise-lib.mjs	8	REVIEW_AT unreviewed
@@ -5939,6 +5939,30 @@ L	module/settings.mjs	use	@foundry foundry.applications.instances.values	76	-
 L	module/settings.mjs	use	@foundry foundry.data.fields.NumberField	116	-
 L	styles/src/_apps.scss	import	styles/src/_ornament.scss	1	-
 L	styles/src/_cards.scss	import	styles/src/_ornament.scss	1	-
+L	styles/src/_fonts.scss	path	fonts/barlow-condensed-latin-600-normal.woff2	10	-
+L	styles/src/_fonts.scss	path	fonts/barlow-condensed-latin-700-italic.woff2	19	-
+L	styles/src/_fonts.scss	path	fonts/barlow-condensed-latin-700-normal.woff2	28	-
+L	styles/src/_fonts.scss	path	fonts/barlow-condensed-latin-800-italic.woff2	37	-
+L	styles/src/_fonts.scss	path	fonts/barlow-condensed-latin-ext-600-normal.woff2	46	-
+L	styles/src/_fonts.scss	path	fonts/barlow-condensed-latin-ext-700-italic.woff2	55	-
+L	styles/src/_fonts.scss	path	fonts/barlow-condensed-latin-ext-700-normal.woff2	64	-
+L	styles/src/_fonts.scss	path	fonts/barlow-condensed-latin-ext-800-italic.woff2	73	-
+L	styles/src/_fonts.scss	path	fonts/barlow-semi-condensed-latin-400-normal.woff2	82	-
+L	styles/src/_fonts.scss	path	fonts/barlow-semi-condensed-latin-500-italic.woff2	91	-
+L	styles/src/_fonts.scss	path	fonts/barlow-semi-condensed-latin-500-normal.woff2	100	-
+L	styles/src/_fonts.scss	path	fonts/barlow-semi-condensed-latin-600-normal.woff2	109	-
+L	styles/src/_fonts.scss	path	fonts/barlow-semi-condensed-latin-700-normal.woff2	118	-
+L	styles/src/_fonts.scss	path	fonts/barlow-semi-condensed-latin-ext-400-normal.woff2	127	-
+L	styles/src/_fonts.scss	path	fonts/barlow-semi-condensed-latin-ext-500-italic.woff2	136	-
+L	styles/src/_fonts.scss	path	fonts/barlow-semi-condensed-latin-ext-500-normal.woff2	145	-
+L	styles/src/_fonts.scss	path	fonts/barlow-semi-condensed-latin-ext-600-normal.woff2	154	-
+L	styles/src/_fonts.scss	path	fonts/barlow-semi-condensed-latin-ext-700-normal.woff2	163	-
+L	styles/src/_fonts.scss	path	fonts/cinzel-latin-600-normal.woff2	172	-
+L	styles/src/_fonts.scss	path	fonts/cinzel-latin-700-normal.woff2	181	-
+L	styles/src/_fonts.scss	path	fonts/cinzel-latin-800-normal.woff2	190	-
+L	styles/src/_fonts.scss	path	fonts/cinzel-latin-ext-600-normal.woff2	199	-
+L	styles/src/_fonts.scss	path	fonts/cinzel-latin-ext-700-normal.woff2	208	-
+L	styles/src/_fonts.scss	path	fonts/cinzel-latin-ext-800-normal.woff2	217	-
 L	styles/src/_shell.scss	import	styles/src/_ornament.scss	9	-
 L	styles/src/classic/fgt.scss	import	styles/src/_editor.scss	21	-
 L	styles/src/classic/fgt.scss	import	styles/src/classic/_apps.scss	22	-
@@ -9383,24 +9407,36 @@ L	tools/atlas.mjs	import	tools/lib/atlas/docs.mjs	13	checkPair isGlobOf QUIET re
 L	tools/atlas.mjs	import	tools/lib/atlas/links.mjs	14	allLinks Places readFile
 L	tools/atlas.mjs	import	tools/lib/atlas/repo.mjs	15	PARTS
 L	tools/atlas.mjs	import	tools/lib/atlas/source.mjs	16	Source
+L	tools/atlas.mjs	run	@program git	24	said
+L	tools/atlas.mjs	write	docs/files/MAP.tsv	113	said
+L	tools/atlas.mjs	write	docs/files/PENDING.txt	113	said
 L	tools/build-lobby-manifest.mjs	import	tools/lib/content.mjs	11	compileCorpus
 L	tools/build-lobby-manifest.mjs	import	tools/lib/load.mjs	10	loadSource
 L	tools/build-lobby-manifest.mjs	import	tools/lib/lobby-manifest.mjs	12	lobbyManifest
 L	tools/build-lobby-manifest.mjs	path	lang/en.json	20	-
+L	tools/build-lobby-manifest.mjs	write	@data lobby-manifest.json	21	said
 L	tools/build-packs.mjs	import	@npm @foundryvtt/foundryvtt-cli	18	compilePack
 L	tools/build-packs.mjs	import	tools/lib/content.mjs	20	validateAll compileCorpus
 L	tools/build-packs.mjs	import	tools/lib/load.mjs	19	loadSource loadAssets
 L	tools/build-packs.mjs	import	tools/lib/model-check.mjs	21	checkCompiled partitionKnown reportModelCheck
+L	tools/build-packs.mjs	write	@data .build/packs	67	said
+L	tools/build-packs.mjs	write	@data packs/<name>	71	said
 L	tools/capability.mjs	import	tools/lib/capabilities.mjs	19	annotateClauses buildIndex capabilityOf
 L	tools/check-layers.mjs	import	eslint.config.mjs	25	ALLOWED LAYERS
 L	tools/check-layers.mjs	path	module/documents/combat.mjs	102	-
 L	tools/check-layers.mjs	path	module/engine/attack.mjs	108	-
 L	tools/check-layers.mjs	path	module/net/operations.mjs	115	-
+L	tools/check-manifest.mjs	read	system.json	13	said
+L	tools/check-release.mjs	read	CHANGELOG.md	38	said
+L	tools/check-release.mjs	read	system.json	55	said
 L	tools/check-templates.mjs	import	tools/lib/templates.mjs	8	checkTemplate
 L	tools/check-world.mjs	import	test/helpers/world.mjs	36	withWorld
 L	tools/check-world.mjs	import	tools/lib/cdp.mjs	33	evaluate
 L	tools/check-world.mjs	import	tools/lib/foundry-client-hooks.mjs	35	registerFoundryClientHooks
 L	tools/check-world.mjs	import	tools/lib/foundry.mjs	34	locateFoundry
+L	tools/cloud/setup.sh	load	@address nodejs.org/dist	21	said
+L	tools/cloud/setup.sh	run	@program git	189	said
+L	tools/cloud/setup.sh	run	@program node	83	said
 L	tools/export-godot.mjs	import	module/domain/attributes.mjs	33	IMPLICATIONS
 L	tools/export-godot.mjs	import	module/domain/enums.mjs	29,30	SERVANT_CLASSES *
 L	tools/export-godot.mjs	import	module/domain/revisions.mjs	34	REVISION_RULES REVISION_CHOICES
@@ -9447,6 +9483,10 @@ L	tools/export-godot.mjs	import	tools/lib/godot-schema.mjs	28	godotSchema
 L	tools/export-godot.mjs	import	tools/lib/load.mjs	22	loadSource loadAssets
 L	tools/export-godot.mjs	import	tools/lib/model-check.mjs	24	checkCompiled partitionKnown reportModelCheck documentNameOf withoutKeys withoutTemplateSlots
 L	tools/export-godot.mjs	path	lang/en.json	301	-
+L	tools/export-godot.mjs	run	@program git	90	said
+L	tools/export-godot.mjs	run	@program git	92	said
+L	tools/export-godot.mjs	write	@data <out>/*.json	190	said
+L	tools/export-godot.mjs	write	@data <out>/content.lock	309	said
 L	tools/export-oracle.mjs	import	@npm yaml	23	parse
 L	tools/export-oracle.mjs	import	module/domain/enums.mjs	29	GRADES
 L	tools/export-oracle.mjs	import	module/domain/geometry.mjs	31	inAttackRange
@@ -9461,14 +9501,27 @@ L	tools/export-oracle.mjs	import	tools/oracle/targets.mjs	28	TARGETS
 L	tools/export-oracle.mjs	path	packs/_source/abilities/achilles-akhilleus-kosmos.yml	185	-
 L	tools/export-oracle.mjs	path	test/golden/damage.test.mjs	69	-
 L	tools/export-oracle.mjs	path	tools/oracle/vitest.oracle.config.mjs	70,122	-
+L	tools/export-oracle.mjs	read	@data content.lock	46	said
+L	tools/export-oracle.mjs	read	@data records	72	said
+L	tools/export-oracle.mjs	run	@program git	48	said
+L	tools/export-oracle.mjs	run	@program vitest	69	said
+L	tools/export-oracle.mjs	write	@data <out>/*.json	213	said
+L	tools/export-oracle.mjs	write	@data <out>/manifest.json	215	said
+L	tools/export-oracle.mjs	write	@data tools/oracle/.generated	98	said
 L	tools/export-survival.mjs	import	tools/lib/content.mjs	20	compileCorpus
 L	tools/export-survival.mjs	import	tools/lib/foundry.mjs	21	installSystem
 L	tools/export-survival.mjs	import	tools/lib/load.mjs	19	loadSource loadAssets
 L	tools/export-survival.mjs	import	tools/lib/survival-routes.mjs	22	UNIT_ROUTES ABILITY_ROUTES CONTRIBUTION_ROUTES EFFECT_ROUTES NESTED_ROUTES TRANSFORMS PROJECTIONS
+L	tools/export-survival.mjs	run	@program git	35	said
+L	tools/export-survival.mjs	run	@program git	37	said
+L	tools/export-survival.mjs	write	@data <out>/routes.json	112	said
 L	tools/extract-clauses.mjs	import	tools/lib/clauses.mjs	31	allClauses parseCharacterSheet renderClauseList
 L	tools/extract-clauses.mjs	path	tools/lib/clause-names.json	37	readFileSync
 L	tools/fgt-eval.mjs	import	tools/lib/cdp.mjs	21	evaluate
 L	tools/fgt-reload.mjs	import	tools/lib/cdp.mjs	14	foundryTarget
+L	tools/fgt-world.mjs	ask	@address 127.0.0.1:9222/json/list	89	said
+L	tools/fgt-world.mjs	ask	@address 127.0.0.1:9222/json/version	203	said
+L	tools/fgt-world.mjs	ask	@address localhost:30200	382	said
 L	tools/fgt-world.mjs	env	@env FGT_ADMIN_PASSWORD_FILE	63	-
 L	tools/fgt-world.mjs	env	@env FGT_CDP_PORT	55	-
 L	tools/fgt-world.mjs	env	@env FGT_CHROME_EXE	59	-
@@ -9478,6 +9531,9 @@ L	tools/fgt-world.mjs	env	@env FGT_GM_PASSWORD_FILE	64	-
 L	tools/fgt-world.mjs	env	@env FGT_USER	330	-
 L	tools/fgt-world.mjs	env	@env FGT_WORLD	56	-
 L	tools/fgt-world.mjs	import	tools/lib/foundry-host.mjs	47	HOST serverStatus startWorkshop stopWorkshop waitForWorld
+L	tools/fgt-world.mjs	run	@program Chrome	441	said
+L	tools/fgt-world.mjs	run	@program Foundry	408	said
+L	tools/fgt-world.mjs	run	@program npm	480	said
 L	tools/lib/atlas/docs.mjs	path	tools/atlas.mjs	108	-
 L	tools/lib/atlas/links.mjs	import	tools/lib/atlas/repo.mjs	6	OPEN_HOOKS SERVED
 L	tools/lib/atlas/links.mjs	import	tools/lib/atlas/source.mjs	7	visit
@@ -9496,6 +9552,7 @@ L	tools/lib/capabilities.mjs	import	tools/lib/kin.mjs	31	jaccard loadCorpus norm
 L	tools/lib/capabilities.mjs	import	tools/lib/load.mjs	29	loadSource
 L	tools/lib/capabilities.mjs	path	docs/model/ledger.json	43	-
 L	tools/lib/capabilities.mjs	type	tools/lib/kin.mjs	524,590,616	-
+L	tools/lib/cdp.mjs	ask	@address 127.0.0.1:9222/json/list	23	said
 L	tools/lib/cdp.mjs	env	@env FGT_CDP_PORT	11	-
 L	tools/lib/cdp.mjs	import	tools/lib/foundry-host.mjs	9	HOST
 L	tools/lib/content.mjs	import	module/domain/enums.mjs	16	SERVANT_CLASSES VALENCES COPY_REASONS DELIVERIES
@@ -9526,9 +9583,16 @@ L	tools/lib/content.mjs	import	module/rules/windows.mjs	35	ABILITY_WINDOW_IDS wi
 L	tools/lib/content.mjs	import	tools/lib/references.mjs	20	rewriteReferences parseMarkers mentionsWithoutMarkers
 L	tools/lib/foundry-client-plugin.mjs	import	tools/lib/foundry.mjs	19	locateFoundry
 L	tools/lib/foundry-client-plugin.mjs	type	@npm vite	21	-
+L	tools/lib/foundry-host.mjs	ask	@address localhost:30200/api/status	47	said
+L	tools/lib/foundry-host.mjs	ask	@address localhost:30200/workshop/stop	110	said
 L	tools/lib/foundry-host.mjs	env	@env GRAIL_TACTICS_REPO	75	-
+L	tools/lib/foundry-host.mjs	read	@data workshop/workshop.key	109	said
+L	tools/lib/foundry-host.mjs	run	@program powershell	87	said
 L	tools/lib/foundry.mjs	env	@env FOUNDRY_PATH	48	-
+L	tools/lib/foundry.mjs	load	@data upstream/common/server.mjs	89	said
+L	tools/lib/foundry.mjs	load	module/data/index.mjs	127	said
 L	tools/lib/foundry.mjs	path	system.json	60,147	readFileSync
+L	tools/lib/foundry.mjs	read	@data upstream/package.json	58	said
 L	tools/lib/foundry.mjs	use	@foundry foundry.data.regionBehaviors	105	-
 L	tools/lib/kin.mjs	import	tools/lib/clauses.mjs	18	parseCharacterSheet
 L	tools/lib/load.mjs	import	@npm yaml	11	default
@@ -9673,9 +9737,14 @@ L	tools/oracle/vitest.oracle.config.mjs	env	@env ORACLE_SETUP	12	-
 L	tools/oracle/vitest.oracle.config.mjs	import	@npm vitest	5	defineConfig mergeConfig
 L	tools/oracle/vitest.oracle.config.mjs	import	vitest.config.mjs	6	default
 L	tools/oracle/vitest.oracle.config.mjs	path	tools/oracle/record-setup.mjs	12	-
+L	tools/release-notes.mjs	read	CHANGELOG.md	47	said
+L	tools/release-notes.mjs	run	@program git	86	said
+L	tools/release-notes.mjs	run	@program git	92	said
 L	tools/release.mjs	path	system.json	30	-
 L	tools/sheet-kin.mjs	import	tools/lib/kin.mjs	18	builtServantNames groupKin loadCorpus sheetsOf
 L	tools/sheet-kin.mjs	path	docs/model/ledger.json	20	-
+L	tools/smoke-world.mjs	ask	@address 127.0.0.1:9222/json/close	131	said
+L	tools/smoke-world.mjs	ask	@address 127.0.0.1:9222/json/new	93	said
 L	tools/smoke-world.mjs	import	tools/lib/foundry-host.mjs	46	HOST
 L	tools/stage-to-yaml.mjs	import	@npm yaml	15	stringify
 L	tools/validate-content.mjs	import	tools/lib/content.mjs	16	validateAll compileCorpus

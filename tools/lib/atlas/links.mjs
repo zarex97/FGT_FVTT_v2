@@ -248,7 +248,9 @@ export function readFile(source, places) {
     for (const [, flag] of s.text.matchAll(/\bflags\.fgt\.(\w+)/g)) link("flag", `@flag ${flag}`, s.start);
     if (/^FGT\.\w/.test(s.text)) link("say", places.repo("lang/en.json"), s.start);
     const words = s.words || /\bnode tools\//.test(s.text) ? s.text.split(/[\s"'`]+/) : [s.text];
-    for (const w of words) link("path", places.named(path, w.replace(/[.,;)]+$/, ""), s), s.start);
+    // An address in a source stylesheet is read from where its compiled file stands: `styles/src/_fonts.scss` in `styles/`.
+    const from = ext === ".scss" ? path.replace(/\/src\/.*$/, "/compiled.css") : path;
+    for (const w of words) link("path", places.named(from, w.replace(/[.,;)]+$/, ""), s), s.start);
   }
   return out;
 }
