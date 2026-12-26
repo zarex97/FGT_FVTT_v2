@@ -52,7 +52,7 @@ prepared them all before the registry held anything.
 - hear @hook init, @hook setup, @hook ready : Foundry's three steps
 - hear @hook canvasReady : folds old Notebooks and drives stalled Processes again
 - hear @hook updateActor : redraws a token's facing and side
-- hear @hook createLevel by `["createLevel", "deleteLevel"]` : draws the canvas again when it stalled; `deleteLevel` too
+- hear @hook createLevel, @hook deleteLevel : draws the canvas again when it stalled
 - read @data packs/effects by `game.packs.get("fgt.effects")` : the effect definitions
 - read @data packs/command-spells by `game.packs.get("fgt.command-spells")` : the Command Spells
 - set-global @global browser:fgt : `fgt.FGT` and, at the end of `ready`, `fgt.api`

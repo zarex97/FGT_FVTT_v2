@@ -20,7 +20,6 @@ eslint.config.mjs
 fonts/**
 jsconfig.json
 lang/**
-module/apps/**
 package-lock.json
 package.json
 packs/**

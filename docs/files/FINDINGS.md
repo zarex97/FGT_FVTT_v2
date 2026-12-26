@@ -30,6 +30,11 @@ wrong, what it does. The user chooses what to fix. A line leaves when its fix la
 - `module/engine/turn-report.mjs` : *"Post it, from the one active GM"* stands over `remainingOnActor`, not over `postTurnEndReport`.
 - `module/engine/board.mjs` over `gateContext`; `module/engine/applier.mjs` over `fireWriteEvent`; `module/engine/intents.mjs` over
   `tallyMode`, `scheduleDelta`, `expend` and `setStage`; many in `module/engine/io.mjs` and `module/engine/fields.mjs`.
+- `module/apps/canvas/token.mjs`, `heldEffects` : its comment stands above `shownLook`.
+- `module/apps/actor-sheet/sheet.mjs`, `#onToggleMode` : its comment stands above `#onSetStance`.
+- `module/apps/ability-editor/editor.mjs`, `#applyPhasePatch`, `#onChange`, `numberOrRaw` : each comment stands above another function.
+- `module/apps/log-viewer.mjs`, the export : the comment says a file in the world's folder; it is a download.
+- `module/apps/ability-editor/editor.mjs`, `#onExportSource` : the comment says `packs/_source/`; `yaml-export.mjs` writes to `packs/_staged`.
 
 ## Who asks, on the socket
 
@@ -43,6 +48,7 @@ wrong, what it does. The user chooses what to fix. A line leaves when its fix la
   and `dice` say "Populated at `setup`" and never are. `gates` and `budgets` are read by nothing.
 - `module/engine/budget.mjs`, `maxima` : reads the setting `budgetMaxima`, which nothing registers, so it is always empty.
 - `module/net/operations.mjs`, `discoverRoll` : requested by nothing. Its test lists it as known dead.
+- `module/apps/setup-wizard.mjs`, `#onChange` : choosing a War type should set the Turns per Round of that War (8 for the Holy Grail War). It does so only when the number sent is not a number, and the field always sends one, so 3 stays. It also compares the War type with the ruleset. Read in the code, not pressed.
 
 ## Built, and called by nothing in `module/`
 
@@ -137,6 +143,8 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 - `module/engine/attack.mjs`, `runPreemption` : Jack's first strike builds its attack by hand. It has no element, no buffs' grants and no
   `defenderFields`, so the one she strikes is offered no reaction ability, and `forcedReaction` and the refused reactions are not asked. The
   mark `isPreemption` it hands to `begin` is dropped there, and nothing reads it.
+- `module/apps/ability-editor/editor.mjs`, `#effectIds` : the check reads the effects in a phase's `rules`, not those in its `effects` list. An entry just added, with no effect chosen, is saved with no word.
+- `module/apps/setup-wizard.mjs`, `#basePreview` : any error while the Home Bases are planned is swallowed there; `#baseError` shows it as the engine wrote it, in English.
 
 ## Names that are shown too early
 
@@ -175,6 +183,11 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
   `module/rules/targeting/resolve.mjs` : every refusal they give.
 - `module/engine/concealment.mjs`, `runDiscoverChecks` : the card *"Discovered. … found …"*. `module/engine/attack-preflight.mjs` : most
   refusals. `module/engine/budget.mjs`, `rows` : the hint on half pips.
+- `module/apps/chat/cards.mjs`, the Command Spell's press : `FGT | Command Spell refused:` and the raw reason, shown to the player.
+- `module/apps/canvas/targeting-layer.mjs`, `reportNothingLegal` : `(+2 more)`.
+- `module/apps/canvas/targeting-hud.mjs`, `module/apps/canvas/target-review.mjs` : `band 2`.
+- `module/apps/actor-sheet/context.mjs`, `rankAmount` : `+1 grade`, `+1 rank`.
+- `module/apps/ability-editor/editor.mjs`, `#phaseContext` : `(unrecognised)`, for the GM.
 
 ## Figures that skip the cloak
 
@@ -190,3 +203,4 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 
 - `module/engine/effect-applier.mjs`, `findImmunity` : an effect that shuts out one kind of debuff is given as the reason by its id,
   `nvDebuffImmune`. `module/engine/skill-use.mjs` : `itemGrant`, `summonPlatform` and `enterDimension` name their row by content id.
+- `module/apps/hud/action-bar.mjs`, a field's End slot refused : prints the field's id and the raw reason, though `nameOfField` is there and the platform's own refusal uses words.

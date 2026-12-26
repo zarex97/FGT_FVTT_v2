@@ -22,5 +22,7 @@ position reads the middle of it until then. The GM's client sends a checksum of 
 - import module/engine/board.mjs, module/engine/war.mjs, module/net/socket.mjs : the board, the Round, the broadcast
 - emit @hook fgt.invalidate : with the words
 - hear @hook updateActor, @hook updateItem, @hook updateToken, @hook createToken, @hook deleteToken : what changed
+- hear @hook createActiveEffect, @hook updateActiveEffect, @hook deleteActiveEffect : an effect came, changed or went
+- hear @hook createItem, @hook deleteItem : an ability came or went
 - hear @hook combatTurnChange, @hook combatRound, @hook canvasReady : a new Turn, Round or scene
 - hear @hook fgt.boardChecksum : the GM's checksum

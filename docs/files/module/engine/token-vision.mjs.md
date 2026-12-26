@@ -22,3 +22,4 @@ changes. At load every placed token is set right. Concealment that comes or goes
 - import module/engine/token-sync.mjs, module/engine/board.mjs : its tokens, and the Unit
 - late-import module/engine/board.mjs : a Caster sees by where it stands
 - hear @hook preCreateToken, @hook updateActor, @hook fgtUnitMoved : when it may change
+- hear @hook createActiveEffect, @hook updateActiveEffect, @hook deleteActiveEffect : an effect changes Detect, or a Unit is Concealed

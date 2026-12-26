@@ -19,5 +19,6 @@ the way are pushed off. When it shrinks it may be asked where. One resize at a t
 ## Connects
 
 - hear @hook preCreateToken, @hook updateActor, @hook updateItem, @hook updateToken : when the size may change
+- hear @hook createActiveEffect, @hook updateActiveEffect, @hook deleteActiveEffect : a stock changes the size and nothing else says so
 - import module/domain/token-place.mjs, module/engine/token-sync.mjs : where a token stands, which there are
 - late-import module/engine/{board,movement-hooks,ask}.mjs, module/rules/movement.mjs : who is in the way, the push, the corner

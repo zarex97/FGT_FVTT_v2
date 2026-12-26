@@ -23,3 +23,4 @@ the engine is ready, and boundaries that waited run.
 - import module/engine/marks.mjs : who sees a Bloodmark when a token moves
 - import module/engine/engine-ready.mjs : says it is done
 - hear @hook updateToken : for the Bloodmarks
+- hear @hook createActiveEffect, @hook deleteActiveEffect : a field's size may follow an effect

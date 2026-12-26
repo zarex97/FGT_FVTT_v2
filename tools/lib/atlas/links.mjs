@@ -108,6 +108,15 @@ function chainOf(node) {
   return before && [...before, node.property.name];
 }
 
+/** The names a loop goes through: `for (const hook of ["a", "b"])`, of a list written there or above in the same file. */
+function loopedNames(name, above, consts) {
+  const loop = above.findLast((n) => n.type === "ForOfStatement" && n.left.declarations?.[0]?.id.name === name);
+  if (!loop) return [];
+  const list = loop.right.type === "Identifier" ? consts.get(loop.right.name) : loop.right;
+  const array = list?.type === "CallExpression" ? list.arguments[0] : list;
+  return array?.type === "ArrayExpression" ? array.elements.map(literal).filter(Boolean) : [];
+}
+
 /** One file's own reading, before the files are held against each other. */
 export function readFile(source, places) {
   const links = [], strings = [], blind = [], serves = [], events = [], globals = [];
@@ -173,7 +182,9 @@ export function readFile(source, places) {
         if (on === "settings" && ["get", "set", "register", "registerMenu"].includes(name) && first === "fgt" && text1(n.arguments[1])) link("setting", `@setting ${text1(n.arguments[1])}`, n.start, name);
         if (name === "request" && /^[a-z]\w+$/.test(first ?? "")) link("ask", `@operation ${first}`, n.start);
         if (name === "getRoute" && /^[a-z]+$/.test(first ?? "")) strings.push({ text: `/${first}`, start: n.start });
-        if (first && on === "Hooks" && ["on", "once", "call", "callAll"].includes(name)) events.push({ kind: name.startsWith("call") ? "emit" : "hear", to: `@hook ${first}`, start: n.start });
+        if (on === "Hooks" && ["on", "once", "call", "callAll"].includes(name)) {
+          for (const hook of first ? [first] : loopedNames(n.arguments[0]?.name, above, consts)) events.push({ kind: name.startsWith("call") ? "emit" : "hear", to: `@hook ${hook}`, start: n.start });
+        }
         else if (first && ["emit", "dispatch", "on", "once"].includes(name) && !COMMON.has(first)) events.push({ kind: ["emit", "dispatch"].includes(name) ? "emit" : "hear", to: `@event ${first}`, start: n.start });
         if (BLIND.has(name) && !(name === "exec" && n.callee.type === "MemberExpression") || n.type === "NewExpression" && name === "Worker") blind.push({ call: name, start: n.start, end: n.end });
       }

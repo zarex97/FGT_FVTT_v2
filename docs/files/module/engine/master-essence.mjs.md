@@ -20,5 +20,6 @@ cut and written. The owners are told in a whisper. It also lists the Essences fo
 ## Connects
 
 - hear @hook updateActor : a Contract changes, a Master falls
+- hear @hook createItem, @hook deleteItem : an Essence came or went
 - import module/rules/master-essence.mjs, module/engine/board.mjs, module/engine/war.mjs : limits, the Master, the War's GM and mode
 - late-import module/engine/public-identity.mjs, module/engine/board.mjs : names

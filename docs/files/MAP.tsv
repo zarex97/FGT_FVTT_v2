@@ -1534,55 +1534,55 @@ F	fonts/cinzel-latin-ext-700-normal.woff2	system	0	0dc1223538c731bd	-	-
 F	fonts/cinzel-latin-ext-800-normal.woff2	system	0	6ec952a839edaadb	-	-
 F	jsconfig.json	system	14	434bd61aab49dc05	-	-
 F	lang/en.json	system	2564	3c59a4970c70b598	-	-
-F	module/apps/ability-editor/editor.mjs	system	1195	681925e4f16a1254	-	-
-F	module/apps/ability-editor/index.mjs	system	10	771b636266d7d7cc	-	-
-F	module/apps/ability-editor/predicate-builder.mjs	system	296	2dfe98dc92b22b63	-	-
-F	module/apps/ability-editor/present.mjs	system	298	b23b611804e84ef7	-	-
-F	module/apps/actor-purge.mjs	system	388	1076c347b51e959d	-	-
-F	module/apps/actor-sheet/context.mjs	system	1023	233d3c52c3b0ea29	-	-
-F	module/apps/actor-sheet/fit.mjs	system	56	7347f9cb31dbd27d	-	-
-F	module/apps/actor-sheet/present.mjs	system	513	408dccdd75cae4ab	-	-
-F	module/apps/actor-sheet/sheet.mjs	system	918	3582d186ff166f8a	-	-
-F	module/apps/canvas/decoy.mjs	system	28	eba44289ef4662d9	-	-
-F	module/apps/canvas/overlay-layer.mjs	system	454	8f7096ac112c51b2	-	-
-F	module/apps/canvas/rival-hand.mjs	system	60	5b2274592d686852	-	-
-F	module/apps/canvas/seen-here.mjs	system	52	d3bd2690d6e8433f	-	-
-F	module/apps/canvas/session-keys.mjs	system	26	0c2fb9710a45e403	-	-
-F	module/apps/canvas/target-region.mjs	system	120	420f63c4fcd6a923	-	-
-F	module/apps/canvas/target-review.mjs	system	220	50bd6581e6266dc8	-	-
-F	module/apps/canvas/targeting-hud.mjs	system	201	c34512ae7a536af1	-	-
-F	module/apps/canvas/targeting-layer.mjs	system	911	b495fc327ad49856	-	-
-F	module/apps/canvas/token.mjs	system	511	9d8d653b0e5d2043	-	-
-F	module/apps/chat/cards.mjs	system	1051	88a03eba7edff363	-	-
-F	module/apps/chat/cut-in.mjs	system	80	91b5aa37d6deaed2	-	-
-F	module/apps/chat/surface.mjs	system	99	fc2f9929acfcf653	-	-
-F	module/apps/choice-dialog.mjs	system	196	6d21001ffb3413b2	-	-
-F	module/apps/combat/tracker.mjs	system	160	2b362df31137659b	-	-
-F	module/apps/contract-dialog.mjs	system	99	690f85bb6d53079c	-	-
-F	module/apps/copy-dialog.mjs	system	220	701a1c123295aca2	-	-
-F	module/apps/enrich.mjs	system	82	5312a2e2967c8df2	-	-
-F	module/apps/faction-config.mjs	system	147	3c3ea549f9c836f0	-	-
-F	module/apps/hud/action-bar.mjs	system	1230	101396873323d4c6	-	-
-F	module/apps/hud/pending-panel.mjs	system	239	fc9f6ff912aa42fb	-	-
-F	module/apps/hud/pending-present.mjs	system	103	ed00054e29c25390	-	-
-F	module/apps/hud/present.mjs	system	225	7ce8a9a72ed1f901	-	-
-F	module/apps/hud/turn-line.mjs	system	53	323bf6d2a79bfaaa	-	-
-F	module/apps/hud/turn-panel.mjs	system	280	700c7f0e49e57d06	-	-
-F	module/apps/image-edit.mjs	system	36	280d7307d50df33c	-	-
-F	module/apps/index.mjs	system	99	cc7a3e544790a276	-	-
-F	module/apps/intel-window.mjs	system	375	05f6d2a124a79421	-	-
-F	module/apps/log-viewer.mjs	system	196	b762d179c73afac0	-	-
-F	module/apps/ornament.mjs	system	81	4b4ba2f78ed5bcfb	-	-
-F	module/apps/prompt.mjs	system	194	485d39ec019460bd	-	-
-F	module/apps/setup-wizard.mjs	system	640	0363bf1b6bf95d67	-	-
-F	module/apps/sheet-choice.mjs	system	48	46aced3ee7b370f9	-	-
-F	module/apps/summon-dialog.mjs	system	235	fa0b0b4f89cfd17f	-	-
-F	module/apps/summon-entry.mjs	system	172	342b8628c8874524	-	-
-F	module/apps/summon-present.mjs	system	125	97f2e6884eba064c	-	-
-F	module/apps/tier-dialog.mjs	system	68	0a1cf65168cc0192	-	-
-F	module/apps/ui-style.mjs	system	148	7e9332c1e6477baa	-	-
-F	module/apps/war-rules.mjs	system	166	e9bbbf4f09245635	-	-
-F	module/apps/yaml-export.mjs	system	129	3d05bb45fb63aa7b	-	-
+F	module/apps/ability-editor/editor.mjs	system	1195	681925e4f16a1254	module/apps/ability-editor/editor.mjs.md	The window where a GM writes an ability: what it is, its limits, its aim, its phases, its rule elements.
+F	module/apps/ability-editor/index.mjs	system	10	771b636266d7d7cc	module/apps/ability-editor/index.mjs.md	The door of the ability editor's folder.
+F	module/apps/ability-editor/predicate-builder.mjs	system	296	2dfe98dc92b22b63	module/apps/ability-editor/predicate-builder.mjs.md	Turns a condition into rows of lists to choose from, and back again unchanged.
+F	module/apps/ability-editor/present.mjs	system	298	b23b611804e84ef7	module/apps/ability-editor/present.mjs.md	What the ability editor shows, from a draft: its rail of sections and a row for each field.
+F	module/apps/actor-purge.mjs	system	388	1076c347b51e959d	module/apps/actor-purge.mjs.md	The window that deletes actors together with their tokens and with what other actors remember of them.
+F	module/apps/actor-sheet/context.mjs	system	1023	233d3c52c3b0ea29	module/apps/actor-sheet/context.mjs.md	Gathers what each part of the sheet shows, from the documents, the board and the War.
+F	module/apps/actor-sheet/fit.mjs	system	56	7347f9cb31dbd27d	module/apps/actor-sheet/fit.mjs.md	Works out how large a sheet must open to show all it holds.
+F	module/apps/actor-sheet/present.mjs	system	513	408dccdd75cae4ab	module/apps/actor-sheet/present.mjs.md	The arithmetic of the sheet, shared with the action bar: bars, Ranks, clocks, refusals, costs, effects as rows.
+F	module/apps/actor-sheet/sheet.mjs	system	918	3582d186ff166f8a	module/apps/actor-sheet/sheet.mjs.md	The sheet of every Unit, and the one client path to use an ability: declare an attack, use a Skill, switch a Mode.
+F	module/apps/canvas/decoy.mjs	system	28	eba44289ef4662d9	module/apps/canvas/decoy.mjs.md	A Tile that may be the stand-in body of a ghost, and is then shown to those it deceives only.
+F	module/apps/canvas/overlay-layer.mjs	system	454	8f7096ac112c51b2	module/apps/canvas/overlay-layer.mjs.md	Draws on the board what one should know before choosing: the ZON, an enemy's reach, a guarded Master, the Grail.
+F	module/apps/canvas/rival-hand.mjs	system	60	5b2274592d686852	module/apps/canvas/rival-hand.mjs.md	Hides a rival's cursor, ruler, pings, targets and planned moves in a War with closed information.
+F	module/apps/canvas/seen-here.mjs	system	52	d3bd2690d6e8433f	module/apps/canvas/seen-here.mjs.md	Says whether this screen shows a Unit, so that aiming does not give away one that is hidden.
+F	module/apps/canvas/session-keys.mjs	system	26	0c2fb9710a45e403	module/apps/canvas/session-keys.mjs.md	Takes a key press for an aiming session, so that Foundry does not act on it too.
+F	module/apps/canvas/target-region.mjs	system	120	420f63c4fcd6a923	module/apps/canvas/target-region.mjs.md	Puts the area somebody aims at on the scene as a Region while they decide, and takes it away.
+F	module/apps/canvas/target-review.mjs	system	220	50bd6581e6266dc8	module/apps/canvas/target-review.mjs.md	The last window before an attack is declared: who is hit, and who is not and why.
+F	module/apps/canvas/targeting-hud.mjs	system	201	c34512ae7a536af1	module/apps/canvas/targeting-hud.mjs.md	The small panel beside the pointer while one aims: who is hit, for how much, and why not.
+F	module/apps/canvas/targeting-layer.mjs	system	911	b495fc327ad49856	module/apps/canvas/targeting-layer.mjs.md	Aiming on the board. It draws what the rules answer and gives back the choice; it decides nothing.
+F	module/apps/canvas/token.mjs	system	511	9d8d653b0e5d2043	module/apps/canvas/token.mjs.md	The token on the board: who sees it, whose face and name it shows, its side's colour, where it looks.
+F	module/apps/chat/cards.mjs	system	1051	88a03eba7edff363	module/apps/chat/cards.mjs.md	The attack's card in the chat: it is made, drawn again for each reader, and its buttons are answered.
+F	module/apps/chat/cut-in.mjs	system	80	91b5aa37d6deaed2	module/apps/chat/cut-in.mjs.md	The red band with a Noble Phantasm's name that sweeps over the board as it is declared.
+F	module/apps/chat/surface.mjs	system	99	fc2f9929acfcf653	module/apps/chat/surface.mjs.md	Marks a message as one of the system's cards, and says whose card it is to the reader.
+F	module/apps/choice-dialog.mjs	system	196	6d21001ffb3413b2	module/apps/choice-dialog.mjs.md	A window to pick some things out of a list.
+F	module/apps/combat/tracker.mjs	system	160	2b362df31137659b	module/apps/combat/tracker.mjs.md	Foundry's combat tracker, with sides in it and not tokens.
+F	module/apps/contract-dialog.mjs	system	99	690f85bb6d53079c	module/apps/contract-dialog.mjs.md	A window of the Servants on the board and what a Contract with each would take.
+F	module/apps/copy-dialog.mjs	system	220	701a1c123295aca2	module/apps/copy-dialog.mjs.md	The window where the GM chooses which Skills a copier may pick from.
+F	module/apps/enrich.mjs	system	82	5312a2e2967c8df2	module/apps/enrich.mjs.md	Turns written text into text with links, and lists an effect's facts for its sheet.
+F	module/apps/faction-config.mjs	system	147	3c3ea549f9c836f0	module/apps/faction-config.mjs.md	The window where a GM edits the sides of a War: names, colours, players and alliances.
+F	module/apps/hud/action-bar.mjs	system	1230	101396873323d4c6	module/apps/hud/action-bar.mjs.md	The bar under the board: the selected Unit's face, bars, effects, and a slot for all it can do.
+F	module/apps/hud/pending-panel.mjs	system	239	fc9f6ff912aa42fb	module/apps/hud/pending-panel.mjs.md	The list of what the game waits for, with a clock on each line.
+F	module/apps/hud/pending-present.mjs	system	103	ed00054e29c25390	module/apps/hud/pending-present.mjs.md	Which open questions a viewer sees in the list of waiting decisions, the soonest first.
+F	module/apps/hud/present.mjs	system	225	7ce8a9a72ed1f901	module/apps/hud/present.mjs.md	What the action bar shows for a Unit, from plain facts.
+F	module/apps/hud/turn-line.mjs	system	53	323bf6d2a79bfaaa	module/apps/hud/turn-line.mjs.md	A line that says whose Turn it is when no Unit is selected, and a notice when it becomes one's own.
+F	module/apps/hud/turn-panel.mjs	system	280	700c7f0e49e57d06	module/apps/hud/turn-panel.mjs.md	The right side of the action bar: whose Turn it is, what each Unit has left, what stops the Turn from ending, Delay.
+F	module/apps/image-edit.mjs	system	36	280d7307d50df33c	module/apps/image-edit.mjs.md	Lets one click a picture on a sheet and choose another.
+F	module/apps/index.mjs	system	99	cc7a3e544790a276	module/apps/index.mjs.md	Tells Foundry which sheet opens which document.
+F	module/apps/intel-window.mjs	system	375	05f6d2a124a79421	module/apps/intel-window.mjs.md	The Intel window: what a side knows of each Servant and Master that is not its own, and what it can buy.
+F	module/apps/log-viewer.mjs	system	196	b762d179c73afac0	module/apps/log-viewer.mjs.md	The window of the War's log: filters, an export, and a note that the GM changed something.
+F	module/apps/ornament.mjs	system	81	4b4ba2f78ed5bcfb	module/apps/ornament.mjs.md	Draws the summoning circle, the one ornament of the system.
+F	module/apps/prompt.mjs	system	194	485d39ec019460bd	module/apps/prompt.mjs.md	Shows a question that some client asked of this user, and gives back the answer.
+F	module/apps/setup-wizard.mjs	system	640	0363bf1b6bf95d67	module/apps/setup-wizard.mjs.md	The window that builds a War: its rules, its sides, who fills each class, the rolls, the board, and one last look.
+F	module/apps/sheet-choice.mjs	system	48	46aced3ee7b370f9	module/apps/sheet-choice.mjs.md	Which sheet an Item opens in: the editor or the one to read.
+F	module/apps/summon-dialog.mjs	system	235	fa0b0b4f89cfd17f	module/apps/summon-dialog.mjs.md	The window that summons a Servant: choose, roll, roll a line again, confirm.
+F	module/apps/summon-entry.mjs	system	172	342b8628c8874524	module/apps/summon-entry.mjs.md	Puts the GM's buttons on the list of Actors: Summon, the log, the War's setup, Clean up.
+F	module/apps/summon-present.mjs	system	125	97f2e6884eba064c	module/apps/summon-present.mjs.md	How a line of a summon's setup is shown, for the summon window and the War's setup alike.
+F	module/apps/tier-dialog.mjs	system	68	0a1cf65168cc0192	module/apps/tier-dialog.mjs.md	Asks at which Rank an ability is used, such as Gate of Babylon.
+F	module/apps/ui-style.mjs	system	148	7e9332c1e6477baa	module/apps/ui-style.mjs.md	The look of the interface: Nocturne, or the older Classic.
+F	module/apps/war-rules.mjs	system	166	e9bbbf4f09245635	module/apps/war-rules.mjs.md	The window of a War's rules, and the same window for the defaults of new Wars.
+F	module/apps/yaml-export.mjs	system	129	3d05bb45fb63aa7b	module/apps/yaml-export.mjs.md	Writes an ability made in the editor back as a source file for the packs.
 F	module/config.mjs	system	42	d869d3a78856f77d	module/config.mjs.md	`CONFIG.FGT`: the public surface a module may change: ranks, Classes, tables, budgets, gates, rule elements.
 F	module/content/authored-fields.mjs	system	264	89762e637cb3706a	module/content/authored-fields.mjs.md	Which fields of a document belong to the pack and which to the world, so that a content update never resets a match.
 F	module/data/actor/_shared.mjs	system	622	d778129a04cbf624	module/data/actor/_shared.mjs.md	The fields that several kinds of Unit have in common.
@@ -3392,7 +3392,7 @@ F	tools/fgt-eval.mjs	system	35	cc52a934c6c8119f	-	-
 F	tools/fgt-reload.mjs	system	59	134b2291dbf0cddd	-	-
 F	tools/fgt-world.mjs	system	524	41c9bc5c1209960c	-	-
 F	tools/lib/atlas/docs.mjs	system	145	39c11c7674f5d565	-	-
-F	tools/lib/atlas/links.mjs	system	271	696ae07d3cf6e14e	-	-
+F	tools/lib/atlas/links.mjs	system	282	9881bbb7102f6188	-	-
 F	tools/lib/atlas/repo.mjs	system	10	e965ee3dee058db0	-	-
 F	tools/lib/atlas/source.mjs	system	152	0630d4d93dd1b480	-	-
 F	tools/lib/capabilities.mjs	system	644	3d47a3df558b7a4c	-	-
@@ -3672,9 +3672,14 @@ L	module/apps/chat/cards.mjs	flag	@flag names	82,463	getFlag
 L	module/apps/chat/cards.mjs	flag	@flag np	656	getFlag
 L	module/apps/chat/cards.mjs	flag	@flag process	360,438,697	getFlag
 L	module/apps/chat/cards.mjs	flag	@flag result	84,445,465	getFlag
+L	module/apps/chat/cards.mjs	hear	@hook createActor	680	-
 L	module/apps/chat/cards.mjs	hear	@hook createChatMessage	655	-
+L	module/apps/chat/cards.mjs	hear	@hook createItem	680	-
+L	module/apps/chat/cards.mjs	hear	@hook deleteActor	680	-
+L	module/apps/chat/cards.mjs	hear	@hook deleteItem	680	-
 L	module/apps/chat/cards.mjs	hear	@hook renderChatMessageHTML	664	-
 L	module/apps/chat/cards.mjs	hear	@hook updateActor	681	-
+L	module/apps/chat/cards.mjs	hear	@hook updateItem	680	-
 L	module/apps/chat/cards.mjs	import	module/apps/chat/cut-in.mjs	27	playNoblePhantasmCutIn
 L	module/apps/chat/cards.mjs	import	module/apps/chat/surface.mjs	26	markSystemCard viewerRole unseenCard
 L	module/apps/chat/cards.mjs	import	module/apps/hud/action-bar.mjs	23	ActionBar
@@ -3745,7 +3750,21 @@ L	module/apps/hud/action-bar.mjs	ask	@operation deactivateField	617	-
 L	module/apps/hud/action-bar.mjs	ask	@operation deactivatePlatform	1096	-
 L	module/apps/hud/action-bar.mjs	ask	@operation declareCounter	672	-
 L	module/apps/hud/action-bar.mjs	flag	@flag pins	484,878,883	getFlag setFlag
+L	module/apps/hud/action-bar.mjs	hear	@hook controlToken	198	-
+L	module/apps/hud/action-bar.mjs	hear	@hook createActiveEffect	198	-
+L	module/apps/hud/action-bar.mjs	hear	@hook createItem	198	-
+L	module/apps/hud/action-bar.mjs	hear	@hook createToken	198	-
+L	module/apps/hud/action-bar.mjs	hear	@hook deleteActiveEffect	198	-
+L	module/apps/hud/action-bar.mjs	hear	@hook deleteItem	198	-
+L	module/apps/hud/action-bar.mjs	hear	@hook deleteToken	198	-
+L	module/apps/hud/action-bar.mjs	hear	@hook fgtBudgetChanged	198	-
+L	module/apps/hud/action-bar.mjs	hear	@hook fgtFieldChanged	198	-
 L	module/apps/hud/action-bar.mjs	hear	@hook fgtOfferReshape	205	-
+L	module/apps/hud/action-bar.mjs	hear	@hook updateActiveEffect	198	-
+L	module/apps/hud/action-bar.mjs	hear	@hook updateActor	198	-
+L	module/apps/hud/action-bar.mjs	hear	@hook updateCombat	198	-
+L	module/apps/hud/action-bar.mjs	hear	@hook updateItem	198	-
+L	module/apps/hud/action-bar.mjs	hear	@hook updateToken	198	-
 L	module/apps/hud/action-bar.mjs	import	module/apps/actor-sheet/present.mjs	16,28	ticksLabel abilityCost abilityState abilityNamesOf resourceBar groupEffects remainingTurns
 L	module/apps/hud/action-bar.mjs	import	module/apps/hud/present.mjs	15	rowsFor slotFor portraitBlock modeSlotVerdict slideClearOf
 L	module/apps/hud/action-bar.mjs	import	module/apps/hud/turn-line.mjs	42	paintTurnLine announceTurn
@@ -4629,9 +4648,14 @@ L	module/engine/invalidation-hooks.mjs	emit	@hook fgt.invalidate	59	-
 L	module/engine/invalidation-hooks.mjs	hear	@hook canvasReady	125	-
 L	module/engine/invalidation-hooks.mjs	hear	@hook combatRound	143	-
 L	module/engine/invalidation-hooks.mjs	hear	@hook combatTurnChange	124	-
+L	module/engine/invalidation-hooks.mjs	hear	@hook createActiveEffect	72	-
+L	module/engine/invalidation-hooks.mjs	hear	@hook createItem	86	-
 L	module/engine/invalidation-hooks.mjs	hear	@hook createToken	122	-
+L	module/engine/invalidation-hooks.mjs	hear	@hook deleteActiveEffect	72	-
+L	module/engine/invalidation-hooks.mjs	hear	@hook deleteItem	86	-
 L	module/engine/invalidation-hooks.mjs	hear	@hook deleteToken	121	-
 L	module/engine/invalidation-hooks.mjs	hear	@hook fgt.boardChecksum	152	-
+L	module/engine/invalidation-hooks.mjs	hear	@hook updateActiveEffect	72	-
 L	module/engine/invalidation-hooks.mjs	hear	@hook updateActor	67	-
 L	module/engine/invalidation-hooks.mjs	hear	@hook updateItem	94	-
 L	module/engine/invalidation-hooks.mjs	hear	@hook updateToken	104	-
@@ -4737,6 +4761,8 @@ L	module/engine/legion.mjs	use	@foundry foundry.utils.escapeHTML	496	-
 L	module/engine/level-exit.mjs	hear	@hook canvasReady	43	-
 L	module/engine/level-exit.mjs	hear	@hook controlToken	44	-
 L	module/engine/level-exit.mjs	hear	@hook deleteLevel	48	-
+L	module/engine/listeners.mjs	hear	@hook createActiveEffect	59	-
+L	module/engine/listeners.mjs	hear	@hook deleteActiveEffect	59	-
 L	module/engine/listeners.mjs	hear	@hook updateToken	72	-
 L	module/engine/listeners.mjs	import	module/engine/aura-grants.mjs	31	AuraGrants
 L	module/engine/listeners.mjs	import	module/engine/concealment.mjs	40	attachConcealment
@@ -4778,6 +4804,8 @@ L	module/engine/marks.mjs	import	module/engine/war.mjs	26	currentWar
 L	module/engine/marks.mjs	import	module/rules/bloodmarks.mjs	20	completedSquare
 L	module/engine/marks.mjs	late-import	module/net/socket.mjs	62	-
 L	module/engine/marks.mjs	say	lang/en.json	148	-
+L	module/engine/master-essence.mjs	hear	@hook createItem	193	-
+L	module/engine/master-essence.mjs	hear	@hook deleteItem	193	-
 L	module/engine/master-essence.mjs	hear	@hook updateActor	186	-
 L	module/engine/master-essence.mjs	import	module/engine/board.mjs	26	unitActor
 L	module/engine/master-essence.mjs	import	module/engine/war.mjs	27	warRule isWarGM warOfUnit
@@ -5253,7 +5281,10 @@ L	module/engine/terrain.mjs	import	module/domain/tick.mjs	26	parseTick resolveTi
 L	module/engine/terrain.mjs	import	module/engine/board.mjs	29	currentBoard unitActor
 L	module/engine/terrain.mjs	import	module/engine/war.mjs	30	warRule currentWar isWarGM warOfUnit
 L	module/engine/terrain.mjs	import	module/rules/terrain.mjs	28	leftTerrainEffects
+L	module/engine/token-footprint.mjs	hear	@hook createActiveEffect	54	-
+L	module/engine/token-footprint.mjs	hear	@hook deleteActiveEffect	54	-
 L	module/engine/token-footprint.mjs	hear	@hook preCreateToken	39	-
+L	module/engine/token-footprint.mjs	hear	@hook updateActiveEffect	54	-
 L	module/engine/token-footprint.mjs	hear	@hook updateActor	41	-
 L	module/engine/token-footprint.mjs	hear	@hook updateItem	63	-
 L	module/engine/token-footprint.mjs	hear	@hook updateToken	79	-
@@ -5268,8 +5299,11 @@ L	module/engine/token-image.mjs	hear	@hook updateActor	47	-
 L	module/engine/token-image.mjs	import	module/engine/public-identity.mjs	34	publicImageOf
 L	module/engine/token-image.mjs	import	module/engine/token-sync.mjs	31	placedTokensOf
 L	module/engine/token-rotation.mjs	hear	@hook preCreateToken	39	-
+L	module/engine/token-vision.mjs	hear	@hook createActiveEffect	70,84	-
+L	module/engine/token-vision.mjs	hear	@hook deleteActiveEffect	70,84	-
 L	module/engine/token-vision.mjs	hear	@hook fgtUnitMoved	58	-
 L	module/engine/token-vision.mjs	hear	@hook preCreateToken	49	-
+L	module/engine/token-vision.mjs	hear	@hook updateActiveEffect	84	-
 L	module/engine/token-vision.mjs	hear	@hook updateActor	51	-
 L	module/engine/token-vision.mjs	import	module/engine/board.mjs	35	unitActor
 L	module/engine/token-vision.mjs	import	module/engine/token-sync.mjs	31	placedTokensOf
@@ -5362,7 +5396,8 @@ L	module/engine/weak-point.mjs	say	lang/en.json	95,110,113,125,126,167,168,173,1
 L	module/engine/weak-point.mjs	type	module/engine/intents.mjs	345	-
 L	module/fgt.mjs	get-global	@global browser:fgt	390	-
 L	module/fgt.mjs	hear	@hook canvasReady	293,389	-
-L	module/fgt.mjs	hear	@hook createLevel	324	said
+L	module/fgt.mjs	hear	@hook createLevel	325	-
+L	module/fgt.mjs	hear	@hook deleteLevel	325	-
 L	module/fgt.mjs	hear	@hook init	71	-
 L	module/fgt.mjs	hear	@hook ready	269	-
 L	module/fgt.mjs	hear	@hook setup	161	-
@@ -9437,7 +9472,7 @@ L	tools/fgt-world.mjs	import	tools/lib/foundry-host.mjs	47	HOST serverStatus sta
 L	tools/lib/atlas/docs.mjs	path	tools/atlas.mjs	108	-
 L	tools/lib/atlas/links.mjs	import	tools/lib/atlas/repo.mjs	6	OPEN_HOOKS SERVED
 L	tools/lib/atlas/links.mjs	import	tools/lib/atlas/source.mjs	7	visit
-L	tools/lib/atlas/links.mjs	path	lang/en.json	209,235	-
+L	tools/lib/atlas/links.mjs	path	lang/en.json	220,246	-
 L	tools/lib/atlas/source.mjs	import	@npm acorn	4	parse
 L	tools/lib/capabilities.mjs	import	module/content/authored-fields.mjs	26	AUTHORED_ACTOR_KEYS AUTHORED_ITEM_KEYS
 L	tools/lib/capabilities.mjs	import	module/engine/scheduler.mjs	27	ACTION_KINDS
