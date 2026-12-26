@@ -27,6 +27,7 @@ wrong, what it does. The user chooses what to fix. A line leaves when its fix la
   `module/rules/ability-use.mjs` (`windowUseKind`, `effectSpecsOf`), `module/rules/options.mjs` (`rollOptionsFor`),
   `module/rules/costs.mjs` (`canUseAbility`, `cannotPay`).
 - `module/rules/snapshot.mjs` and `module/rules/elements.mjs` : about ten comments each stand one function too early.
+- `module/engine/turn-report.mjs` : *"Post it, from the one active GM"* stands over `remainingOnActor`, not over `postTurnEndReport`.
 
 ## Who asks, on the socket
 
@@ -117,6 +118,8 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
   actor of its own, it reads the world's copy: a name or a reveal changed on the token is not seen.
 - `module/engine/optional-costs.mjs`, `spend`, and `module/engine/follow-up.mjs` : a card the whole table reads prints the
   ability's real name (`spec.source`), where every other line asks `shownAbility`. A concealed Servant is known by it.
+- `module/engine/weak-point.mjs`, `offerWeakPoint` and `resolveWeakPoint` : the Heel's window and its roll's line name both Units by
+  their own names. The object's window next to it asks `shownName`, and says why.
 
 ## Two GMs at once
 
@@ -127,9 +130,18 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
   actors, begun without a reload, would not fire their first sighting again.
 - `module/engine/modes.mjs`, `reconcileForcedModes` : asks `game.user.isGM` too, so a Mode that is forced on is said twice.
   And a change that comes while it runs is not looked at again, as the check-then-act lesson asks.
+- `module/engine/concealment.mjs`, `teaching.mjs`, `opening-choice.mjs` and `feigned-defeat.mjs` : their listeners ask `game.user.isGM`,
+  not `isWarGM`, so with two GMs here each does the work.
 
 ## Words written in the code, not in `lang/`
 
 - `module/engine/optional-costs.mjs` : *"… spends 1 × …"* and *"… available"*. `module/engine/modes.mjs`, `announce` :
   *"… activated on … — a compulsion"*. `module/rules/budget.mjs`, `module/rules/movement.mjs` and
   `module/rules/targeting/resolve.mjs` : every refusal they give.
+- `module/engine/concealment.mjs`, `runDiscoverChecks` : the card *"Discovered. … found …"*. `module/engine/attack-preflight.mjs` : most
+  refusals. `module/engine/budget.mjs`, `rows` : the hint on half pips.
+
+## Figures that skip the cloak
+
+- `module/engine/turn-report.mjs`, `endingLines`, and `module/engine/transform.mjs`, `leaveForm` : print Health as numbers. The other
+  Health rows of the same report go through `cloakMark`.
