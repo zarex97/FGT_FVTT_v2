@@ -25,7 +25,6 @@ package.json
 packs/**
 styles/**
 system.json
-templates/**
 test/**
 tools/**
 vitest.config.mjs

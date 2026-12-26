@@ -2820,42 +2820,42 @@ F	styles/src/classic/_tokens.scss	system	95	9bbcbd1d2744ec45	-	-
 F	styles/src/classic/fgt.scss	system	23	348af553c6ab32f2	-	-
 F	styles/src/fgt.scss	system	17	a885fb1a8327208d	-	-
 F	system.json	system	142	478a4c05f946dde4	-	-
-F	templates/actor/abilities.hbs	system	37	7e5baee32e947946	-	-
-F	templates/actor/ability-card.hbs	system	138	ff650320f0cb5007	-	-
-F	templates/actor/details.hbs	system	170	6fd8de0b95eb5cad	-	-
-F	templates/actor/effect-row.hbs	system	69	f834490d55af7fd8	-	-
-F	templates/actor/effects.hbs	system	81	b19446da7a472659	-	-
-F	templates/actor/header.hbs	system	127	c72caec66cfcb133	-	-
-F	templates/actor/nav.hbs	system	27	58e199550bd8c75b	-	-
-F	templates/actor/overview.hbs	system	471	20533a52b421dbe5	-	-
-F	templates/apps/ability-editor-field.hbs	system	71	9f4a717c2cd206e0	-	-
-F	templates/apps/ability-editor.hbs	system	383	1d4841577eb99012	-	-
-F	templates/apps/actor-purge.hbs	system	118	7f6206d595650065	-	-
-F	templates/apps/choice-dialog.hbs	system	32	27c482cbe0848ab1	-	-
-F	templates/apps/contract-dialog.hbs	system	29	f04d6c55e40201b8	-	-
-F	templates/apps/copy-dialog.hbs	system	41	40ce65dd73737a14	-	-
-F	templates/apps/faction-config.hbs	system	72	f1fd93aa9eafb34b	-	-
-F	templates/apps/intel.hbs	system	88	75b9b52090998630	-	-
-F	templates/apps/log-viewer.hbs	system	100	7d241dfaf805b3f6	-	-
-F	templates/apps/predicate-builder.hbs	system	80	7b623a56ad79eb5a	-	-
-F	templates/apps/setup-wizard-board.hbs	system	43	9192b0c01e844376	-	-
-F	templates/apps/setup-wizard-confirm.hbs	system	25	300dbc0acaa05a56	-	-
-F	templates/apps/setup-wizard-containers.hbs	system	60	6fb7b95b57f9d0d2	-	-
-F	templates/apps/setup-wizard-factions.hbs	system	33	46aea04ae9305549	-	-
-F	templates/apps/setup-wizard-nav.hbs	system	17	ea64f9c47ba61715	-	-
-F	templates/apps/setup-wizard-servants.hbs	system	70	ee2bc0a09ede2565	-	-
-F	templates/apps/setup-wizard-war.hbs	system	73	3f837f7fce4b20af	-	-
-F	templates/apps/summon-dialog.hbs	system	106	79bbad1d035683bf	-	-
-F	templates/apps/war-rule-fields.hbs	system	24	133bca7122f2cd9e	-	-
-F	templates/apps/war-rules.hbs	system	13	68fbde70ea6ae16a	-	-
-F	templates/chat/attack.hbs	system	230	6a1f23367a974709	-	-
-F	templates/chat/skill.hbs	system	39	d6983fc6ca1522f5	-	-
-F	templates/classic/chat/attack.hbs	system	212	d2c86343fdbbe988	-	-
-F	templates/classic/hud/action-bar.hbs	system	82	017773ec62967a0c	-	-
-F	templates/hud/action-bar.hbs	system	119	bc7d0756b97d2164	-	-
-F	templates/hud/pending-panel.hbs	system	43	8a9625781f754d82	-	-
-F	templates/hud/turn.hbs	system	104	b4950524717249fe	-	-
-F	templates/item/ability.hbs	system	58	6dc9893f54ed2bf5	-	-
+F	templates/actor/abilities.hbs	system	37	7e5baee32e947946	templates/actor/abilities.hbs.md	The second tab: class skills, personal skills and Noble Phantasms, one card each.
+F	templates/actor/ability-card.hbs	system	138	ff650320f0cb5007	templates/actor/ability-card.hbs.md	One ability on the sheet: its picture, name, Rank, button, state, cost and text.
+F	templates/actor/details.hbs	system	170	6fd8de0b95eb5cad	templates/actor/details.hbs.md	The last tab: who the Unit is, its texts, its items, and the raw record of its Turn.
+F	templates/actor/effect-row.hbs	system	69	f834490d55af7fd8	templates/actor/effect-row.hbs.md	One effect on a Unit: picture, name, strength, who gave it, how long it lasts.
+F	templates/actor/effects.hbs	system	81	b19446da7a472659	templates/actor/effects.hbs.md	The third tab: buffs, debuffs, states, immunities, auras, and what changes this Unit's figures.
+F	templates/actor/header.hbs	system	127	c72caec66cfcb133	templates/actor/header.hbs.md	The head of a Unit's sheet: portrait, name, side, states, and the three bars.
+F	templates/actor/nav.hbs	system	27	58e199550bd8c75b	templates/actor/nav.hbs.md	The row of four tabs of a Unit's sheet.
+F	templates/actor/overview.hbs	system	471	20533a52b421dbe5	templates/actor/overview.hbs.md	The first tab of a sheet: what this Unit can do now, and what stops it.
+F	templates/apps/ability-editor-field.hbs	system	71	9f4a717c2cd206e0	templates/apps/ability-editor-field.hbs.md	One field of the ability editor, drawn by its type.
+F	templates/apps/ability-editor.hbs	system	383	1d4841577eb99012	templates/apps/ability-editor.hbs.md	The page of the ability editor: a rail of sections, the sections, what is wrong, and Save.
+F	templates/apps/actor-purge.hbs	system	118	7f6206d595650065	templates/apps/actor-purge.hbs.md	The page to delete actors or their tokens.
+F	templates/apps/choice-dialog.hbs	system	32	27c482cbe0848ab1	templates/apps/choice-dialog.hbs.md	A list to pick from, with how many are still to pick.
+F	templates/apps/contract-dialog.hbs	system	29	f04d6c55e40201b8	templates/apps/contract-dialog.hbs.md	The list of Servants one could make a Contract with.
+F	templates/apps/copy-dialog.hbs	system	41	40ce65dd73737a14	templates/apps/copy-dialog.hbs.md	The GM's list of Skills to offer to a copier.
+F	templates/apps/faction-config.hbs	system	72	f1fd93aa9eafb34b	templates/apps/faction-config.hbs.md	The editor of a War's sides.
+F	templates/apps/intel.hbs	system	88	75b9b52090998630	templates/apps/intel.hbs.md	The page of the Intel window: the Units on the left, one Dossier on the right.
+F	templates/apps/log-viewer.hbs	system	100	7d241dfaf805b3f6	templates/apps/log-viewer.hbs.md	The page of the War's log.
+F	templates/apps/predicate-builder.hbs	system	80	7b623a56ad79eb5a	templates/apps/predicate-builder.hbs.md	One row of a condition: a term, a group, a comparison, or raw JSON.
+F	templates/apps/setup-wizard-board.hbs	system	43	9192b0c01e844376	templates/apps/setup-wizard-board.hbs.md	The setup's fifth tab: the scene, how deep the Home Bases are, and where they fall.
+F	templates/apps/setup-wizard-confirm.hbs	system	25	300dbc0acaa05a56	templates/apps/setup-wizard-confirm.hbs.md	The setup's last tab: every rule of the War to be, what is missing, and the button that makes it.
+F	templates/apps/setup-wizard-containers.hbs	system	60	6fb7b95b57f9d0d2	templates/apps/setup-wizard-containers.hbs.md	The setup's third tab: who may fill each class of each side.
+F	templates/apps/setup-wizard-factions.hbs	system	33	46aea04ae9305549	templates/apps/setup-wizard-factions.hbs.md	The setup's second tab: the new War's sides, and who plays each.
+F	templates/apps/setup-wizard-nav.hbs	system	17	ea64f9c47ba61715	templates/apps/setup-wizard-nav.hbs.md	The setup window's row of tabs.
+F	templates/apps/setup-wizard-servants.hbs	system	70	ee2bc0a09ede2565	templates/apps/setup-wizard-servants.hbs.md	The setup's fourth tab: a card for each Servant, with its rolls.
+F	templates/apps/setup-wizard-war.hbs	system	73	3f837f7fce4b20af	templates/apps/setup-wizard-war.hbs.md	The setup's first tab: the War's kind, board, Region and rules.
+F	templates/apps/summon-dialog.hbs	system	106	79bbad1d035683bf	templates/apps/summon-dialog.hbs.md	The window to summon a Servant.
+F	templates/apps/war-rule-fields.hbs	system	24	133bca7122f2cd9e	templates/apps/war-rule-fields.hbs.md	One field for each War Rule, by its type.
+F	templates/apps/war-rules.hbs	system	13	68fbde70ea6ae16a	templates/apps/war-rules.hbs.md	The page of a War's rules.
+F	templates/chat/attack.hbs	system	230	6a1f23367a974709	templates/chat/attack.hbs.md	The card of an attack, in Nocturne's look.
+F	templates/chat/skill.hbs	system	39	d6983fc6ca1522f5	templates/chat/skill.hbs.md	The card of a Skill.
+F	templates/classic/chat/attack.hbs	system	212	d2c86343fdbbe988	templates/classic/chat/attack.hbs.md	The same card in the Classic look.
+F	templates/classic/hud/action-bar.hbs	system	82	017773ec62967a0c	templates/classic/hud/action-bar.hbs.md	The action bar in the Classic look.
+F	templates/hud/action-bar.hbs	system	119	bc7d0756b97d2164	templates/hud/action-bar.hbs.md	The action bar in Nocturne's look.
+F	templates/hud/pending-panel.hbs	system	43	8a9625781f754d82	templates/hud/pending-panel.hbs.md	The list of open questions.
+F	templates/hud/turn.hbs	system	104	b4950524717249fe	templates/hud/turn.hbs.md	The Turn's panel in the bar: the clock, the budget, each Unit, the order, what is owed, Delay and End Turn.
+F	templates/item/ability.hbs	system	58	6dc9893f54ed2bf5	templates/item/ability.hbs.md	The sheet to read an Item: an ability, or an effect's facts.
 F	test/fixtures/emittable-before.json	system	39	88b1bceacbc57117	-	-
 F	test/golden/akhilleus-kosmos-authoring.test.mjs	system	118	6d957a2fbdc81b2b	-	-
 F	test/golden/damage.test.mjs	system	633	15715a653f9fe17c	-	-
@@ -3392,7 +3392,7 @@ F	tools/fgt-eval.mjs	system	35	cc52a934c6c8119f	-	-
 F	tools/fgt-reload.mjs	system	59	134b2291dbf0cddd	-	-
 F	tools/fgt-world.mjs	system	524	41c9bc5c1209960c	-	-
 F	tools/lib/atlas/docs.mjs	system	145	39c11c7674f5d565	-	-
-F	tools/lib/atlas/links.mjs	system	282	9881bbb7102f6188	-	-
+F	tools/lib/atlas/links.mjs	system	287	fcd720595f7b4662	-	-
 F	tools/lib/atlas/repo.mjs	system	10	e965ee3dee058db0	-	-
 F	tools/lib/atlas/source.mjs	system	152	0630d4d93dd1b480	-	-
 F	tools/lib/capabilities.mjs	system	644	3d47a3df558b7a4c	-	-
@@ -5954,14 +5954,18 @@ L	styles/src/fgt.scss	import	styles/src/_effects.scss	15	-
 L	styles/src/fgt.scss	import	styles/src/_fonts.scss	11	-
 L	styles/src/fgt.scss	import	styles/src/_shell.scss	13	-
 L	styles/src/fgt.scss	import	styles/src/_tokens.scss	12	-
+L	templates/actor/abilities.hbs	partial	templates/actor/ability-card.hbs	20,27,34	-
 L	templates/actor/abilities.hbs	say	lang/en.json	14	-
 L	templates/actor/ability-card.hbs	say	lang/en.json	13	-
 L	templates/actor/details.hbs	say	lang/en.json	10	-
 L	templates/actor/effect-row.hbs	say	lang/en.json	17	-
+L	templates/actor/effects.hbs	partial	templates/actor/effect-row.hbs	15,20,27,36	-
 L	templates/actor/effects.hbs	say	lang/en.json	10	-
 L	templates/actor/header.hbs	say	lang/en.json	31	-
 L	templates/actor/overview.hbs	say	lang/en.json	22	-
+L	templates/apps/ability-editor-field.hbs	partial	templates/apps/predicate-builder.hbs	56	-
 L	templates/apps/ability-editor-field.hbs	say	lang/en.json	48	-
+L	templates/apps/ability-editor.hbs	partial	templates/apps/ability-editor-field.hbs	143,165,218,269,300,308	-
 L	templates/apps/ability-editor.hbs	say	lang/en.json	32	-
 L	templates/apps/actor-purge.hbs	say	lang/en.json	6	-
 L	templates/apps/choice-dialog.hbs	say	lang/en.json	9	-
@@ -5970,19 +5974,24 @@ L	templates/apps/copy-dialog.hbs	say	lang/en.json	3	-
 L	templates/apps/faction-config.hbs	say	lang/en.json	2	-
 L	templates/apps/intel.hbs	say	lang/en.json	5	-
 L	templates/apps/log-viewer.hbs	say	lang/en.json	6	-
+L	templates/apps/predicate-builder.hbs	partial	templates/apps/predicate-builder.hbs	50	-
 L	templates/apps/predicate-builder.hbs	say	lang/en.json	12	-
 L	templates/apps/setup-wizard-board.hbs	say	lang/en.json	4	-
 L	templates/apps/setup-wizard-confirm.hbs	say	lang/en.json	9	-
 L	templates/apps/setup-wizard-containers.hbs	say	lang/en.json	21	-
 L	templates/apps/setup-wizard-factions.hbs	say	lang/en.json	2	-
 L	templates/apps/setup-wizard-servants.hbs	say	lang/en.json	3	-
+L	templates/apps/setup-wizard-war.hbs	partial	templates/apps/war-rule-fields.hbs	54	-
 L	templates/apps/setup-wizard-war.hbs	say	lang/en.json	6	-
 L	templates/apps/summon-dialog.hbs	say	lang/en.json	6	-
+L	templates/apps/war-rules.hbs	partial	templates/apps/war-rule-fields.hbs	11	-
 L	templates/apps/war-rules.hbs	say	lang/en.json	4	-
 L	templates/chat/attack.hbs	say	lang/en.json	9	-
 L	templates/chat/skill.hbs	say	lang/en.json	14	-
 L	templates/classic/chat/attack.hbs	say	lang/en.json	12	-
+L	templates/classic/hud/action-bar.hbs	partial	templates/hud/turn.hbs	62	-
 L	templates/classic/hud/action-bar.hbs	say	lang/en.json	9	-
+L	templates/hud/action-bar.hbs	partial	templates/hud/turn.hbs	99	-
 L	templates/hud/action-bar.hbs	say	lang/en.json	17	-
 L	templates/hud/pending-panel.hbs	say	lang/en.json	25	-
 L	templates/hud/turn.hbs	say	lang/en.json	5	-
@@ -9472,7 +9481,7 @@ L	tools/fgt-world.mjs	import	tools/lib/foundry-host.mjs	47	HOST serverStatus sta
 L	tools/lib/atlas/docs.mjs	path	tools/atlas.mjs	108	-
 L	tools/lib/atlas/links.mjs	import	tools/lib/atlas/repo.mjs	6	OPEN_HOOKS SERVED
 L	tools/lib/atlas/links.mjs	import	tools/lib/atlas/source.mjs	7	visit
-L	tools/lib/atlas/links.mjs	path	lang/en.json	220,246	-
+L	tools/lib/atlas/links.mjs	path	lang/en.json	223,249	-
 L	tools/lib/atlas/source.mjs	import	@npm acorn	4	parse
 L	tools/lib/capabilities.mjs	import	module/content/authored-fields.mjs	26	AUTHORED_ACTOR_KEYS AUTHORED_ITEM_KEYS
 L	tools/lib/capabilities.mjs	import	module/engine/scheduler.mjs	27	ACTION_KINDS

@@ -119,10 +119,10 @@ function loopedNames(name, above, consts) {
 
 /** One file's own reading, before the files are held against each other. */
 export function readFile(source, places) {
-  const links = [], strings = [], blind = [], serves = [], events = [], globals = [];
+  const links = [], strings = [], blind = [], serves = [], events = [], globals = [], partials = [];
   const { path, ext, text } = source;
   const link = (kind, to, at, what = "") => { if (to && to !== path) links.push({ kind, to, at, what }); };
-  const out = { path, source, links, strings, blind, serves, events, globals };
+  const out = { path, source, links, strings, blind, serves, events, globals, partials };
   if (source.binary || source.bundle) return out;
 
   if (source.tree) {
@@ -205,6 +205,8 @@ export function readFile(source, places) {
       }
       if (n.type === "VariableDeclarator" && n.id.type === "ObjectPattern" && ["globalThis", "global", "window"].includes(n.init?.name)) for (const p of n.id.properties) if (p.key) globals.push({ kind: "get-global", name: p.key.name, start: p.start });
       if (n.type === "Identifier" && !declared.has(n.name) && !used.has(n.name) && !(parent?.type === "MemberExpression" && parent.property === n && !parent.computed) && !(parent?.key === n && !parent.computed && !parent.shorthand)) used.set(n.name, n.start);
+      // A template given a name, for others to call by: `"fgt-ability-card": "systems/fgt/templates/actor/ability-card.hbs"`.
+      if (n.type === "Property" && literal(n.value)?.endsWith(".hbs") && (n.key.name ?? literal(n.key))) partials.push({ name: n.key.name ?? literal(n.key), file: places.named(path, literal(n.value)) });
       if (n.type === "Literal" && typeof n.value === "string") strings.push({ text: n.value, start: n.start, node: n });
       // A path with a hole in it: the code picks the file while it runs.
       if (n.type === "TemplateLiteral" && n.expressions.length && MADE.test(n.quasis.map((q) => q.value.cooked ?? "").join("*"))) blind.push({ call: "path in a template", start: n.start, end: n.end });
@@ -216,6 +218,7 @@ export function readFile(source, places) {
   } else if ([".html", ".hbs"].includes(ext)) {
     for (const m of text.matchAll(/\b(?:src|href|action)\s*=\s*"([^"{]+)"/g)) strings.push({ text: m[1], start: m.index, bare: true });
     for (const m of text.matchAll(/\{\{#?>\s*"?([\w./-]+\.(?:hbs|html))/g)) link("partial", places.named(path, m[1]), m.index);
+    for (const m of text.matchAll(/\{\{~?#?>\s*"?([\w-]+)(?=[\s}"])/g)) partials.push({ asked: m[1], start: m.index });
     const said = /(?:localize|formGroup|label=|hint=)[^}]*?["'](FGT\.[\w.]+)/.exec(text);
     if (said) link("say", places.repo("lang/en.json"), said.index);
     for (const m of text.matchAll(/"((?:templates|systems)\/[^"]+\.(?:hbs|html))"/g)) strings.push({ text: m[1], start: m.index });
@@ -261,6 +264,7 @@ export function allLinks(read) {
     for (const e of r.events) (e.kind === "emit" ? sent : heard).add(e.to);
     for (const g of r.globals) if (g.kind === "set-global") made.set(`${sideOf(r.path)} ${g.name}`, true);
   }
+  const called = new Map(read.flatMap((r) => r.partials).filter((p) => p.name).map((p) => [p.name, p.file]));
   const out = new Map();
   const add = ({ path: from, source }, { kind, to, at, what = "" }) => {
     const key = `${from}\t${kind}\t${to}`;
@@ -272,6 +276,7 @@ export function allLinks(read) {
   };
   for (const r of read) {
     for (const l of r.links) add(r, l);
+    for (const p of r.partials) if (called.get(p.asked)) add(r, { kind: "partial", to: called.get(p.asked), at: p.start });
     for (const s of r.serves) add(r, { kind: "serve", to: `@route ${s.route}`, at: s.at, what: s.what });
     for (const s of r.strings) for (const [found] of s.text.matchAll(ROUTE)) if (routes.has(found)) add(r, { kind: "ask", to: `@route ${found}`, at: s.start });
     for (const e of r.events) if ((heard.has(e.to) && sent.has(e.to)) || (OPEN_HOOKS && e.to.startsWith("@hook ")) || /^@event grail\./.test(e.to)) add(r, { kind: e.kind, to: e.to, at: e.start });

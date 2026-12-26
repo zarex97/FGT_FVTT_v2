@@ -35,6 +35,7 @@ wrong, what it does. The user chooses what to fix. A line leaves when its fix la
 - `module/apps/ability-editor/editor.mjs`, `#applyPhasePatch`, `#onChange`, `numberOrRaw` : each comment stands above another function.
 - `module/apps/log-viewer.mjs`, the export : the comment says a file in the world's folder; it is a download.
 - `module/apps/ability-editor/editor.mjs`, `#onExportSource` : the comment says `packs/_source/`; `yaml-export.mjs` writes to `packs/_staged`.
+- `templates/item/ability.hbs` : its first line sends one to `templates/actor/unit.hbs`, which does not exist.
 
 ## Who asks, on the socket
 
@@ -145,6 +146,8 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
   mark `isPreemption` it hands to `begin` is dropped there, and nothing reads it.
 - `module/apps/ability-editor/editor.mjs`, `#effectIds` : the check reads the effects in a phase's `rules`, not those in its `effects` list. An entry just added, with no effect chosen, is saved with no word.
 - `module/apps/setup-wizard.mjs`, `#basePreview` : any error while the Home Bases are planned is swallowed there; `#baseError` shows it as the engine wrote it, in English.
+- `templates/actor/effect-row.hbs` : an effect in its last Turn (0 left) is drawn as `∞` on the sheet, since `{{#if remaining}}` takes 0 as nothing. The action bar says it ends this Turn.
+- `templates/actor/overview.hbs`, a Master's Servants : one that is not on the board (`inZon` is null) is shown as outside the ZON. A distance of 0 is not shown.
 
 ## Names that are shown too early
 
@@ -188,6 +191,8 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 - `module/apps/canvas/targeting-hud.mjs`, `module/apps/canvas/target-review.mjs` : `band 2`.
 - `module/apps/actor-sheet/context.mjs`, `rankAmount` : `+1 grade`, `+1 rank`.
 - `module/apps/ability-editor/editor.mjs`, `#phaseContext` : `(unrecognised)`, for the GM.
+- `templates/chat/attack.hbs`, `templates/classic/chat/attack.hbs` : `magical`, `physical`, `Negated by`, `Shield absorbed`, `Damage breakdown`, `Waiting for the other player…`, `Rolls`, `Ladder`, `re-rolled:`, `CS`.
+- `templates/hud/turn.hbs` : the badges `M` and `A`. `templates/apps/log-viewer.hbs`, `templates/apps/actor-purge.hbs` : an entry's kind and an actor's type are the code's own words.
 
 ## Figures that skip the cloak
 
@@ -204,3 +209,4 @@ Found by name over every file of `module/`, comments left out. Most have tests, 
 - `module/engine/effect-applier.mjs`, `findImmunity` : an effect that shuts out one kind of debuff is given as the reason by its id,
   `nvDebuffImmune`. `module/engine/skill-use.mjs` : `itemGrant`, `summonPlatform` and `enterDimension` name their row by content id.
 - `module/apps/hud/action-bar.mjs`, a field's End slot refused : prints the field's id and the raw reason, though `nameOfField` is there and the platform's own refusal uses words.
+- `templates/apps/actor-purge.hbs` : a row shows its side by id. `module/apps/actor-purge.mjs` has the names, for the filter.
